@@ -812,170 +812,90 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 4: REPORTES Y CUADRE DE CAJA -->
+    <!-- PESTAÑA 4: REPORTES Y CUADRE DE CAJA (UNIFICADA Y PROFESIONAL) -->
     <div id="tab-reportes" class="tab-content">
-        <div class="form-section" style="border-left: 4px solid var(--primary); background: #E3F2FD;">
-            <h3 style="color: var(--primary); margin-top:0;">🔎 Buscar y Filtrar Reportes por Sucursal</h3>
-            <div class="row" style="align-items: center;">
+        <!-- 1. ENCABEZADO UNIFICADO: SUCURSAL + RANGO DE FECHAS + EXPORTACIÓN PDF -->
+        <div class="form-section" style="border-left: 4px solid var(--primary); background: #F8FBFF;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                <h3 style="color: var(--primary); margin:0; text-align:left;">📊 Reportes — <span id="etiquetaSucursalCorte">Farmacia FarmApp POS - Principal</span></h3>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="exportarPdfDias()">📄 PDF Diario</button>
+                    <button class="btn" style="background-color: var(--success); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="exportarPdfMeses()">📄 PDF Mensual</button>
+                </div>
+            </div>
+
+            <div class="row" style="align-items: center; margin-bottom: 8px;">
                 <div class="col">
-                    <label for="filtroSucursalReporte">Sucursal en Reportes:</label>
+                    <label for="filtroSucursalReporte">Sucursal:</label>
                     <select id="filtroSucursalReporte" onchange="cambiarSucursalReporte(this.value)" style="background: white; font-weight: bold;">
                         <option value="Farmacia FarmApp POS - Principal">Farmacia FarmApp POS - Principal</option>
                     </select>
                 </div>
                 <div class="col">
-                    <label for="buscadorSucursalReporte">Buscar nombre de sucursal:</label>
-                    <input type="text" id="buscadorSucursalReporte" placeholder="Escribe para filtrar sucursales..." oninput="filtrarSelectorSucursalesReporte()" style="background: white;">
-                </div>
-            </div>
-        </div>
-
-        <div class="corte-caja">
-            <h3 style="color: var(--primary); margin:0;">📊 Corte y Cuadre de Caja del Día (<span id="etiquetaSucursalCorte">Farmacia FarmApp POS - Principal</span>)</h3>
-
-            <div class="form-group" style="margin-top: 10px; text-align: left;">
-                <label for="dineroApertura">Dinero con que inicia la caja (Fondo / Vuelto):</label>
-                <div class="row">
-                    <input type="number" id="dineroApertura" placeholder="0.00" step="0.01" value="0.00" style="background: white;">
-                    <button class="btn" style="margin-top:0; width: 130px;" onclick="actualizarCuadreCaja()">Definir Fondo</button>
+                    <label for="buscadorSucursalReporte">Buscar sucursal:</label>
+                    <input type="text" id="buscadorSucursalReporte" placeholder="Filtrar por nombre de sucursal..." oninput="filtrarSelectorSucursalesReporte()" style="background: white;">
                 </div>
             </div>
 
-            <hr style="border: 0; border-top: 1px solid #b0bec5; margin: 10px 0;">
-
-            <p style="margin: 5px 0; font-size: 0.9rem;">Total transacciones hoy: <strong id="corteTotalVentas">0</strong></p>
-            <p style="margin: 5px 0; font-size: 0.9rem;">Ventas totales de hoy: <strong id="corteIngresos" style="color: var(--success);">Q0.00</strong></p>
-            <p style="margin: 5px 0; font-size: 1rem;">Efectivo Teórico en Gaveta (Fondo + Ventas): <strong id="corteTeorico" style="color: var(--primary);">Q0.00</strong></p>
-
-            <div class="form-group" style="margin-top: 10px; text-align: left; background: #fff; padding: 10px; border-radius: 6px;">
-                <label for="efectivoRealCierre">Con cuánto dinero real cierras la caja (Dinero contado físicamente):</label>
-                <input type="number" id="efectivoRealCierre" placeholder="0.00" step="0.01" oninput="calcularDiferenciaCaja()">
-            </div>
-
-            <p style="margin: 5px 0; font-size: 1.1rem;">Diferencia / Cuadre: <strong id="corteDiferencia" style="color: var(--success);">Q0.00 (Exacto)</strong></p>
-            <p style="margin: 10px 0 0 0; font-size: 1.1rem;">Ganancia Neta de Hoy: <strong id="corteGanancia" style="color: var(--success);">Q0.00</strong></p>
-        </div>
-
-        <div class="form-section" style="border-left: 4px solid var(--warning-text); margin-top: 15px; background: #FFF3E0;">
-            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
-                <h3 style="color: var(--warning-text); margin:0;">🏷️ Generador de Ofertas (Próximos a Vencer) <span id="iconoFlechaOfertas" style="font-size: 0.9rem;">▼</span></h3>
-                <button class="btn" style="background-color: var(--warning-text); width: auto; padding: 8px 12px; font-size: 0.8rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Crear Ofertas Flash</button>
-            </div>
-
-            <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 12px; border-top: 1px dashed #d08800; padding-top: 10px;">
-                <p style="font-size: 0.85rem; color: #555; margin-top: 0;">Crea automáticamente precios especiales de recuperación para productos próximos a vencer y armar campañas de WhatsApp.</p>
-
-                <div id="resultadoOfertasContainer" style="margin-top: 10px; background: white; padding: 12px; border-radius: 6px; display: none; border: 1px solid var(--border);">
-                    <div id="contenidoOfertasTexto"></div>
-                    <button class="btn" style="background-color: #25D366; margin-top: 10px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section" style="border-left: 4px solid var(--accent); margin-top: 15px; background: #E3F2FD;">
-            <h3 style="color: var(--primary); margin-top:0;">🔍 Filtrar Reporte por Rango de Fechas</h3>
-            <div class="row">
-                <div class="form-group col">
+            <div class="row" style="align-items: flex-end;">
+                <div class="form-group col" style="margin-bottom: 0;">
                     <label for="filtroFechaDesde">Desde:</label>
-                    <input type="date" id="filtroFechaDesde">
+                    <input type="date" id="filtroFechaDesde" style="background: white;">
                 </div>
-                <div class="form-group col">
+                <div class="form-group col" style="margin-bottom: 0;">
                     <label for="filtroFechaHasta">Hasta:</label>
-                    <input type="date" id="filtroFechaHasta">
+                    <input type="date" id="filtroFechaHasta" style="background: white;">
+                </div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto;">
+                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 9px 12px; font-size: 0.8rem; margin-top:0;" onclick="aplicarFiltroFechas()">🔍 Filtrar</button>
+                    <button class="btn" style="background-color: #757575; width: auto; padding: 9px 12px; font-size: 0.8rem; margin-top:0;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
                 </div>
             </div>
-            <div class="row" style="margin-top: 5px;">
-                <button class="btn" style="background-color: var(--primary);" onclick="aplicarFiltroFechas()">🔍 Aplicar Filtro</button>
-                <button class="btn" style="background-color: #757575;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
-            </div>
-            <div id="resultadoFiltroContainer" style="margin-top: 12px; background: white; padding: 10px; border-radius: 6px; display: none;">
+
+            <div id="resultadoFiltroContainer" style="margin-top: 10px; background: white; padding: 10px; border-radius: 6px; display: none; border: 1px solid #BBDEFB;">
                 <strong>Resultado del Rango Seleccionado:</strong>
-                <div>• Total Ventas: <strong id="filtroTotalVenta" style="color: var(--success);">Q0.00</strong></div>
-                <div>• Ganancia Neta: <strong id="filtroTotalGanancia" style="color: var(--primary);">Q0.00</strong></div>
+                <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; font-size: 0.9rem;">
+                    <span>• Total Ventas: <strong id="filtroTotalVenta" style="color: var(--success);">Q0.00</strong></span>
+                    <span>• Ganancia Neta: <strong id="filtroTotalGanancia" style="color: var(--primary);">Q0.00</strong></span>
+                </div>
             </div>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--primary); margin-top: 15px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <h3 style="color: var(--primary); margin:0;">📅 Ventas y Ganancias por Día</h3>
-                <button class="btn" style="background-color: var(--primary); width: auto; padding: 8px 12px; font-size: 0.8rem; margin-top:0;" onclick="exportarPdfDias()">📄 Descargar PDF Diario</button>
+        <!-- 2. CORTE Y CUADRE DE CAJA DEL DÍA -->
+        <div class="corte-caja" style="margin-top: 0; margin-bottom: 15px;">
+            <h3 style="color: var(--primary); margin:0 0 8px 0;">💵 Corte y Cuadre de Caja del Día</h3>
+
+            <div class="row" style="align-items: flex-end;">
+                <div class="form-group col" style="margin-bottom: 6px;">
+                    <label for="dineroApertura">Fondo de Apertura (Q):</label>
+                    <div class="row" style="gap: 6px;">
+                        <input type="number" id="dineroApertura" placeholder="0.00" step="0.01" value="0.00" style="background: white;">
+                        <button class="btn" style="margin-top:0; width: auto; padding: 9px 12px; font-size: 0.8rem;" onclick="actualizarCuadreCaja()">Aplicar</button>
+                    </div>
+                </div>
+                <div class="form-group col" style="margin-bottom: 6px; background: #fff; padding: 8px 10px; border-radius: 6px;">
+                    <label for="efectivoRealCierre" style="margin-bottom: 3px;">Efectivo Real Contado al Cierre (Q):</label>
+                    <input type="number" id="efectivoRealCierre" placeholder="0.00" step="0.01" oninput="calcularDiferenciaCaja()">
+                </div>
             </div>
-            <div class="tabla-scroll">
-                <table id="tablaVentasPorDia">
-                    <thead>
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Productos Vendidos</th>
-                            <th>Total Venta / Ganancia</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaVentasPorDia">
-                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos de días anteriores.</td></tr>
-                    </tbody>
-                </table>
+
+            <div style="background: rgba(255,255,255,0.75); border-radius: 8px; padding: 10px; margin-top: 6px;">
+                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 0.9rem;">
+                    <div class="col">Transacciones hoy: <strong id="corteTotalVentas">0</strong></div>
+                    <div class="col">Ventas hoy: <strong id="corteIngresos" style="color: var(--success);">Q0.00</strong></div>
+                    <div class="col">Efectivo teórico: <strong id="corteTeorico" style="color: var(--primary);">Q0.00</strong></div>
+                </div>
+                <hr style="border: 0; border-top: 1px solid #b0bec5; margin: 8px 0;">
+                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 1rem;">
+                    <div class="col">Diferencia: <strong id="corteDiferencia" style="color: var(--success);">Q0.00 (Exacto)</strong></div>
+                    <div class="col" style="text-align: right;">Ganancia Neta Hoy: <strong id="corteGanancia" style="color: var(--success);">Q0.00</strong></div>
+                </div>
             </div>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--success); margin-top: 15px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <h3 style="color: var(--success); margin:0;">📆 Ventas y Ganancias por Mes</h3>
-                <button class="btn" style="background-color: var(--success); width: auto; padding: 8px 12px; font-size: 0.8rem; margin-top:0;" onclick="exportarPdfMeses()">📄 Descargar PDF Mensual</button>
-            </div>
-            <div class="tabla-scroll">
-                <table id="tablaVentasPorMes">
-                    <thead>
-                        <tr>
-                            <th>Mes / Año</th>
-                            <th>Productos Vendidos</th>
-                            <th>Total Venta / Ganancia</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaVentasPorMes">
-                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos mensuales.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="form-section" style="border-left: 4px solid var(--warning-text); margin-top: 15px;">
-            <h3 style="color: var(--warning-text);">⚠️ Alerta: Productos Próximos a Vencer (&le; 90 días)</h3>
-            <div class="tabla-scroll">
-                <table id="tablaProximosVencer">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Lote / Vencimiento</th>
-                            <th>Días Restantes</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaProximosVencer">
-                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay productos próximos a vencer. 🎉</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="form-section" style="border-left: 4px solid var(--success); margin-top: 15px;">
-            <h3 style="color: var(--success);">💰 Ganancia Unitaria por Producto</h3>
-            <div class="search-box">
-                <input type="text" id="buscadorGananciaProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="filtrarGananciaPorProducto()">
-            </div>
-            <div class="tabla-scroll">
-                <table id="tablaGananciaProductos">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Costo / Venta</th>
-                            <th>Ganancia c/u</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaGananciaProductos"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="form-section" style="border-left: 4px solid var(--primary); margin-top: 15px;">
-            <h3 style="color: var(--primary);">📋 Resumen de Ventas de Hoy</h3>
+        <!-- 3. VENTAS DEL DÍA (CON ANULACIÓN) -->
+        <div class="form-section" style="border-left: 4px solid var(--primary);">
+            <h3 style="color: var(--primary); margin-top:0;">🧾 Resumen de Ventas de Hoy</h3>
             <div class="tabla-scroll">
                 <table id="tablaResumenVentas">
                     <thead>
@@ -993,38 +913,139 @@
             </div>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--danger); margin-top: 15px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <h3 style="color: var(--danger); margin:0;">❌ Productos Agotados o Stock Bajo (&le; 2)</h3>
-                <button class="btn" style="background-color: var(--success); width: auto; padding: 8px 12px; font-size: 0.8rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 Enviar Agotados a WhatsApp</button>
+        <!-- 4. CONSOLIDADOS POR DÍA Y POR MES -->
+        <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
+            <div class="form-section col" style="border-left: 4px solid var(--primary); margin-bottom: 0; min-width: 280px;">
+                <h3 style="color: var(--primary); margin-top:0;">📅 Ventas y Ganancias por Día</h3>
+                <div class="tabla-scroll">
+                    <table id="tablaVentasPorDia">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Productos</th>
+                                <th>Venta / Ganancia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaVentasPorDia">
+                            <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos de días anteriores.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
+
+            <div class="form-section col" style="border-left: 4px solid var(--success); margin-bottom: 0; min-width: 280px;">
+                <h3 style="color: var(--success); margin-top:0;">📆 Ventas y Ganancias por Mes</h3>
+                <div class="tabla-scroll">
+                    <table id="tablaVentasPorMes">
+                        <thead>
+                            <tr>
+                                <th>Mes / Año</th>
+                                <th>Productos</th>
+                                <th>Venta / Ganancia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaVentasPorMes">
+                            <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos mensuales.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. ALERTAS Y ROTACIÓN DE INVENTARIO -->
+        <div class="form-section" style="border-left: 4px solid var(--warning-text);">
+            <h3 style="color: var(--warning-text); margin-top:0;">⚠️ Próximos a Vencer (&le; 90 días)</h3>
             <div class="tabla-scroll">
-                <table id="tablaAgotados">
+                <table id="tablaProximosVencer">
                     <thead>
                         <tr>
                             <th>Producto</th>
-                            <th>Stock / Estante</th>
-                            <th>Acción</th>
+                            <th>Lote / Vencimiento</th>
+                            <th>Días Restantes</th>
                         </tr>
                     </thead>
-                    <tbody id="listaAgotados"></tbody>
+                    <tbody id="listaProximosVencer">
+                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay productos próximos a vencer. 🎉</td></tr>
+                    </tbody>
                 </table>
             </div>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--success);">
-            <h3 style="color: var(--success);">🔥 Productos Más Vendidos</h3>
-            <div class="tabla-scroll">
-                <table id="tablaMasVendidos">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Total Vendidos</th>
-                            <th>Estante</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaMasVendidos"></tbody>
-                </table>
+        <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
+            <div class="form-section col" style="border-left: 4px solid var(--danger); margin-bottom: 0; min-width: 280px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
+                    <h3 style="color: var(--danger); margin:0; font-size: 1rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
+                    <button class="btn" style="background-color: var(--success); width: auto; padding: 6px 10px; font-size: 0.75rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
+                </div>
+                <div class="tabla-scroll">
+                    <table id="tablaAgotados">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Stock / Ubicación</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaAgotados"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="form-section col" style="border-left: 4px solid var(--success); margin-bottom: 0; min-width: 280px;">
+                <h3 style="color: var(--success); margin-top:0; font-size: 1rem;">🔥 Productos Más Vendidos</h3>
+                <div class="tabla-scroll">
+                    <table id="tablaMasVendidos">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Vendidos</th>
+                                <th>Estante</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaMasVendidos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. HERRAMIENTAS SECUNDARIAS COLAPSADAS POR DEFECTO -->
+        <div class="form-section" style="border-left: 4px solid var(--warning-text); background: #FFF8E1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
+                <h3 style="color: var(--warning-text); margin:0; font-size: 1rem;">🏷️ Campañas: Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.85rem;">▼</span></h3>
+                <button class="btn" style="background-color: var(--warning-text); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
+            </div>
+
+            <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 10px; border-top: 1px dashed #d08800; padding-top: 10px;">
+                <p style="font-size: 0.82rem; color: #555; margin-top: 0;">Sugiere precios de recuperación para productos próximos a vencer y prepara el mensaje de WhatsApp.</p>
+                <div id="resultadoOfertasContainer" style="margin-top: 8px; background: white; padding: 12px; border-radius: 6px; display: none; border: 1px solid var(--border);">
+                    <div id="contenidoOfertasTexto"></div>
+                    <button class="btn" style="background-color: #25D366; margin-top: 10px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section" style="border-left: 4px solid #546E7A; background: #F5F7F8;">
+            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionGananciaUnitaria()">
+                <h3 style="color: #37474F; margin:0; font-size: 1rem;">💰 Consulta Secundaria: Ganancia Unitaria por Producto <span id="iconoFlechaGananciaUnit" style="font-size: 0.85rem;">▼</span></h3>
+                <span style="font-size: 0.75rem; color: #607D8B; font-weight: bold;">Expandir</span>
+            </div>
+
+            <div id="cuerpoGananciaUnitaria" style="display: none; margin-top: 10px; border-top: 1px dashed #B0BEC5; padding-top: 10px;">
+                <div class="search-box">
+                    <input type="text" id="buscadorGananciaProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="filtrarGananciaPorProducto()" style="background: white;">
+                </div>
+                <div class="tabla-scroll">
+                    <table id="tablaGananciaProductos">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Costo / Venta</th>
+                                <th>Ganancia c/u</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaGananciaProductos"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -3264,6 +3285,20 @@
         }
     }
 
+    window.toggleSeccionGananciaUnitaria = function() {
+        const cuerpo = document.getElementById('cuerpoGananciaUnitaria');
+        const flecha = document.getElementById('iconoFlechaGananciaUnit');
+        if (!cuerpo || !flecha) return;
+        if (cuerpo.style.display === 'none') {
+            cuerpo.style.display = 'block';
+            flecha.innerText = '▲';
+            filtrarGananciaPorProducto(inventarioReporteFiltrado);
+        } else {
+            cuerpo.style.display = 'none';
+            flecha.innerText = '▼';
+        }
+    }
+
     window.guardarProductoEnNube = async function() {
         const idEdicion = document.getElementById('editandoId').value;
         const codigo = document.getElementById('codigoBarras').value.trim();
@@ -3781,6 +3816,13 @@
             return dias >= 0 && dias <= 60 && (p.cantidad || 0) > 0;
         });
 
+        const cuerpo = document.getElementById('cuerpoOfertasRetractil');
+        const flecha = document.getElementById('iconoFlechaOfertas');
+        if (cuerpo && flecha) {
+            cuerpo.style.display = 'block';
+            flecha.innerText = '▲';
+        }
+
         if (productosOferta.length === 0) {
             alert(`¡Excelente! No hay productos próximos a vencer (<= 60 días) en "${sucursalReporteFiltro}".`);
             document.getElementById('resultadoOfertasContainer').style.display = 'none';
@@ -4080,8 +4122,10 @@
     function actualizarReportesInventario(lista) {
         renderizarAgotados(lista);
         renderizarMasVendidos(lista);
-        filtrarGananciaPorProducto(lista);
         renderizarProximosVencer(lista);
+        if (document.getElementById('cuerpoGananciaUnitaria')?.style.display === 'block') {
+            filtrarGananciaPorProducto(lista);
+        }
     }
 
     function actualizarResumenInventario(lista) {
@@ -4230,7 +4274,7 @@
             return;
         }
         const fragment = document.createDocumentFragment();
-        lista.slice(0, 200).forEach((p) => {
+        lista.slice(0, 120).forEach((p) => {
             const info = obtenerPreciosYFactorProducto(p);
             const costo = info.costoUnidad;
             const venta = info.precioUnidad;
@@ -4270,7 +4314,7 @@
         }
 
         const fragment = document.createDocumentFragment();
-        proximos.slice(0, 200).forEach((p) => {
+        proximos.slice(0, 100).forEach((p) => {
             const venc = new Date(p.vencimiento + "T00:00:00");
             const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
             const tr = document.createElement('tr');
@@ -4401,7 +4445,7 @@
         }
 
         const fragment = document.createDocumentFragment();
-        agotadosBS.slice(0, 200).forEach((p) => {
+        agotadosBS.slice(0, 100).forEach((p) => {
             const esAgotado = p.cantidad <= 0;
             const estiloStock = esAgotado ? 'color: var(--danger); font-weight: bold;' : 'color: var(--warning-text); font-weight: bold;';
             const textoEstado = esAgotado ? '🔴 AGOTADO (0)' : `⚠️ Stock bajo: ${formatearStockDetallado(p)}`;
@@ -4437,7 +4481,7 @@
 
     function renderizarMasVendidos(lista) {
         const tbody = document.getElementById('listaMasVendidos');
-        const ordenados = [...lista].sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0)).filter(p => (p.vendidos || 0) > 0).slice(0, 100);
+        const ordenados = [...lista].sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0)).filter(p => (p.vendidos || 0) > 0).slice(0, 50);
 
         if (ordenados.length === 0) {
             tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">Aún no hay ventas registradas en ${sucursalReporteFiltro}.</td></tr>`;
