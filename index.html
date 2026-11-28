@@ -527,8 +527,13 @@
                 <input type="text" id="codigoBarras" placeholder="Escanee o escriba el código...">
             </div>
             <div class="form-group">
-                <label for="nombreProducto">Nombre del Medicamento / Producto:</label>
-                <input type="text" id="nombreProducto" placeholder="Ej. Ibuprofena 600mg">
+                <label for="nombreProducto">Nombre del Medicamento / Producto (Ticket):</label>
+                <input type="text" id="nombreProducto" placeholder="Ej. Ibuprofeno 600mg">
+            </div>
+            <div class="form-group">
+                <label for="usosClinicosProducto">Usos Clínicos / Indicaciones (para mejorar Sugerir):</label>
+                <input type="text" id="usosClinicosProducto" placeholder="Ej. neuropatía diabética, dolor articular, infección urinaria, tos...">
+                <small style="color:#555; font-size:0.74rem; display:block; margin-top:3px;">Separa enfermedades, síntomas o principios activos con comas. Solo se usa para sugerencias y búsquedas (no satura el ticket).</small>
             </div>
             <div class="row">
                 <div class="form-group col">
@@ -593,7 +598,7 @@
             </div>
 
             <div class="search-box">
-                <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, código, estante o proveedor... (Presione Enter para limpiar)" oninput="filtrarProductosConDebounce()" onkeydown="chequearEnterBuscadorInventario(event)">
+                <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, uso clínico, código, estante o proveedor... (Presione Enter para limpiar)" oninput="filtrarProductosConDebounce()" onkeydown="chequearEnterBuscadorInventario(event)">
             </div>
 
             <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
@@ -632,21 +637,22 @@
             </div>
 
             <div class="form-section" style="border-left: 4px solid var(--primary); background: #F8FBFF; margin-bottom: 12px;">
-                <h3 style="color: var(--primary); margin-top: 0;">🩺 Asistente de Enfermedades y Síntomas (Prioridad por Vencimiento)</h3>
+                <h3 style="color: var(--primary); margin-top: 0;">🩺 Asistente de Enfermedades y Síntomas (Control de Mostrador)</h3>
                 <p style="font-size: 0.78rem; color: #555; margin: 0 0 8px 0;">
-                    Sugiere productos con stock disponible en <strong id="etiquetaSucursalAsistente">esta sucursal</strong> según enfermedad o síntoma, ordenados del lote más próximo a vencer al más lejano. Apoyo de mostrador; no sustituye criterio farmacéutico o médico.
+                    Sugiere productos vigentes con stock en <strong id="etiquetaSucursalAsistente">esta sucursal</strong> según enfermedad, síntoma o uso clínico, priorizando vencimiento más próximo (FEFO) y alertando sobre receta o poblaciones sensibles.
                 </p>
                 <div class="row" style="gap: 8px; align-items: center;">
                     <div class="col">
-                        <input type="text" id="inputSintomaAsistente" placeholder="Ej. infección urinaria, presión alta, colesterol, gastritis, anemia..." oninput="if(this.value.trim()===''){limpiarResultadosAsistente();}" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarSugerenciasSintomas();}">
+                        <input type="text" id="inputSintomaAsistente" placeholder="Ej. neuropatía diabética, infección urinaria, presión alta, gastritis..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarSugerenciasSintomas(true);}">
                     </div>
                     <div style="flex: 0 0 auto;">
-                        <button type="button" class="btn" id="btnBuscarSintomas" style="margin-top: 0; width: auto; padding: 10px 14px;" onclick="buscarSugerenciasSintomas()">
+                        <button type="button" class="btn" id="btnBuscarSintomas" style="margin-top: 0; width: auto; padding: 10px 14px;" onclick="buscarSugerenciasSintomas(false)">
                             🔍 Sugerir
                         </button>
                     </div>
                 </div>
                 <div id="estadoAsistenteSintomas" style="font-size: 0.78rem; color: #555; margin-top: 6px;"></div>
+                <div id="alertaPoblacionSensible" style="display: none; background: #FFEBEE; border: 1px solid #EF9A9A; color: #B71C1C; padding: 7px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; margin-top: 6px;"></div>
                 <div id="barraControlesAsistente" style="display: none; justify-content: flex-end; gap: 6px; margin-top: 8px;">
                     <button type="button" id="btnToggleResultadosSintomas" onclick="toggleResultadosAsistente()" style="background: #e3f2fd; color: #0D47A1; border: 1px solid #90caf9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
                         ▲ Ocultar
@@ -663,7 +669,7 @@
             <button id="btnDetenerVentas" class="btn btn-danger" style="display:none; margin-bottom:10px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
 
             <div class="search-box">
-                <input type="text" id="buscadorVentas" placeholder="🔍 Buscar medicamento para agregar... (Presione Enter para limpiar)" oninput="filtrarProductosVentasConDebounce()" onkeydown="chequearEnterBuscadorVentas(event)">
+                <input type="text" id="buscadorVentas" placeholder="🔍 Buscar medicamento o uso clínico para agregar... (Presione Enter para limpiar)" oninput="filtrarProductosVentasConDebounce()" onkeydown="chequearEnterBuscadorVentas(event)">
             </div>
 
             <div class="tabla-scroll">
@@ -1182,6 +1188,10 @@
         }
     }
 
+    function construirTextoBusquedaProducto(item, sucursalNorm) {
+        return `${item.nombre || ""} ${item.usosClinicos || ""} ${item.codigo || ""} ${item.estante || ""} ${item.proveedor || ""} ${sucursalNorm}`.toLowerCase();
+    }
+
     function indexarInventarioEnMemoria(listaSucursal) {
         inventarioGlobal = listaSucursal;
         const nuevoMapa = new Map();
@@ -1205,10 +1215,12 @@
 
         const preparados = cached.map(raw => {
             const sucursalNorm = normalizarSucursalDoc(raw);
+            const usosNorm = raw.usosClinicos ? String(raw.usosClinicos).trim() : "";
             return {
                 ...raw,
                 sucursal: sucursalNorm,
-                _busqueda: `${raw.nombre || ""} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
+                usosClinicos: usosNorm,
+                _busqueda: construirTextoBusquedaProducto({ ...raw, usosClinicos: usosNorm }, sucursalNorm)
             };
         });
 
@@ -1376,8 +1388,9 @@
     function prepararProducto(docSnap) {
         const data = docSnap.data();
         const sucursalNorm = normalizarSucursalDoc(data);
-        const item = { id: docSnap.id, ...data, sucursal: sucursalNorm };
-        item._busqueda = `${item.nombre || ""} ${item.codigo || ""} ${item.estante || ""} ${item.proveedor || ""} ${sucursalNorm}`.toLowerCase();
+        const usosNorm = data.usosClinicos ? String(data.usosClinicos).trim() : "";
+        const item = { id: docSnap.id, ...data, sucursal: sucursalNorm, usosClinicos: usosNorm };
+        item._busqueda = construirTextoBusquedaProducto(item, sucursalNorm);
         return item;
     }
 
@@ -1596,10 +1609,12 @@
             if (cachedRep.length > 0) {
                 inventarioReporteFiltrado = cachedRep.map(raw => {
                     const sucursalNorm = normalizarSucursalDoc(raw);
+                    const usosNorm = raw.usosClinicos ? String(raw.usosClinicos).trim() : "";
                     return {
                         ...raw,
                         sucursal: sucursalNorm,
-                        _busqueda: `${raw.nombre || ""} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
+                        usosClinicos: usosNorm,
+                        _busqueda: construirTextoBusquedaProducto({ ...raw, usosClinicos: usosNorm }, sucursalNorm)
                     };
                 });
             }
@@ -1991,7 +2006,7 @@
         }
     }
 
-    /* --- ASISTENTE DE ENFERMEDADES Y SÍNTOMAS (ORDEN POR VENCIMIENTO + GEMINI 2.5 FLASH + RESPALDO LOCAL AMPLIADO) --- */
+    /* --- ASISTENTE DE ENFERMEDADES, SÍNTOMAS Y USOS CLÍNICOS (SEGURIDAD Y CONTROL DE MOSTRADOR + FEFO + GEMINI 2.5 FLASH) --- */
     window.toggleResultadosAsistente = function() {
         const cont = document.getElementById("resultadosAsistenteSintomas");
         const btn = document.getElementById("btnToggleResultadosSintomas");
@@ -2007,6 +2022,7 @@
         const estado = document.getElementById("estadoAsistenteSintomas");
         const barra = document.getElementById("barraControlesAsistente");
         const btn = document.getElementById("btnToggleResultadosSintomas");
+        const alertaPob = document.getElementById("alertaPoblacionSensible");
 
         if (cont) {
             cont.innerHTML = "";
@@ -2015,9 +2031,57 @@
         if (estado) estado.innerHTML = "";
         if (barra) barra.style.display = "none";
         if (btn) btn.innerText = "▲ Ocultar";
+        if (alertaPob) {
+            alertaPob.style.display = "none";
+            alertaPob.innerText = "";
+        }
     }
 
-    window.agregarSugerenciaYRetraer = function(prodId, modoPresentacion = "Unidad") {
+    function evaluarAlertaControlMostrador(prod) {
+        const texto = normalizarTextoClinico(`${prod.nombre || ""} ${prod.usosClinicos || ""}`);
+        if (/\b(receta|controlado|psicotropico)\b/.test(texto)) {
+            return "Validar receta médica obligatoria";
+        }
+        if (/(amoxicilina|azitromicina|ciprofloxacino|cefalexina|trimetoprim|sulfametoxazol|doxiciclina|claritromicina|levofloxacino|nitrofurantoina|norfloxacino|fosfomicina|metronidazol|clindamicina|antibiotico)/.test(texto)) {
+            return "Antibiótico: validar receta médica";
+        }
+        if (/(alprazolam|clonazepam|diazepam|lorazepam|zolpidem|tramadol|pregabalina|gabapentina|sertralina|amitriptilina|duloxetina)/.test(texto)) {
+            return "Controlado / SNC: confirmar indicación";
+        }
+        if (/(losartan|enalapril|valsartan|amlodipino|amlodipina|hidroclorotiazida|atenolol|telmisartan|irbesartan|metformina|glibenclamida|glimepirida|sitagliptina|insulina|levotiroxina)/.test(texto)) {
+            return "Uso crónico: confirmar dosis habitual";
+        }
+        if (/(prednisona|dexametasona|betametasona|hidrocortisona)/.test(texto)) {
+            return "Corticoide: validar indicación médica";
+        }
+        return "";
+    }
+
+    function detectarPoblacionSensibleConsulta(consulta) {
+        const q = normalizarTextoClinico(consulta);
+        if (/(embaraz|lactan|gesta|prenatal)/.test(q)) {
+            return "⚠️ POBLACIÓN SENSIBLE (Embarazo / Lactancia): Verificar seguridad del fármaco y autorización médica antes de dispensar.";
+        }
+        if (/(bebe|bebes|nino|ninos|nina|ninas|pediatr|infantil|recien nacido|lactante)/.test(q)) {
+            return "⚠️ USO PEDIÁTRICO: Confirmar edad, peso y presentación infantil adecuada antes de entregar el producto.";
+        }
+        return "";
+    }
+
+    window.agregarSugerenciaConControl = function(prodId, modoPresentacion = "Unidad", alertaMostrador = "") {
+        const prod = mapaInventario.get(prodId) || inventarioGlobal.find(p => p.id === prodId);
+        if (!prod) return;
+
+        const alertaFinal = alertaMostrador || evaluarAlertaControlMostrador(prod);
+        if (alertaFinal) {
+            const ok = confirm(
+                `🛡️ CONTROL DE MOSTRADOR — ${prod.nombre}\n\n` +
+                `⚠️ ${alertaFinal}.\n\n` +
+                `¿Confirmas que ya verificaste la indicación/receta con el cliente para agregarlo al ticket?`
+            );
+            if (!ok) return;
+        }
+
         agregarAlCarrito(prodId, modoPresentacion);
         limpiarResultadosAsistente();
     }
@@ -2074,92 +2138,147 @@
         return null;
     }
 
-    function filtrarLocalPorSintoma(consulta, candidatosOrdenados) {
-        const normalizarTexto = (txt) =>
-            String(txt || "")
-                .toLowerCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "");
+    function normalizarTextoClinico(txt) {
+        return String(txt || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+    }
 
-        const q = normalizarTexto(consulta).trim();
-        if (!q) return [];
-
+    function expandirTerminosClinicos(consulta) {
+        const q = normalizarTextoClinico(consulta).trim();
         const mapaEnfermedadesYSintomas = {
-            fiebre: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "dipirona", "antipiretico"],
-            dolor: ["ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "diclofenaco", "ketorolaco", "naproxeno", "meloxicam", "tramadol", "celecoxib"],
-            cabeza: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "aspirina", "acido acetilsalicilico", "ergotamina", "sumatriptan"],
-            migrana: ["ergotamina", "sumatriptan", "ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "naproxeno"],
-            garganta: ["ambroxol", "loratadina", "cetirizina", "ibuprofeno", "ibuprofena", "benzidamina", "clorhexidina", "pastilla", "jarabe"],
-            tos: ["ambroxol", "bromhexina", "dextrometorfano", "guaifenesina", "acetilcisteina", "jarabe", "bronco"],
-            bronquitis: ["ambroxol", "bromhexina", "acetilcisteina", "azitromicina", "amoxicilina", "salbutamol", "inhalador", "budesonida"],
-            gripe: ["loratadina", "cetirizina", "clorfeniramina", "paracetamol", "acetaminofen", "fenilefrina", "antigripal"],
-            resfriado: ["loratadina", "cetirizina", "clorfeniramina", "paracetamol", "acetaminofen", "fenilefrina", "antigripal"],
-            sinusitis: ["loratadina", "cetirizina", "fluticasona", "oximetazolina", "amoxicilina", "azitromicina", "descongestionante"],
-            rinitis: ["loratadina", "cetirizina", "fexofenadina", "desloratadina", "levocetirizina", "fluticasona", "mometasona"],
-            alergia: ["loratadina", "cetirizina", "clorfeniramina", "fexofenadina", "desloratadina", "levocetirizina", "hidrocortisona"],
-            estomago: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "bismuto", "hioscina", "simeticona", "magnesia"],
-            acidez: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "famotidina", "magnesia", "alginato"],
-            gastritis: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "sucralfato", "bismuto", "antiacido"],
-            colico: ["hioscina", "butilhioscina", "ibuprofeno", "ibuprofena", "paracetamol", "diclofenaco", "trimebutina"],
-            diarrea: ["loperamida", "bismuto", "suero", "electrolitos", "sales de rehidratacion", "nifuroxazida", "probiotico", "racecadotrilo"],
-            vomito: ["dimenhydrinato", "dimenidrinato", "metoclopramida", "ondansetron", "suero"],
-            deshidratacion: ["suero", "electrolitos", "sales de rehidratacion", "potasio", "sodio"],
-            infeccion: ["amoxicilina", "azitromicina", "ciprofloxacino", "cefalexina", "trimetoprim", "sulfametoxazol", "doxiciclina", "claritromicina", "levofloxacino"],
-            urinaria: ["ciprofloxacino", "trimetoprim", "sulfametoxazol", "nitrofurantoina", "fenazopiridina", "norfloxacino", "fosfomicina"],
-            presion: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "telmisartan", "irbesartan"],
-            hipertension: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "telmisartan", "irbesartan"],
-            diabetes: ["metformina", "glibenclamida", "glimepirida", "sitagliptina", "insulina", "empagliflozina", "linagliptina"],
-            azucar: ["metformina", "glibenclamida", "glimepirida", "insulina"],
-            colesterol: ["atorvastatina", "simvastatina", "rosuvastatina", "pravastatina", "ezetimiba", "gemfibrozilo", "bezafibrato"],
-            trigliceridos: ["gemfibrozilo", "bezafibrato", "fenofibrato", "omega", "atorvastatina"],
-            hongos: ["clotrimazol", "ketoconazol", "fluconazol", "terbinafina", "miconazol", "nistatina", "itraconazol"],
-            parasitos: ["albendazol", "mebendazol", "nitazoxanida", "secnidazol", "metronidazol", "ivermectina"],
-            ojos: ["tobramicina", "ciprofloxacino", "gentamicina", "hipromelosa", "lagrimas", "oftalmica", "gotas"],
-            conjuntivitis: ["tobramicina", "ciprofloxacino", "gentamicina", "oftalmica", "gotas", "olopatadina"],
-            piel: ["clotrimazol", "hidrocortisona", "mupirocina", "bacitracina", "ketoconazol", "betametasona", "crema", "unguento"],
-            quemadura: ["sulfadiazina", "aloe", "hidrocortisona", "pantenol", "crema", "plata"],
-            acne: ["peroxido de benzoilo", "clindamicina", "adapaleno", "tretinoina", "eritromicina", "doxiciclina"],
-            herpes: ["aciclovir", "valaciclovir", "crema"],
-            reuma: ["ibuprofeno", "ibuprofena", "diclofenaco", "naproxeno", "meloxicam", "celecoxib", "prednisona", "glucosamina"],
-            artritis: ["ibuprofeno", "ibuprofena", "diclofenaco", "naproxeno", "meloxicam", "celecoxib", "prednisona"],
-            varices: ["diosmina", "hesperidina", "castano de indias", "rutina", "gel"],
-            circulacion: ["diosmina", "hesperidina", "aspirina", "acido acetilsalicilico", "pentoxifilina", "ginkgo"],
-            hemorroides: ["diosmina", "hesperidina", "hidrocortisona", "lidocaina", "supositorio", "unguento"],
-            ansiedad: ["alprazolam", "clonazepam", "diazepam", "lorazepam", "passiflora", "valeriana", "sertralina"],
-            insomnio: ["melatonina", "valeriana", "difenhidramina", "zolpidem", "clonazepam"],
-            anemia: ["hierro", "sulfato ferroso", "fumarato ferroso", "acido folico", "vitamina b12", "cianocobalamina", "complejo b"],
-            tiroides: ["levotiroxina"],
-            prostata: ["tamsulosina", "finasterida", "doxazosina", "saw palmetto"],
-            rinon: ["citrato de potasio", "hioscina", "tamsulosina", "ciprofloxacino"]
+            fiebre: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "dipirona", "antipiretico", "fiebre"],
+            dolor: ["ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "diclofenaco", "ketorolaco", "naproxeno", "meloxicam", "tramadol", "celecoxib", "analgesico"],
+            cabeza: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "aspirina", "acido acetilsalicilico", "ergotamina", "sumatriptan", "cefalea"],
+            migrana: ["ergotamina", "sumatriptan", "ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "naproxeno", "migrana"],
+            neuropatia: ["pregabalina", "gabapentina", "duloxetina", "amitriptilina", "vitamina b12", "complejo b", "tiamina", "piridoxina", "cianocobalamina", "neuropatia", "nervio", "hormigueo", "ardor"],
+            diabetica: ["pregabalina", "gabapentina", "metformina", "complejo b", "vitamina b12", "neuropatia", "diabetes"],
+            hormigueo: ["pregabalina", "gabapentina", "complejo b", "vitamina b12", "neuropatia", "parestesia"],
+            garganta: ["ambroxol", "loratadina", "cetirizina", "ibuprofeno", "ibuprofena", "benzidamina", "clorhexidina", "faringitis", "amigdalitis"],
+            tos: ["ambroxol", "bromhexina", "dextrometorfano", "guaifenesina", "acetilcisteina", "jarabe", "bronco", "tos"],
+            bronquitis: ["ambroxol", "bromhexina", "acetilcisteina", "azitromicina", "amoxicilina", "salbutamol", "inhalador", "budesonida", "bronquitis"],
+            gripe: ["loratadina", "cetirizina", "clorfeniramina", "paracetamol", "acetaminofen", "fenilefrina", "antigripal", "gripe", "resfriado"],
+            resfriado: ["loratadina", "cetirizina", "clorfeniramina", "paracetamol", "acetaminofen", "fenilefrina", "antigripal", "resfriado"],
+            sinusitis: ["loratadina", "cetirizina", "fluticasona", "oximetazolina", "amoxicilina", "azitromicina", "descongestionante", "sinusitis"],
+            rinitis: ["loratadina", "cetirizina", "fexofenadina", "desloratadina", "levocetirizina", "fluticasona", "mometasona", "rinitis"],
+            alergia: ["loratadina", "cetirizina", "clorfeniramina", "fexofenadina", "desloratadina", "levocetirizina", "hidrocortisona", "alergia", "ronchas", "urticaria"],
+            estomago: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "bismuto", "hioscina", "simeticona", "magnesia", "gastritis", "reflujo"],
+            acidez: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "famotidina", "magnesia", "alginato", "reflujo", "acidez"],
+            gastritis: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "sucralfato", "bismuto", "antiacido", "gastritis"],
+            colico: ["hioscina", "butilhioscina", "ibuprofeno", "ibuprofena", "paracetamol", "diclofenaco", "trimebutina", "colico", "espasmos"],
+            diarrea: ["loperamida", "bismuto", "suero", "electrolitos", "sales de rehidratacion", "nifuroxazida", "probiotico", "racecadotrilo", "diarrea"],
+            vomito: ["dimenhydrinato", "dimenidrinato", "metoclopramida", "ondansetron", "suero", "nausea", "vomito"],
+            deshidratacion: ["suero", "electrolitos", "sales de rehidratacion", "potasio", "sodio", "deshidratacion"],
+            infeccion: ["amoxicilina", "azitromicina", "ciprofloxacino", "cefalexina", "trimetoprim", "sulfametoxazol", "doxiciclina", "claritromicina", "levofloxacino", "antibiotico", "infeccion"],
+            urinaria: ["ciprofloxacino", "trimetoprim", "sulfametoxazol", "nitrofurantoina", "fenazopiridina", "norfloxacino", "fosfomicina", "urinaria", "cistitis", "ardor al orinar"],
+            itu: ["ciprofloxacino", "trimetoprim", "sulfametoxazol", "nitrofurantoina", "fenazopiridina", "urinaria", "cistitis"],
+            presion: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "telmisartan", "irbesartan", "hipertension", "presion"],
+            hta: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "hipertension", "presion"],
+            hipertension: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "telmisartan", "irbesartan", "hipertension", "presion"],
+            diabetes: ["metformina", "glibenclamida", "glimepirida", "sitagliptina", "insulina", "empagliflozina", "linagliptina", "diabetes", "glucosa"],
+            azucar: ["metformina", "glibenclamida", "glimepirida", "insulina", "diabetes", "glucosa"],
+            colesterol: ["atorvastatina", "simvastatina", "rosuvastatina", "pravastatina", "ezetimiba", "gemfibrozilo", "bezafibrato", "colesterol", "dislipidemia"],
+            trigliceridos: ["gemfibrozilo", "bezafibrato", "fenofibrato", "omega", "atorvastatina", "trigliceridos"],
+            hongos: ["clotrimazol", "ketoconazol", "fluconazol", "terbinafina", "miconazol", "nistatina", "itraconazol", "hongos", "micosis", "candida"],
+            parasitos: ["albendazol", "mebendazol", "nitazoxanida", "secnidazol", "metronidazol", "ivermectina", "parasitos", "lombrices"],
+            ojos: ["tobramicina", "ciprofloxacino", "gentamicina", "hipromelosa", "lagrimas", "oftalmica", "gotas", "conjuntivitis", "ojo"],
+            conjuntivitis: ["tobramicina", "ciprofloxacino", "gentamicina", "oftalmica", "gotas", "olopatadina", "conjuntivitis"],
+            piel: ["clotrimazol", "hidrocortisona", "mupirocina", "bacitracina", "ketoconazol", "betametasona", "crema", "unguento", "dermatitis", "piel"],
+            quemadura: ["sulfadiazina", "aloe", "hidrocortisona", "pantenol", "crema", "plata", "quemadura"],
+            acne: ["peroxido de benzoilo", "clindamicina", "adapaleno", "tretinoina", "eritromicina", "doxiciclina", "acne"],
+            herpes: ["aciclovir", "valaciclovir", "crema", "herpes"],
+            reuma: ["ibuprofeno", "ibuprofena", "diclofenaco", "naproxeno", "meloxicam", "celecoxib", "prednisona", "glucosamina", "artritis", "articular"],
+            artritis: ["ibuprofeno", "ibuprofena", "diclofenaco", "naproxeno", "meloxicam", "celecoxib", "prednisona", "artritis", "articular"],
+            varices: ["diosmina", "hesperidina", "castano de indias", "rutina", "gel", "varices", "insuficiencia venosa"],
+            circulacion: ["diosmina", "hesperidina", "aspirina", "acido acetilsalicilico", "pentoxifilina", "ginkgo", "circulacion"],
+            hemorroides: ["diosmina", "hesperidina", "hidrocortisona", "lidocaina", "supositorio", "unguento", "hemorroides"],
+            ansiedad: ["alprazolam", "clonazepam", "diazepam", "lorazepam", "passiflora", "valeriana", "sertralina", "ansiedad", "nervios"],
+            insomnio: ["melatonina", "valeriana", "difenhidramina", "zolpidem", "clonazepam", "insomnio", "sueno"],
+            anemia: ["hierro", "sulfato ferroso", "fumarato ferroso", "acido folico", "vitamina b12", "cianocobalamina", "complejo b", "anemia"],
+            tiroides: ["levotiroxina", "tiroides", "hipotiroidismo"],
+            prostata: ["tamsulosina", "finasterida", "doxazosina", "saw palmetto", "prostata"],
+            rinon: ["citrato de potasio", "hioscina", "tamsulosina", "ciprofloxacino", "rinon", "calculos"]
         };
 
         const palabras = q.split(/[^a-z0-9]+/).filter((p) => p.length >= 2);
-        const terminosExpandidos = new Set([q, ...palabras]);
+        const terminos = new Set([q, ...palabras]);
 
-        terminosExpandidos.forEach((termino) => {
+        Array.from(terminos).forEach((termino) => {
             Object.keys(mapaEnfermedadesYSintomas).forEach((clave) => {
                 if (termino.includes(clave) || clave.includes(termino)) {
-                    terminosExpandidos.add(clave);
+                    terminos.add(clave);
                     mapaEnfermedadesYSintomas[clave].forEach((syn) => {
-                        terminosExpandidos.add(normalizarTexto(syn));
+                        terminos.add(normalizarTextoClinico(syn));
                     });
                 }
             });
         });
 
-        return candidatosOrdenados.filter(({ prod }) => {
-            const textoProd = normalizarTexto(`${prod.nombre || ""} ${prod.proveedor || ""}`);
-            return Array.from(terminosExpandidos).some((termino) => {
-                if (!termino || termino.length < 3) return false;
-                return textoProd.includes(termino);
+        return Array.from(terminos).filter((t) => t && t.length >= 2);
+    }
+
+    function filtrarLocalPorSintoma(consulta, candidatosOrdenados) {
+        const terminos = expandirTerminosClinicos(consulta);
+        if (terminos.length === 0) return [];
+
+        const puntuados = [];
+        candidatosOrdenados.forEach((item) => {
+            const { prod } = item;
+            const usosNorm = normalizarTextoClinico(prod.usosClinicos || "");
+            const nombreNorm = normalizarTextoClinico(prod.nombre || "");
+            const provNorm = normalizarTextoClinico(prod.proveedor || "");
+
+            let puntaje = 0;
+
+            terminos.forEach((termino) => {
+                if (termino.length < 3 && !/^[a-z0-9]{2}$/.test(termino)) return;
+                if (usosNorm.includes(termino)) {
+                    puntaje += 5;
+                }
+                if (nombreNorm.includes(termino)) {
+                    puntaje += 3;
+                }
+                if (provNorm.includes(termino)) {
+                    puntaje += 1;
+                }
             });
+
+            if (puntaje > 0) {
+                const motivoBreve = prod.usosClinicos ? `Indicación: ${prod.usosClinicos}` : "";
+                const alertaMostrador = evaluarAlertaControlMostrador(prod);
+                puntuados.push({
+                    ...item,
+                    puntaje,
+                    motivoBreve,
+                    alertaMostrador
+                });
+            }
+        });
+
+        return puntuados.sort((a, b) => {
+            if (a.timestampVenc !== b.timestampVenc) {
+                return a.timestampVenc - b.timestampVenc;
+            }
+            return b.puntaje - a.puntaje;
         });
     }
 
     async function consultarGeminiSintomas(consultaClinica, candidatosOrdenados, apiKey) {
-        const catalogoReducido = candidatosOrdenados.slice(0, 80).map(({ prod, diasRestantes, precioUnidad }) => ({
+        const terminos = expandirTerminosClinicos(consultaClinica);
+        const priorizados = [...candidatosOrdenados].sort((a, b) => {
+            const textoA = normalizarTextoClinico(`${a.prod.nombre || ""} ${a.prod.usosClinicos || ""}`);
+            const textoB = normalizarTextoClinico(`${b.prod.nombre || ""} ${b.prod.usosClinicos || ""}`);
+            const matchA = terminos.some(t => t.length >= 3 && textoA.includes(t)) ? 1 : 0;
+            const matchB = terminos.some(t => t.length >= 3 && textoB.includes(t)) ? 1 : 0;
+            if (matchA !== matchB) return matchB - matchA;
+            return a.timestampVenc - b.timestampVenc;
+        });
+
+        const catalogoReducido = priorizados.slice(0, 90).map(({ prod, diasRestantes, precioUnidad }) => ({
             id: prod.id,
             nombre: prod.nombre,
+            usosClinicos: prod.usosClinicos || "",
             proveedor: prod.proveedor || "",
             presentacion: prod.tipoEmpaque || "Unidad",
             stock: Number(prod.cantidad) || 0,
@@ -2169,11 +2288,11 @@
         }));
 
         const prompt = [
-            `Enfermedad, síntoma o consulta en mostrador de farmacia: "${consultaClinica}".`,
-            `A continuación tienes productos vigentes (no vencidos) y con stock > 0, ya ordenados del más próximo a vencer al más lejano:`,
+            `Consulta clínica o síntoma en mostrador de farmacia: "${consultaClinica}".`,
+            `A continuación tienes productos vigentes (no vencidos) y con stock > 0, incluyendo su campo "usosClinicos":`,
             JSON.stringify(catalogoReducido),
-            `Selecciona hasta 8 productos del catálogo que correspondan clínicamente a la enfermedad o síntoma indicado (asociando enfermedades o cuadros comunes con principios activos, familias farmacológicas o presentaciones del catálogo, aunque el nombre exacto de la enfermedad no aparezca en el título).`,
-            `No incluyas productos sin relación con la consulta. Mantén el orden de menor diasRestantes (más próximo a vencer) primero.`
+            `Selecciona hasta 8 productos del catálogo adecuados para "${consultaClinica}", dando prioridad a "usosClinicos" y "nombre".`,
+            `No incluyas productos sin relación clínica con la consulta. En "motivoBreve" indica por qué aplica (máximo 10 palabras). En "alertaMostrador" indica si requiere receta o precaución en mostrador (ej. "Antibiótico: validar receta médica", "Uso crónico: confirmar dosis", "Precaución en embarazo/pediatría", o "" si es venta libre estándar).`
         ].join("\n");
 
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -2194,9 +2313,10 @@
                                         type: "OBJECT",
                                         properties: {
                                             id: { type: "STRING" },
-                                            motivoBreve: { type: "STRING" }
+                                            motivoBreve: { type: "STRING" },
+                                            alertaMostrador: { type: "STRING" }
                                         },
-                                        required: ["id", "motivoBreve"]
+                                        required: ["id", "motivoBreve", "alertaMostrador"]
                                     }
                                 }
                             },
@@ -2221,28 +2341,53 @@
 
         const parsed = JSON.parse(textoJson);
         const listaSug = Array.isArray(parsed.sugerencias) ? parsed.sugerencias : [];
-        const motivosPorId = new Map(listaSug.map((s) => [String(s.id), String(s.motivoBreve || "")]));
+        const infoPorId = new Map(
+            listaSug.map((s) => [
+                String(s.id),
+                {
+                    motivoBreve: String(s.motivoBreve || ""),
+                    alertaMostrador: String(s.alertaMostrador || "")
+                }
+            ])
+        );
 
         const seleccionados = candidatosOrdenados
-            .filter((item) => motivosPorId.has(String(item.prod.id)))
-            .map((item) => ({
-                ...item,
-                motivoBreve: motivosPorId.get(String(item.prod.id))
-            }));
+            .filter((item) => infoPorId.has(String(item.prod.id)))
+            .map((item) => {
+                const datosIA = infoPorId.get(String(item.prod.id));
+                const alertaRegla = evaluarAlertaControlMostrador(item.prod);
+                return {
+                    ...item,
+                    motivoBreve: datosIA.motivoBreve,
+                    alertaMostrador: datosIA.alertaMostrador || alertaRegla
+                };
+            });
 
         return seleccionados.sort((a, b) => a.timestampVenc - b.timestampVenc);
     }
 
-    function renderizarResultadosAsistente(items, origenTexto) {
+    function renderizarResultadosAsistente(items, origenTexto, consultaOriginal = "") {
         const cont = document.getElementById("resultadosAsistenteSintomas");
         const estado = document.getElementById("estadoAsistenteSintomas");
         const barra = document.getElementById("barraControlesAsistente");
         const btnToggle = document.getElementById("btnToggleResultadosSintomas");
+        const alertaPob = document.getElementById("alertaPoblacionSensible");
         if (!cont || !estado) return;
 
         estado.innerHTML = origenTexto;
         cont.style.display = "block";
         if (btnToggle) btnToggle.innerText = "▲ Ocultar";
+
+        const avisoSensible = detectarPoblacionSensibleConsulta(consultaOriginal);
+        if (alertaPob) {
+            if (avisoSensible) {
+                alertaPob.innerText = avisoSensible;
+                alertaPob.style.display = "block";
+            } else {
+                alertaPob.style.display = "none";
+                alertaPob.innerText = "";
+            }
+        }
 
         if (!items || items.length === 0) {
             if (barra) barra.style.display = "none";
@@ -2253,7 +2398,7 @@
         if (barra) barra.style.display = "flex";
 
         const fragment = document.createDocumentFragment();
-        items.slice(0, 8).forEach(({ prod, diasRestantes, precioUnidad, stockTexto, motivoBreve }) => {
+        items.slice(0, 8).forEach(({ prod, diasRestantes, precioUnidad, stockTexto, motivoBreve, alertaMostrador }) => {
             const card = document.createElement("div");
             card.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff; border:1px solid #d0d7de; border-radius:8px; padding:8px 10px; margin-bottom:6px;";
 
@@ -2261,9 +2406,16 @@
                 ? `<span class="badge-warning">Vence en ${diasRestantes}d (${prod.vencimiento})</span>`
                 : `<span class="badge-ok">Vence ${prod.vencimiento} (${diasRestantes}d)</span>`;
 
+            const alertaFinal = alertaMostrador || evaluarAlertaControlMostrador(prod);
+            const alertaHtml = alertaFinal
+                ? `<div style="margin-top:3px;"><span class="badge-danger" style="font-size:0.72rem;">🛡️ ${alertaFinal}</span></div>`
+                : "";
+
             const motivoHtml = motivoBreve
                 ? `<div style="font-size:0.76rem; color:#444; margin-top:2px;">💡 ${motivoBreve}</div>`
                 : "";
+
+            const alertaEscapada = escaparJsString(alertaFinal);
 
             card.innerHTML = `
                 <div style="flex:1; min-width:0;">
@@ -2271,10 +2423,11 @@
                     <div style="font-size:0.76rem; color:#555; margin-top:2px;">
                         Stock: <strong>${stockTexto}</strong> | 📍 ${prod.estante || "General"} ${badgeDias}
                     </div>
+                    ${alertaHtml}
                     ${motivoHtml}
                 </div>
                 <div style="flex:0 0 auto;">
-                    <button type="button" class="btn-sell" style="padding:7px 10px; width:auto;" onclick="agregarSugerenciaYRetraer('${prod.id}', 'Unidad')">+ Agregar</button>
+                    <button type="button" class="btn-sell" style="padding:7px 10px; width:auto;" onclick="agregarSugerenciaConControl('${prod.id}', 'Unidad', '${alertaEscapada}')">+ Agregar</button>
                 </div>
             `;
             fragment.appendChild(card);
@@ -2284,7 +2437,7 @@
         cont.appendChild(fragment);
     }
 
-    window.buscarSugerenciasSintomas = async function() {
+    window.buscarSugerenciasSintomas = async function(limpiarInputAlTerminar = false) {
         const input = document.getElementById("inputSintomaAsistente");
         const btn = document.getElementById("btnBuscarSintomas");
         const estado = document.getElementById("estadoAsistenteSintomas");
@@ -2294,13 +2447,17 @@
 
         const sintoma = (input?.value || "").trim();
         if (!sintoma) {
-            alert("Escribe una enfermedad o síntoma para buscar sugerencias.");
+            alert("Escribe una enfermedad, síntoma o uso clínico para buscar sugerencias.");
             return;
+        }
+
+        if (limpiarInputAlTerminar && input) {
+            input.value = "";
         }
 
         const candidatosOrdenados = obtenerProductosVigentesOrdenadosPorVencimiento();
         if (candidatosOrdenados.length === 0) {
-            renderizarResultadosAsistente([], `Sin productos vigentes con stock en ${sucursalActual}.`);
+            renderizarResultadosAsistente([], `Sin productos vigentes con stock en ${sucursalActual}.`, sintoma);
             return;
         }
 
@@ -2309,7 +2466,7 @@
             btn.innerText = "⏳ Buscando...";
         }
         if (estado) {
-            estado.innerHTML = "🔄 Buscando productos relacionados y ordenando por vencimiento más próximo...";
+            estado.innerHTML = `🔄 Buscando sugerencias para <strong>"${sintoma}"</strong> (control de mostrador + vencimiento más próximo)...`;
         }
 
         try {
@@ -2319,7 +2476,8 @@
                 if (sugerenciasIA.length > 0) {
                     renderizarResultadosAsistente(
                         sugerenciasIA,
-                        `✅ Sugerencias por enfermedad/síntoma con <strong>Gemini 2.5 Flash</strong> ordenadas por vencimiento más próximo (${sucursalActual})`
+                        `✅ Sugerencias para <strong>"${sintoma}"</strong> con <strong>Gemini 2.5 Flash</strong> + control de mostrador (${sucursalActual})`,
+                        sintoma
                     );
                     return;
                 }
@@ -2329,8 +2487,9 @@
             renderizarResultadosAsistente(
                 sugerenciasLocales,
                 sugerenciasLocales.length > 0
-                    ? `ℹ️ Sugerencias por enfermedad/síntoma (filtro local) ordenadas por vencimiento más próximo (${sucursalActual})`
-                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`
+                    ? `ℹ️ Sugerencias para <strong>"${sintoma}"</strong> (filtro local + control de mostrador) en ${sucursalActual}`
+                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`,
+                sintoma
             );
         } catch (err) {
             console.warn("Fallo IA, usando respaldo local:", err);
@@ -2338,8 +2497,9 @@
             renderizarResultadosAsistente(
                 sugerenciasLocales,
                 sugerenciasLocales.length > 0
-                    ? `⚠️ Respaldo local activo (ordenado por vencimiento más próximo en ${sucursalActual})`
-                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`
+                    ? `⚠️ Respaldo local para <strong>"${sintoma}"</strong> + control de mostrador (${sucursalActual})`
+                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`,
+                sintoma
             );
         } finally {
             if (btn) {
@@ -2438,6 +2598,7 @@
                 "No.": idx + 1,
                 "Código": p.codigo || "",
                 "Producto": p.nombre || "",
+                "Usos Clínicos": p.usosClinicos || "",
                 "Lote": p.lote || "N/D",
                 "Estante": p.estante || "General",
                 "Proveedor": p.proveedor || "General",
@@ -2459,7 +2620,8 @@
         hoja["!cols"] = [
             { wch: 6 },
             { wch: 16 },
-            { wch: 32 },
+            { wch: 30 },
+            { wch: 28 },
             { wch: 12 },
             { wch: 14 },
             { wch: 20 },
@@ -2554,6 +2716,7 @@
                             sucursal: sucursalActual,
                             codigo: String(p.codigo || 'S/C'),
                             nombre: String(p.nombre || 'Producto sin nombre'),
+                            usosClinicos: String(p.usosClinicos || ''),
                             lote: String(p.lote || 'N/D'),
                             estante: String(p.estante || 'General'),
                             proveedor: String(p.proveedor || 'General'),
@@ -2636,10 +2799,12 @@
                 if (cachedRep.length > 0) {
                     inventarioReporteFiltrado = cachedRep.map(raw => {
                         const sucursalNorm = normalizarSucursalDoc(raw);
+                        const usosNorm = raw.usosClinicos ? String(raw.usosClinicos).trim() : "";
                         return {
                             ...raw,
                             sucursal: sucursalNorm,
-                            _busqueda: `${raw.nombre || ""} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
+                            usosClinicos: usosNorm,
+                            _busqueda: construirTextoBusquedaProducto({ ...raw, usosClinicos: usosNorm }, sucursalNorm)
                         };
                     });
                 } else if (navigator.onLine) {
@@ -2705,6 +2870,7 @@
         const idEdicion = document.getElementById('editandoId').value;
         const codigo = document.getElementById('codigoBarras').value.trim();
         const nombre = document.getElementById('nombreProducto').value.trim();
+        const usosClinicos = document.getElementById('usosClinicosProducto').value.trim();
         const lote = document.getElementById('loteProducto').value.trim();
         const estante = document.getElementById('estanteProducto').value.trim();
         const proveedor = document.getElementById('proveedorProducto').value.trim();
@@ -2747,6 +2913,7 @@
                     sucursal: (existente && existente.sucursal) ? existente.sucursal : sucursalActual,
                     codigo,
                     nombre,
+                    usosClinicos,
                     lote: lote || 'N/D',
                     estante: estante || 'General',
                     proveedor: proveedor || 'General',
@@ -2768,6 +2935,7 @@
                     sucursal: sucursalActual,
                     codigo,
                     nombre,
+                    usosClinicos,
                     lote: lote || 'N/D',
                     estante: estante || 'General',
                     proveedor: proveedor || 'General',
@@ -3412,10 +3580,11 @@
         window.print();
     }
 
-    window.cargarParaEditar = function(id, codigo, nombre, lote, estante, proveedor, tipoEmpaque, unidadesPorCaja, cantidad, precioCosto, precioVenta, vencimiento) {
+    window.cargarParaEditar = function(id, codigo, nombre, usosClinicos, lote, estante, proveedor, tipoEmpaque, unidadesPorCaja, cantidad, precioCosto, precioVenta, vencimiento) {
         document.getElementById('editandoId').value = id;
         document.getElementById('codigoBarras').value = codigo;
         document.getElementById('nombreProducto').value = nombre;
+        document.getElementById('usosClinicosProducto').value = usosClinicos || '';
         document.getElementById('loteProducto').value = lote;
         document.getElementById('estanteProducto').value = estante;
         document.getElementById('proveedorProducto').value = proveedor || '';
@@ -3451,6 +3620,7 @@
     function limpiarFormulario() {
         document.getElementById('codigoBarras').value = '';
         document.getElementById('nombreProducto').value = '';
+        document.getElementById('usosClinicosProducto').value = '';
         document.getElementById('loteProducto').value = '';
         document.getElementById('estanteProducto').value = '';
         document.getElementById('proveedorProducto').value = '';
@@ -3502,6 +3672,13 @@
         document.getElementById('resumenVentaTotal').innerText = `Q${valorTotalVenta.toFixed(2)}`;
     }
 
+    function escaparJsString(val) {
+        return String(val || "")
+            .replace(/\\/g, "\\\\")
+            .replace(/'/g, "\\'")
+            .replace(/\r?\n/g, " ");
+    }
+
     function renderizarInventario(lista) {
         const tbody = document.getElementById('listaInventario');
         if (lista.length === 0) {
@@ -3519,9 +3696,13 @@
                 ? `${formatearStockDetallado(p)} <br><small style="color:#555;">Caja de ${info.unidPorCaja} u.</small>`
                 : `Unid: ${p.cantidad}`;
             const provTexto = p.proveedor ? ` | 🏢 ${p.proveedor}` : '';
+            const usosBadge = p.usosClinicos
+                ? `<br><small style="color:#2E7D32;">🩺 ${p.usosClinicos}</small>`
+                : '';
             const unidCaja = info.unidPorCaja;
-            const provSeguro = p.proveedor ? p.proveedor.replace(/'/g, "\\'") : '';
-            const nombreSeguro = (p.nombre || "").replace(/'/g, "\\'");
+            const provSeguro = escaparJsString(p.proveedor || '');
+            const nombreSeguro = escaparJsString(p.nombre || '');
+            const usosSeguro = escaparJsString(p.usosClinicos || '');
 
             const preciosHtml = info.tieneVentaPorCaja
                 ? `Caja: <strong>Q${info.precioCaja.toFixed(2)}</strong><br><small style="color:#0D47A1;">Unid: Q${info.precioUnidad.toFixed(2)}</small>`
@@ -3529,12 +3710,12 @@
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small></td>
+                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small>${usosBadge}</td>
                 <td>${infoEmpaque}<br><small style="color:#0D47A1; font-weight:bold;">📍 ${p.estante}${provTexto}</small></td>
                 <td>${preciosHtml}</td>
                 <td><span class="${estado.clase}">${estado.texto}</span></td>
                 <td>
-                    <button class="btn-edit" onclick="cargarParaEditar('${p.id}', '${p.codigo}', '${nombreSeguro}', '${p.lote}', '${p.estante}', '${provSeguro}', '${info.tipoEmpaque}', ${unidCaja}, ${p.cantidad}, ${p.precioCosto}, ${p.precioVenta}, '${p.vencimiento}')">Editar</button>
+                    <button class="btn-edit" onclick="cargarParaEditar('${p.id}', '${escaparJsString(p.codigo)}', '${nombreSeguro}', '${usosSeguro}', '${escaparJsString(p.lote)}', '${escaparJsString(p.estante)}', '${provSeguro}', '${info.tipoEmpaque}', ${unidCaja}, ${p.cantidad}, ${p.precioCosto}, ${p.precioVenta}, '${p.vencimiento}')">Editar</button>
                     <button class="btn-danger" onclick="eliminarProductoNube('${p.id}')">Eliminar</button>
                 </td>
             `;
