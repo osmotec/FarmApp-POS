@@ -313,9 +313,19 @@
                 transform: translateY(-6px);
             }
         }
+        @keyframes pulsoPasti {
+            0%, 100% {
+                transform: scale(1.9) translateY(2px);
+                filter: drop-shadow(0 4px 8px rgba(13, 71, 161, 0.22));
+            }
+            50% {
+                transform: scale(2.02) translateY(0px);
+                filter: drop-shadow(0 6px 14px rgba(25, 118, 210, 0.38));
+            }
+        }
         .pasti-card {
             background: #ffffff;
-            padding: 10px 16px;
+            padding: 8px 12px;
             border-radius: 14px;
             text-align: center;
             overflow: hidden;
@@ -324,8 +334,17 @@
         }
         #imgPastiMascota,
         #svgPastiRespaldo {
-            transform: scale(1.35);
+            width: 110px !important;
+            height: 110px !important;
             transform-origin: center center;
+            animation: pulsoPasti 2.8s ease-in-out infinite;
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+        #imgPastiMascota:hover,
+        #svgPastiRespaldo:hover {
+            animation-play-state: paused;
+            transform: scale(2.12) translateY(0px);
+            filter: drop-shadow(0 8px 16px rgba(13, 71, 161, 0.45));
         }
         .pasti-badge {
             display: inline-block;
