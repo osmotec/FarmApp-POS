@@ -287,7 +287,7 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(0,0,0,0.85);
+            background: rgba(0, 0, 0, 0.85);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -296,14 +296,47 @@
             padding: 20px;
             overflow-y: auto;
         }
-        .pin-modal-layout {
+        .pasti-login-layout {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 20px;
-            max-width: 560px;
-            width: 100%;
             flex-wrap: wrap;
+            width: 100%;
+            max-width: 620px;
+        }
+        @keyframes caminataPastiLateral {
+            0%, 100% {
+                transform: translateY(0px) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(-9px) rotate(2.5deg);
+            }
+        }
+        .pasti-lateral-card {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            animation: caminataPastiLateral 2.2s ease-in-out infinite;
+        }
+        .pasti-login-gif {
+            width: 155px;
+            max-width: 42vw;
+            height: auto;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto 6px auto;
+        }
+        .pasti-badge {
+            display: inline-block;
+            background: #E3F2FD;
+            color: #0D47A1;
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 999px;
         }
         .pin-box {
             background: white;
@@ -313,70 +346,6 @@
             max-width: 320px;
             text-align: center;
             box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-            flex: 1 1 280px;
-        }
-        @keyframes caminataPastiLateral {
-            0%, 100% {
-                transform: translateY(0px) rotate(-2.5deg);
-            }
-            50% {
-                transform: translateY(-10px) rotate(2.5deg);
-            }
-        }
-        @keyframes saludoManoPasti {
-            0%, 100% {
-                transform: rotate(0deg);
-            }
-            50% {
-                transform: rotate(-16deg);
-            }
-        }
-        @keyframes balanceoBolsaPasti {
-            0%, 100% {
-                transform: rotate(-2deg);
-            }
-            50% {
-                transform: rotate(4deg);
-            }
-        }
-        .pasti-side-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            animation: caminataPastiLateral 2.1s ease-in-out infinite;
-            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
-            user-select: none;
-            flex: 0 0 auto;
-        }
-        .pasti-side-img {
-            width: 165px;
-            max-width: 40vw;
-            height: auto;
-            border-radius: 18px;
-            background: #ffffff;
-            padding: 4px;
-            box-shadow: 0 6px 18px rgba(13, 71, 161, 0.35);
-            display: block;
-        }
-        .pasti-brazo-saludo {
-            transform-origin: 64px 104px;
-            animation: saludoManoPasti 1.1s ease-in-out infinite;
-        }
-        .pasti-bolsa-mov {
-            transform-origin: 138px 110px;
-            animation: balanceoBolsaPasti 1.8s ease-in-out infinite;
-        }
-        .pasti-saludo-tag {
-            margin-top: 8px;
-            background: rgba(25, 118, 210, 0.92);
-            color: #ffffff;
-            font-size: 0.76rem;
-            font-weight: bold;
-            padding: 4px 12px;
-            border-radius: 999px;
-            letter-spacing: 0.3px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
         #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion {
             display: none;
@@ -501,8 +470,8 @@
         <span style="white-space: nowrap;"><strong>NIT:</strong> <span id="cartaClienteNit">CF</span></span>
     </div>
     <div style="margin-bottom: 12px; font-size: 11px; display: flex; justify-content: space-between; gap: 12px;">
-        <span style="flex: 1; display:none;" id="cartaClienteDireccionWrap"><strong>Dirección:</strong> <span id="cartaClienteDireccion"></span></span>
-        <span style="white-space: nowrap; display:none;" id="cartaClienteCorreoWrap"><strong>Correo:</strong> <span id="cartaClienteCorreo"></span></span>
+        <span style="flex: 1;" id="cartaClienteDireccionWrap" style="display:none;"><strong>Dirección:</strong> <span id="cartaClienteDireccion"></span></span>
+        <span style="white-space: nowrap;" id="cartaClienteCorreoWrap" style="display:none;"><strong>Correo:</strong> <span id="cartaClienteCorreo"></span></span>
     </div>
 
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
@@ -547,7 +516,7 @@
 </div>
 
 <div id="modalPin">
-    <div class="pin-modal-layout">
+    <div class="pasti-login-layout">
         <div class="pin-box">
             <h3>🔐 Seguridad Admin</h3>
             <p style="font-size: 0.8rem; color: #666; margin-bottom: 12px;">Ingrese PIN de Administrador (Predeterminado: 1234)</p>
@@ -557,75 +526,15 @@
             <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
 
-        <!-- MASCOTA PASTI CON MOVIMIENTO AL LADO DEL CUADRO -->
-        <div class="pasti-side-card" aria-label="Pasti mascota animada de FarmApp POS">
-            <img id="imgPastiAnimado" src="pasti.gif" alt="Pasti saludando" class="pasti-side-img" onerror="mostrarPastiSvgFallback()">
-            <svg id="svgPastiFallback" class="pasti-side-img" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" style="display:none;">
-                <defs>
-                    <linearGradient id="azulPasti" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#4FC3F7"/>
-                        <stop offset="60%" stop-color="#2196F3"/>
-                        <stop offset="100%" stop-color="#1565C0"/>
-                    </linearGradient>
-                    <linearGradient id="blancoPasti" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stop-color="#ECEFF1"/>
-                        <stop offset="45%" stop-color="#FFFFFF"/>
-                        <stop offset="100%" stop-color="#CFD8DC"/>
-                    </linearGradient>
-                </defs>
-                <!-- Sombra suelo -->
-                <ellipse cx="100" cy="204" rx="44" ry="8" fill="rgba(13,71,161,0.16)"/>
-                <!-- Líneas de movimiento -->
-                <path d="M18 96 Q12 106 18 116" stroke="#90CAF9" stroke-width="3" fill="none" stroke-linecap="round"/>
-                <path d="M182 88 Q188 100 182 112" stroke="#90CAF9" stroke-width="3" fill="none" stroke-linecap="round"/>
-                <!-- Piernas y zapatos blancos -->
-                <rect x="80" y="164" width="11" height="26" rx="5" fill="#E3F2FD"/>
-                <rect x="109" y="164" width="11" height="26" rx="5" fill="#E3F2FD"/>
-                <ellipse cx="81" cy="193" rx="15" ry="8" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="1.5"/>
-                <ellipse cx="119" cy="193" rx="15" ry="8" fill="#FFFFFF" stroke="#B0BEC5" stroke-width="1.5"/>
-                <!-- Brazo izquierdo saludando -->
-                <g class="pasti-brazo-saludo">
-                    <path d="M64 104 Q38 92 32 72" stroke="#E3F2FD" stroke-width="10" fill="none" stroke-linecap="round"/>
-                    <circle cx="30" cy="69" r="10" fill="#2196F3"/>
-                    <line x1="23" y1="62" x2="19" y2="54" stroke="#2196F3" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="28" y1="59" x2="27" y2="50" stroke="#2196F3" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="34" y1="60" x2="36" y2="51" stroke="#2196F3" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="39" y1="64" x2="43" y2="56" stroke="#2196F3" stroke-width="3.5" stroke-linecap="round"/>
-                </g>
-                <!-- Brazo derecho + bolsa kraft con medicinas -->
-                <g class="pasti-bolsa-mov">
-                    <path d="M136 104 Q156 112 156 128" stroke="#E3F2FD" stroke-width="10" fill="none" stroke-linecap="round"/>
-                    <!-- Medicinas asomando -->
-                    <rect x="142" y="122" width="12" height="18" rx="2" fill="#EF5350"/>
-                    <rect x="155" y="120" width="11" height="20" rx="2" fill="#26A69A"/>
-                    <rect x="167" y="124" width="10" height="16" rx="2" fill="#FFA726"/>
-                    <!-- Bolsa kraft -->
-                    <polygon points="138,134 180,134 176,178 142,178" fill="#C8A97E" stroke="#A1887F" stroke-width="1.5"/>
-                    <path d="M150 134 Q159 122 168 134" stroke="#8D6E63" stroke-width="2.5" fill="none"/>
-                    <circle cx="157" cy="129" r="7" fill="#2196F3"/>
-                </g>
-                <!-- Cuerpo cápsula mitad inferior blanca -->
-                <path d="M62 102 H138 V136 A38 38 0 0 1 62 136 Z" fill="url(#blancoPasti)" stroke="#CFD8DC" stroke-width="1"/>
-                <!-- Cuerpo cápsula mitad superior azul -->
-                <path d="M62 102 V64 A38 38 0 0 1 138 64 V102 Z" fill="url(#azulPasti)"/>
-                <ellipse cx="82" cy="48" rx="9" ry="16" transform="rotate(-25 82 48)" fill="rgba(255,255,255,0.28)"/>
-                <!-- Texto PASTI -->
-                <text x="100" y="138" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="22" fill="#1976D2" letter-spacing="1">PASTI</text>
-                <!-- Cejas, ojos y sonrisa -->
-                <path d="M77 54 Q85 49 93 54" stroke="#0D47A1" stroke-width="3" fill="none" stroke-linecap="round"/>
-                <path d="M107 54 Q115 49 123 54" stroke="#0D47A1" stroke-width="3" fill="none" stroke-linecap="round"/>
-                <circle cx="85" cy="67" r="9.5" fill="#FFFFFF"/>
-                <circle cx="115" cy="67" r="9.5" fill="#FFFFFF"/>
-                <circle cx="86" cy="67" r="5.5" fill="#5D4037"/>
-                <circle cx="114" cy="67" r="5.5" fill="#5D4037"/>
-                <circle cx="84" cy="65" r="2" fill="#FFFFFF"/>
-                <circle cx="112" cy="65" r="2" fill="#FFFFFF"/>
-                <ellipse cx="74" cy="77" rx="6" ry="3.5" fill="rgba(255,138,128,0.55)"/>
-                <ellipse cx="126" cy="77" rx="6" ry="3.5" fill="rgba(255,138,128,0.55)"/>
-                <path d="M87 82 Q100 96 113 82 Z" fill="#4A141C"/>
-                <path d="M90 83 Q100 86 110 83" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            </svg>
-            <span class="pasti-saludo-tag">💊 ¡Hola! Soy Pasti</span>
+        <div class="pasti-lateral-card">
+            <img
+                id="imgPastiLateral"
+                src="pasti.gif"
+                alt="Pasti"
+                class="pasti-login-gif"
+                onerror="if (!this.dataset.fallbackUsed) { this.dataset.fallbackUsed = '1'; this.src = 'http://googleusercontent.com/image_generation_content/662104097595935819'; } else { this.style.display = 'none'; }"
+            >
+            <div class="pasti-badge">💊 ¡Hola! Soy Pasti</div>
         </div>
     </div>
 </div>
@@ -961,7 +870,6 @@
 
     <!-- PESTAÑA 4: REPORTES Y CUADRE DE CAJA (UNIFICADA Y PROFESIONAL) -->
     <div id="tab-reportes" class="tab-content">
-        <!-- 1. ENCABEZADO UNIFICADO: SUCURSAL + RANGO DE FECHAS + EXPORTACIÓN PDF -->
         <div class="form-section" style="border-left: 4px solid var(--primary); background: #F8FBFF;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
                 <h3 style="color: var(--primary); margin:0; text-align:left;">📊 Reportes — <span id="etiquetaSucursalCorte">Farmacia FarmApp POS - Principal</span></h3>
@@ -1008,7 +916,6 @@
             </div>
         </div>
 
-        <!-- 2. CORTE Y CUADRE DE CAJA DEL DÍA -->
         <div class="corte-caja" style="margin-top: 0; margin-bottom: 15px;">
             <h3 style="color: var(--primary); margin:0 0 8px 0;">💵 Corte y Cuadre de Caja del Día</h3>
 
@@ -1040,7 +947,6 @@
             </div>
         </div>
 
-        <!-- 3. VENTAS DEL DÍA (CON ANULACIÓN) -->
         <div class="form-section" style="border-left: 4px solid var(--primary);">
             <h3 style="color: var(--primary); margin-top:0;">🧾 Resumen de Ventas de Hoy</h3>
             <div class="tabla-scroll">
@@ -1060,7 +966,6 @@
             </div>
         </div>
 
-        <!-- 4. CONSOLIDADOS POR DÍA Y POR MES -->
         <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
             <div class="form-section col" style="border-left: 4px solid var(--primary); margin-bottom: 0; min-width: 280px;">
                 <h3 style="color: var(--primary); margin-top:0;">📅 Ventas y Ganancias por Día</h3>
@@ -1099,7 +1004,6 @@
             </div>
         </div>
 
-        <!-- 5. ALERTAS Y ROTACIÓN DE INVENTARIO -->
         <div class="form-section" style="border-left: 4px solid var(--warning-text);">
             <h3 style="color: var(--warning-text); margin-top:0;">⚠️ Próximos a Vencer (&le; 90 días)</h3>
             <div class="tabla-scroll">
@@ -1155,7 +1059,6 @@
             </div>
         </div>
 
-        <!-- 6. HERRAMIENTAS SECUNDARIAS COLAPSADAS POR DEFECTO -->
         <div class="form-section" style="border-left: 4px solid var(--warning-text); background: #FFF8E1;">
             <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
                 <h3 style="color: var(--warning-text); margin:0; font-size: 1rem;">🏷️ Campañas: Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.85rem;">▼</span></h3>
@@ -1348,18 +1251,6 @@
     let enfriamientoEscaneo = false;
     let timeoutEnfriamiento = null;
     let audioCtxBeep = null;
-
-    window.mostrarPastiSvgFallback = function() {
-        const img = document.getElementById('imgPastiAnimado');
-        const svg = document.getElementById('svgPastiFallback');
-        if (img && img.src && !img.src.endsWith('pasti.png') && img.dataset.intentoPng !== '1') {
-            img.dataset.intentoPng = '1';
-            img.src = 'pasti.png';
-            return;
-        }
-        if (img) img.style.display = 'none';
-        if (svg) svg.style.display = 'block';
-    };
 
     function obtenerFechaLocalISO(date = new Date()) {
         const año = date.getFullYear();
@@ -2034,6 +1925,7 @@
     }
 
     function suscribirInventarioSucursal(nombreSucursal) {
+        if (!db) return;
         if (unsubscribeInventario) {
             unsubscribeInventario();
             unsubscribeInventario = null;
@@ -2092,6 +1984,7 @@
     }
 
     function suscribirVentasSucursal(nombreSucursalRep) {
+        if (!db) return;
         if (unsubscribeVentas) {
             unsubscribeVentas();
             unsubscribeVentas = null;
@@ -2185,7 +2078,7 @@
                     };
                 });
             }
-            if (navigator.onLine) {
+            if (navigator.onLine && db) {
                 try {
                     const snapInvRep = await getDocs(
                         query(collection(db, "inventario_farmacia"), where("sucursal", "==", sucursalReporteFiltro))
@@ -2225,6 +2118,8 @@
 
         cargarInventarioDesdeCacheLocal(sucursalActual);
         actualizarEstadoConexionUI();
+
+        if (!db) return;
 
         try {
             const sucRef = doc(db, "configuracion", "sucursales");
@@ -2580,7 +2475,6 @@
         }
     }
 
-    /* --- ASISTENTE DE ENFERMEDADES, SÍNTOMAS Y USOS CLÍNICOS (SEGURIDAD Y CONTROL DE MOSTRADOR + FEFO + GEMINI 2.5 FLASH) --- */
     window.toggleResultadosAsistente = function() {
         const cont = document.getElementById("resultadosAsistenteSintomas");
         const btn = document.getElementById("btnToggleResultadosSintomas");
@@ -3084,6 +2978,7 @@
     }
 
     async function cargarConfiguracionPin() {
+        if (!db) return;
         try {
             const configRef = doc(db, "configuracion", "seguridad");
             const configSnap = await getDoc(configRef);
@@ -3385,7 +3280,7 @@
                             _busqueda: construirTextoBusquedaProducto({ ...raw, usosClinicos: usosNorm }, sucursalNorm)
                         };
                     });
-                } else if (navigator.onLine) {
+                } else if (navigator.onLine && db) {
                     const snapInvRep = await getDocs(
                         query(collection(db, "inventario_farmacia"), where("sucursal", "==", sucursalReporteFiltro))
                     );
@@ -4041,7 +3936,7 @@
 
         let baseVentas = Array.isArray(ventasHistoricasGlobal) ? ventasHistoricasGlobal : [];
 
-        if (navigator.onLine) {
+        if (navigator.onLine && db) {
             try {
                 const qSucursal = query(
                     collection(db, "ventas_farmacia"),
@@ -4724,4 +4619,238 @@
             if (!AudioContextClass) return;
 
             if (!audioCtxBeep) {
-                audioCtxBeep = new
+                audioCtxBeep = new AudioContextClass();
+            }
+            if (audioCtxBeep.state === 'suspended') {
+                audioCtxBeep.resume();
+            }
+
+            const ahora = audioCtxBeep.currentTime;
+            const osc = audioCtxBeep.createOscillator();
+            const gain = audioCtxBeep.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1760, ahora);
+            osc.frequency.exponentialRampToValueAtTime(2200, ahora + 0.08);
+
+            gain.gain.setValueAtTime(0.001, ahora);
+            gain.gain.exponentialRampToValueAtTime(0.25, ahora + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.14);
+
+            osc.connect(gain);
+            gain.connect(audioCtxBeep.destination);
+
+            osc.start(ahora);
+            osc.stop(ahora + 0.15);
+        } catch (e) {
+            console.warn("No se pudo reproducir el beep:", e);
+        }
+    }
+
+    function mostrarAvisoEscaner(mensaje, esError = false) {
+        const viewportId = modoEscanerActual === 'inventario' ? 'interactive' : 'interactiveVentas';
+        const contenedor = document.getElementById(viewportId);
+        if (!contenedor) return;
+
+        let badge = document.getElementById('avisoEscanerContinuo');
+        if (!badge) {
+            badge = document.createElement('div');
+            badge.id = 'avisoEscanerContinuo';
+            badge.style.position = 'absolute';
+            badge.style.bottom = '8px';
+            badge.style.left = '8px';
+            badge.style.right = '8px';
+            badge.style.zIndex = '10';
+            badge.style.padding = '6px 10px';
+            badge.style.borderRadius = '6px';
+            badge.style.fontSize = '0.8rem';
+            badge.style.fontWeight = 'bold';
+            badge.style.textAlign = 'center';
+            badge.style.pointerEvents = 'none';
+            contenedor.appendChild(badge);
+        }
+
+        badge.style.background = esError ? 'rgba(198, 40, 40, 0.92)' : 'rgba(46, 125, 50, 0.92)';
+        badge.style.color = '#ffffff';
+        badge.innerText = mensaje;
+    }
+
+    function procesarCodigoDetectado(codigoCrudo) {
+        if (enfriamientoEscaneo) return;
+        const codigoLeido = String(codigoCrudo || "").trim();
+        if (!codigoLeido) return;
+
+        enfriamientoEscaneo = true;
+        clearTimeout(timeoutEnfriamiento);
+        timeoutEnfriamiento = setTimeout(() => {
+            enfriamientoEscaneo = false;
+        }, 1200);
+
+        reproducirBeepCaja();
+
+        if (modoEscanerActual === 'inventario') {
+            document.getElementById('codigoBarras').value = codigoLeido;
+            document.getElementById('buscador').value = '';
+            renderizarInventario(inventarioGlobal);
+            mostrarAvisoEscaner(`📷 Código capturado: ${codigoLeido}`);
+        } else {
+            document.getElementById('buscadorVentas').value = '';
+            const encontrado = mapaPorCodigo.get(codigoLeido) || inventarioGlobal.find(
+                p => String(p.codigo || "").trim() === codigoLeido
+            );
+            if (encontrado) {
+                agregarAlCarrito(encontrado.id, 'Unidad');
+                mostrarAvisoEscaner(`✅ Agregado: ${encontrado.nombre}`);
+            } else {
+                mostrarAvisoEscaner(`⚠️ Código (${codigoLeido}) no encontrado`, true);
+            }
+            renderizarVentas(inventarioGlobal);
+        }
+    }
+
+    window.iniciarEscanerCamera = async function(modo) {
+        detenerEscaneo();
+        enfriamientoEscaneo = false;
+        modoEscanerActual = modo;
+
+        const targetId = modo === 'inventario' ? '#interactive' : '#interactiveVentas';
+        const viewportId = modo === 'inventario' ? 'interactive' : 'interactiveVentas';
+        const btnDetenerId = modo === 'inventario' ? 'btnDetener' : 'btnDetenerVentas';
+
+        const contenedor = document.getElementById(viewportId);
+        contenedor.style.position = 'relative';
+        contenedor.style.display = 'block';
+        contenedor.style.height = '240px';
+        document.getElementById(btnDetenerId).style.display = 'block';
+
+        if ('BarcodeDetector' in window) {
+            try {
+                const detector = new window.BarcodeDetector({
+                    formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code']
+                });
+
+                streamEscanerActivo = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: { ideal: "environment" },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        advanced: [{ focusMode: "continuous" }]
+                    },
+                    audio: false
+                });
+
+                contenedor.innerHTML = '';
+                const video = document.createElement('video');
+                video.setAttribute('playsinline', 'true');
+                video.muted = true;
+                video.srcObject = streamEscanerActivo;
+                video.style.width = '100%';
+                video.style.height = '100%';
+                video.style.objectFit = 'cover';
+                contenedor.appendChild(video);
+                await video.play();
+                mostrarAvisoEscaner("📷 Cámara lista: pase los productos uno tras otro");
+
+                intervaloDetectorNativo = setInterval(async () => {
+                    if (enfriamientoEscaneo || video.readyState < 2) return;
+                    try {
+                        const codigos = await detector.detect(video);
+                        if (codigos && codigos.length > 0) {
+                            procesarCodigoDetectado(codigos[0].rawValue);
+                        }
+                    } catch (e) {}
+                }, 200);
+                return;
+            } catch (errNativo) {
+                console.warn("Usando respaldo Quagga:", errNativo);
+                detenerEscaneo();
+                contenedor.style.display = 'block';
+                document.getElementById(btnDetenerId).style.display = 'block';
+            }
+        }
+
+        contenedor.innerHTML = '';
+        Quagga.offDetected();
+        Quagga.init({
+            inputStream: {
+                name: "Live",
+                type: "LiveStream",
+                target: document.querySelector(targetId),
+                constraints: {
+                    facingMode: "environment",
+                    width: { min: 640, ideal: 1280 },
+                    height: { min: 480, ideal: 720 }
+                }
+            },
+            locator: {
+                patchSize: "medium",
+                halfSample: true
+            },
+            numOfWorkers: 2,
+            decoder: {
+                readers: [
+                    "ean_reader",
+                    "ean_8_reader",
+                    "code_128_reader",
+                    "code_39_reader",
+                    "upc_reader",
+                    "upc_e_reader"
+                ]
+            },
+            locate: true
+        }, function(err) {
+            if (err) {
+                alert("No se pudo iniciar la cámara. Revisa los permisos del navegador.");
+                detenerEscaneo();
+                return;
+            }
+            Quagga.start();
+            mostrarAvisoEscaner("📷 Cámara lista: pase los productos uno tras otro");
+        });
+
+        Quagga.onDetected(function(result) {
+            if (result && result.codeResult && result.codeResult.code) {
+                procesarCodigoDetectado(result.codeResult.code);
+            }
+        });
+    }
+
+    window.detenerEscaneo = function() {
+        enfriamientoEscaneo = false;
+        if (timeoutEnfriamiento) {
+            clearTimeout(timeoutEnfriamiento);
+            timeoutEnfriamiento = null;
+        }
+        if (intervaloDetectorNativo) {
+            clearInterval(intervaloDetectorNativo);
+            intervaloDetectorNativo = null;
+        }
+        if (streamEscanerActivo) {
+            streamEscanerActivo.getTracks().forEach(track => track.stop());
+            streamEscanerActivo = null;
+        }
+        try {
+            Quagga.offDetected();
+            Quagga.stop();
+        } catch (e) {}
+
+        const aviso = document.getElementById('avisoEscanerContinuo');
+        if (aviso) aviso.remove();
+
+        document.getElementById('interactive').style.display = 'none';
+        document.getElementById('btnDetener').style.display = 'none';
+        document.getElementById('interactiveVentas').style.display = 'none';
+        document.getElementById('btnDetenerVentas').style.display = 'none';
+    }
+
+    window.onafterprint = function() {
+        document.body.classList.remove(
+            'modo-impresion-termica',
+            'modo-impresion-carta',
+            'modo-impresion-pdf'
+        );
+    };
+</script>
+
+</body>
+</html>
