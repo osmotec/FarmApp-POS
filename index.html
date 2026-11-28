@@ -293,52 +293,73 @@
             align-items: center;
             z-index: 99999;
             box-sizing: border-box;
-            padding: 20px;
+            padding: 24px;
             overflow-y: auto;
         }
-        .pasti-login-layout {
+        .pasti-login-stage {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
             width: 100%;
-            max-width: 620px;
+            max-width: 560px;
+            min-height: 360px;
+            padding-right: 110px;
+            box-sizing: border-box;
         }
-        @keyframes caminataPastiLateral {
+        @keyframes asomoPastiDetras {
             0%, 100% {
-                transform: translateY(0px) rotate(-2deg);
+                transform: translateY(0px) rotate(3deg);
             }
             50% {
-                transform: translateY(-9px) rotate(2.5deg);
+                transform: translateY(-10px) rotate(6deg);
             }
         }
-        .pasti-lateral-card {
+        .pasti-detras-card {
+            position: absolute;
+            right: 0;
+            bottom: -10px;
+            z-index: 1;
             background: #ffffff;
-            padding: 14px;
-            border-radius: 14px;
+            padding: 14px 14px 12px 14px;
+            border-radius: 18px;
             text-align: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-            animation: caminataPastiLateral 2.2s ease-in-out infinite;
-            min-width: 165px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            animation: asomoPastiDetras 2.4s ease-in-out infinite;
         }
         .pasti-badge {
             display: inline-block;
             background: #E3F2FD;
             color: #0D47A1;
-            font-size: 0.78rem;
+            font-size: 0.85rem;
             font-weight: bold;
-            padding: 4px 10px;
+            padding: 5px 12px;
             border-radius: 999px;
+            margin-top: 4px;
         }
         .pin-box {
+            position: relative;
+            z-index: 2;
             background: white;
-            padding: 22px;
-            border-radius: 12px;
+            padding: 24px;
+            border-radius: 14px;
             width: 100%;
-            max-width: 320px;
+            max-width: 330px;
             text-align: center;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+        }
+        @media (max-width: 560px) {
+            .pasti-login-stage {
+                padding-right: 0;
+                padding-bottom: 150px;
+                min-height: auto;
+            }
+            .pasti-detras-card {
+                right: auto;
+                left: 50%;
+                bottom: 0;
+                margin-left: -130px;
+            }
         }
         #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion {
             display: none;
@@ -509,19 +530,10 @@
 </div>
 
 <div id="modalPin">
-    <div class="pasti-login-layout">
-        <div class="pin-box">
-            <h3>🔐 Seguridad Admin</h3>
-            <p style="font-size: 0.8rem; color: #666; margin-bottom: 12px;">Ingrese PIN de Administrador (Predeterminado: 1234)</p>
-            <input type="password" id="inputPinAdmin" placeholder="****" autofocus onkeydown="manejarEnterPin(event)" style="text-align:center; font-size: 1.3rem; margin-bottom: 12px; letter-spacing: 4px;">
-            <button class="btn" onclick="verificarPinAdmin()">Ingresar a Admin</button>
-            <button class="btn" style="background-color: #757575; margin-top: 8px;" onclick="entrarComoCajero()">Modo Cajero (Solo Ventas)</button>
-            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
-        </div>
-
-        <div class="pasti-lateral-card">
-            <img id="imgPastiMascota" src="pasti.png" alt="Pasti" style="width: 155px; height: 155px; object-fit: contain; display: block; margin: 0 auto 6px auto;" onerror="this.style.display='none'; document.getElementById('svgPastiRespaldo').style.display='block';">
-            <svg id="svgPastiRespaldo" viewBox="0 0 180 180" width="150" height="150" style="display:none; margin: 0 auto 6px auto;" xmlns="http://www.w3.org/2000/svg">
+    <div class="pasti-login-stage">
+        <div class="pasti-detras-card">
+            <img id="imgPastiMascota" src="pasti.png" alt="Pasti" style="width: 240px; height: 240px; object-fit: contain; display: block; margin: 0 auto 4px auto;" onerror="this.style.display='none'; document.getElementById('svgPastiRespaldo').style.display='block';">
+            <svg id="svgPastiRespaldo" viewBox="0 0 180 180" width="230" height="230" style="display:none; margin: 0 auto 4px auto;" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="90" cy="90" r="82" fill="#E3F2FD"/>
                 <path d="M54 96 Q32 82 28 66" fill="none" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
                 <circle cx="28" cy="64" r="6" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
@@ -541,6 +553,15 @@
                 <rect x="79" y="97" width="22" height="8" rx="2" fill="#2E7D32"/>
             </svg>
             <div class="pasti-badge">💊 ¡Hola! Soy Pasti</div>
+        </div>
+
+        <div class="pin-box">
+            <h3>🔐 Seguridad Admin</h3>
+            <p style="font-size: 0.8rem; color: #666; margin-bottom: 12px;">Ingrese PIN de Administrador (Predeterminado: 1234)</p>
+            <input type="password" id="inputPinAdmin" placeholder="****" autofocus onkeydown="manejarEnterPin(event)" style="text-align:center; font-size: 1.3rem; margin-bottom: 12px; letter-spacing: 4px;">
+            <button class="btn" onclick="verificarPinAdmin()">Ingresar a Admin</button>
+            <button class="btn" style="background-color: #757575; margin-top: 8px;" onclick="entrarComoCajero()">Modo Cajero (Solo Ventas)</button>
+            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
     </div>
 </div>
