@@ -530,6 +530,10 @@
                 <label for="nombreProducto">Nombre del Medicamento / Producto:</label>
                 <input type="text" id="nombreProducto" placeholder="Ej. Ibuprofena 600mg">
             </div>
+            <div class="form-group">
+                <label for="usoClinicoProducto">Principio activo / Uso clínico (solo búsqueda e IA, no sale en ticket):</label>
+                <input type="text" id="usoClinicoProducto" placeholder="Ej. Pregabalina, dolor neuropático, reflujo, antibiótico...">
+            </div>
             <div class="row">
                 <div class="form-group col">
                     <label for="loteProducto">Número de Lote:</label>
@@ -593,7 +597,7 @@
             </div>
 
             <div class="search-box">
-                <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, código, estante o proveedor... (Presione Enter para limpiar)" oninput="filtrarProductosConDebounce()" onkeydown="chequearEnterBuscadorInventario(event)">
+                <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, principio activo, código, estante o proveedor... (Presione Enter para limpiar)" oninput="filtrarProductosConDebounce()" onkeydown="chequearEnterBuscadorInventario(event)">
             </div>
 
             <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
@@ -634,7 +638,7 @@
             <div class="form-section" style="border-left: 4px solid var(--primary); background: #F8FBFF; margin-bottom: 12px;">
                 <h3 style="color: var(--primary); margin-top: 0;">🩺 Asistente de Enfermedades y Síntomas (Prioridad por Vencimiento)</h3>
                 <p style="font-size: 0.78rem; color: #555; margin: 0 0 8px 0;">
-                    Sugiere productos con stock disponible en <strong id="etiquetaSucursalAsistente">esta sucursal</strong> según enfermedad o síntoma, ordenados del lote más próximo a vencer al más lejano. Apoyo de mostrador; no sustituye criterio farmacéutico o médico.
+                    Sugiere productos con stock disponible en <strong id="etiquetaSucursalAsistente">esta sucursal</strong> según enfermedad, síntoma o principio activo, ordenados del lote más próximo a vencer al más lejano. Apoyo de mostrador; no sustituye criterio farmacéutico o médico.
                 </p>
                 <div class="row" style="gap: 8px; align-items: center;">
                     <div class="col">
@@ -1075,6 +1079,7 @@
     let procesandoVenta = false;
     let sincronizandoColaOffline = false;
     let apiKeyGeminiCache = null;
+    const cacheSugerenciasSintomas = new Map();
 
     let streamEscanerActivo = null;
     let intervaloDetectorNativo = null;
@@ -1205,10 +1210,12 @@
 
         const preparados = cached.map(raw => {
             const sucursalNorm = normalizarSucursalDoc(raw);
+            const usoClinico = String(raw.usoClinico || "").trim();
             return {
                 ...raw,
                 sucursal: sucursalNorm,
-                _busqueda: `${raw.nombre || ""} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
+                usoClinico,
+                _busqueda: `${raw.nombre || ""} ${usoClinico} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
             };
         });
 
@@ -1376,8 +1383,9 @@
     function prepararProducto(docSnap) {
         const data = docSnap.data();
         const sucursalNorm = normalizarSucursalDoc(data);
-        const item = { id: docSnap.id, ...data, sucursal: sucursalNorm };
-        item._busqueda = `${item.nombre || ""} ${item.codigo || ""} ${item.estante || ""} ${item.proveedor || ""} ${sucursalNorm}`.toLowerCase();
+        const usoClinico = String(data.usoClinico || "").trim();
+        const item = { id: docSnap.id, ...data, sucursal: sucursalNorm, usoClinico };
+        item._busqueda = `${item.nombre || ""} ${usoClinico} ${item.codigo || ""} ${item.estante || ""} ${item.proveedor || ""} ${sucursalNorm}`.toLowerCase();
         return item;
     }
 
@@ -1596,10 +1604,12 @@
             if (cachedRep.length > 0) {
                 inventarioReporteFiltrado = cachedRep.map(raw => {
                     const sucursalNorm = normalizarSucursalDoc(raw);
+                    const usoClinico = String(raw.usoClinico || "").trim();
                     return {
                         ...raw,
                         sucursal: sucursalNorm,
-                        _busqueda: `${raw.nombre || ""} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
+                        usoClinico,
+                        _busqueda: `${raw.nombre || ""} ${usoClinico} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
                     };
                 });
             }
@@ -1991,7 +2001,7 @@
         }
     }
 
-    /* --- ASISTENTE DE ENFERMEDADES Y SÍNTOMAS (ORDEN POR VENCIMIENTO + GEMINI 2.5 FLASH + RESPALDO LOCAL AMPLIADO) --- */
+    /* --- ASISTENTE DE ENFERMEDADES Y SÍNTOMAS (FEFO + PRINCIPIO ACTIVO + CAJA/UNIDAD + CACHÉ) --- */
     window.toggleResultadosAsistente = function() {
         const cont = document.getElementById("resultadosAsistenteSintomas");
         const btn = document.getElementById("btnToggleResultadosSintomas");
@@ -2043,11 +2053,20 @@
                     diasRestantes,
                     timestampVenc: venc.getTime(),
                     precioUnidad: info.precioUnidad,
+                    precioCaja: info.precioCaja,
+                    tieneVentaPorCaja: info.tieneVentaPorCaja && stock >= info.unidPorCaja,
+                    unidPorCaja: info.unidPorCaja,
                     stockTexto: formatearStockDetallado(p)
                 };
             })
             .filter(Boolean)
             .sort((a, b) => a.timestampVenc - b.timestampVenc);
+    }
+
+    function obtenerFirmaInventarioActual(candidatosOrdenados) {
+        return candidatosOrdenados
+            .map(({ prod, diasRestantes }) => `${prod.id}:${Number(prod.cantidad) || 0}:${diasRestantes}`)
+            .join("|");
     }
 
     async function obtenerApiKeyGemini() {
@@ -2086,7 +2105,7 @@
 
         const mapaEnfermedadesYSintomas = {
             fiebre: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "dipirona", "antipiretico"],
-            dolor: ["ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "diclofenaco", "ketorolaco", "naproxeno", "meloxicam", "tramadol", "celecoxib"],
+            dolor: ["ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "diclofenaco", "ketorolaco", "naproxeno", "meloxicam", "tramadol", "celecoxib", "pregabalina", "gabapentina"],
             cabeza: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "aspirina", "acido acetilsalicilico", "ergotamina", "sumatriptan"],
             migrana: ["ergotamina", "sumatriptan", "ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "naproxeno"],
             garganta: ["ambroxol", "loratadina", "cetirizina", "ibuprofeno", "ibuprofena", "benzidamina", "clorhexidina", "pastilla", "jarabe"],
@@ -2098,8 +2117,8 @@
             rinitis: ["loratadina", "cetirizina", "fexofenadina", "desloratadina", "levocetirizina", "fluticasona", "mometasona"],
             alergia: ["loratadina", "cetirizina", "clorfeniramina", "fexofenadina", "desloratadina", "levocetirizina", "hidrocortisona"],
             estomago: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "bismuto", "hioscina", "simeticona", "magnesia"],
-            acidez: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "famotidina", "magnesia", "alginato"],
-            gastritis: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "sucralfato", "bismuto", "antiacido"],
+            acidez: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "famotidina", "magnesia", "alginato", "reflujo"],
+            gastritis: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "sucralfato", "bismuto", "antiacido", "reflujo"],
             colico: ["hioscina", "butilhioscina", "ibuprofeno", "ibuprofena", "paracetamol", "diclofenaco", "trimebutina"],
             diarrea: ["loperamida", "bismuto", "suero", "electrolitos", "sales de rehidratacion", "nifuroxazida", "probiotico", "racecadotrilo"],
             vomito: ["dimenhydrinato", "dimenidrinato", "metoclopramida", "ondansetron", "suero"],
@@ -2148,7 +2167,7 @@
         });
 
         return candidatosOrdenados.filter(({ prod }) => {
-            const textoProd = normalizarTexto(`${prod.nombre || ""} ${prod.proveedor || ""}`);
+            const textoProd = normalizarTexto(`${prod.nombre || ""} ${prod.usoClinico || ""} ${prod.proveedor || ""}`);
             return Array.from(terminosExpandidos).some((termino) => {
                 if (!termino || termino.length < 3) return false;
                 return textoProd.includes(termino);
@@ -2160,6 +2179,7 @@
         const catalogoReducido = candidatosOrdenados.slice(0, 80).map(({ prod, diasRestantes, precioUnidad }) => ({
             id: prod.id,
             nombre: prod.nombre,
+            usoClinico: prod.usoClinico || "",
             proveedor: prod.proveedor || "",
             presentacion: prod.tipoEmpaque || "Unidad",
             stock: Number(prod.cantidad) || 0,
@@ -2172,7 +2192,8 @@
             `Enfermedad, síntoma o consulta en mostrador de farmacia: "${consultaClinica}".`,
             `A continuación tienes productos vigentes (no vencidos) y con stock > 0, ya ordenados del más próximo a vencer al más lejano:`,
             JSON.stringify(catalogoReducido),
-            `Selecciona hasta 8 productos del catálogo que correspondan clínicamente a la enfermedad o síntoma indicado (asociando enfermedades o cuadros comunes con principios activos, familias farmacológicas o presentaciones del catálogo, aunque el nombre exacto de la enfermedad no aparezca en el título).`,
+            `Selecciona hasta 8 productos del catálogo que correspondan clínicamente a la enfermedad o síntoma indicado (asociando enfermedades o cuadros comunes con principios activos, usoClinico, familias farmacológicas o presentaciones del catálogo).`,
+            `En motivoBreve escribe una frase corta (máximo 10 palabras) indicando qué cubre y, si aplica, una nota breve de mostrador (ej. "Antibiótico / verificar indicación" o "Uso en adultos").`,
             `No incluyas productos sin relación con la consulta. Mantén el orden de menor diasRestantes (más próximo a vencer) primero.`
         ].join("\n");
 
@@ -2253,28 +2274,39 @@
         if (barra) barra.style.display = "flex";
 
         const fragment = document.createDocumentFragment();
-        items.slice(0, 8).forEach(({ prod, diasRestantes, precioUnidad, stockTexto, motivoBreve }) => {
+        items.slice(0, 8).forEach(({ prod, diasRestantes, precioUnidad, precioCaja, tieneVentaPorCaja, unidPorCaja, stockTexto, motivoBreve }) => {
             const card = document.createElement("div");
             card.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff; border:1px solid #d0d7de; border-radius:8px; padding:8px 10px; margin-bottom:6px;";
 
-            const badgeDias = diasRestantes <= 90
-                ? `<span class="badge-warning">Vence en ${diasRestantes}d (${prod.vencimiento})</span>`
-                : `<span class="badge-ok">Vence ${prod.vencimiento} (${diasRestantes}d)</span>`;
+            let badgeDias = "";
+            if (diasRestantes <= 60) {
+                badgeDias = `<span class="badge-danger">⚡ Oferta / Vence en ${diasRestantes}d (${prod.vencimiento})</span>`;
+            } else if (diasRestantes <= 90) {
+                badgeDias = `<span class="badge-warning">Vence en ${diasRestantes}d (${prod.vencimiento})</span>`;
+            } else {
+                badgeDias = `<span class="badge-ok">Vence ${prod.vencimiento} (${diasRestantes}d)</span>`;
+            }
 
+            const loteTexto = prod.lote && prod.lote !== 'N/D' ? ` | Lote: <strong>${prod.lote}</strong>` : "";
             const motivoHtml = motivoBreve
                 ? `<div style="font-size:0.76rem; color:#444; margin-top:2px;">💡 ${motivoBreve}</div>`
                 : "";
+
+            const botonesVentaHtml = tieneVentaPorCaja
+                ? `<button type="button" class="btn-sell" style="padding:6px 10px; width:auto;" onclick="agregarSugerenciaYRetraer('${prod.id}', 'Unidad')">+ 1 Unid. (Q${precioUnidad.toFixed(2)})</button>
+                   <button type="button" class="btn-sell-box" style="padding:6px 10px; width:auto;" onclick="agregarSugerenciaYRetraer('${prod.id}', 'Caja')">+ 1 Caja x${unidPorCaja} (Q${precioCaja.toFixed(2)})</button>`
+                : `<button type="button" class="btn-sell" style="padding:7px 10px; width:auto;" onclick="agregarSugerenciaYRetraer('${prod.id}', 'Unidad')">+ Agregar</button>`;
 
             card.innerHTML = `
                 <div style="flex:1; min-width:0;">
                     <div><strong>${prod.nombre}</strong> — <strong style="color:var(--success);">Q${precioUnidad.toFixed(2)}</strong></div>
                     <div style="font-size:0.76rem; color:#555; margin-top:2px;">
-                        Stock: <strong>${stockTexto}</strong> | 📍 ${prod.estante || "General"} ${badgeDias}
+                        Stock: <strong>${stockTexto}</strong>${loteTexto} | 📍 ${prod.estante || "General"} ${badgeDias}
                     </div>
                     ${motivoHtml}
                 </div>
-                <div style="flex:0 0 auto;">
-                    <button type="button" class="btn-sell" style="padding:7px 10px; width:auto;" onclick="agregarSugerenciaYRetraer('${prod.id}', 'Unidad')">+ Agregar</button>
+                <div style="flex:0 0 auto; display:flex; flex-direction:column;">
+                    ${botonesVentaHtml}
                 </div>
             `;
             fragment.appendChild(card);
@@ -2304,6 +2336,14 @@
             return;
         }
 
+        const firmaInv = obtenerFirmaInventarioActual(candidatosOrdenados);
+        const claveCache = `${sucursalActual}::${sintoma.toLowerCase()}::${firmaInv}`;
+        if (cacheSugerenciasSintomas.has(claveCache)) {
+            const cached = cacheSugerenciasSintomas.get(claveCache);
+            renderizarResultadosAsistente(cached.items, `${cached.origen} <em>(caché rápida)</em>`);
+            return;
+        }
+
         if (btn) {
             btn.disabled = true;
             btn.innerText = "⏳ Buscando...";
@@ -2317,30 +2357,26 @@
             if (apiKey && navigator.onLine) {
                 const sugerenciasIA = await consultarGeminiSintomas(sintoma, candidatosOrdenados, apiKey);
                 if (sugerenciasIA.length > 0) {
-                    renderizarResultadosAsistente(
-                        sugerenciasIA,
-                        `✅ Sugerencias por enfermedad/síntoma con <strong>Gemini 2.5 Flash</strong> ordenadas por vencimiento más próximo (${sucursalActual})`
-                    );
+                    const origenIA = `✅ Sugerencias por enfermedad/síntoma con <strong>Gemini 2.5 Flash</strong> ordenadas por vencimiento más próximo (${sucursalActual})`;
+                    cacheSugerenciasSintomas.set(claveCache, { items: sugerenciasIA, origen: origenIA });
+                    renderizarResultadosAsistente(sugerenciasIA, origenIA);
                     return;
                 }
             }
 
             const sugerenciasLocales = filtrarLocalPorSintoma(sintoma, candidatosOrdenados);
-            renderizarResultadosAsistente(
-                sugerenciasLocales,
-                sugerenciasLocales.length > 0
-                    ? `ℹ️ Sugerencias por enfermedad/síntoma (filtro local) ordenadas por vencimiento más próximo (${sucursalActual})`
-                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`
-            );
+            const origenLocal = sugerenciasLocales.length > 0
+                ? `ℹ️ Sugerencias por enfermedad/síntoma (filtro local) ordenadas por vencimiento más próximo (${sucursalActual})`
+                : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`;
+            cacheSugerenciasSintomas.set(claveCache, { items: sugerenciasLocales, origen: origenLocal });
+            renderizarResultadosAsistente(sugerenciasLocales, origenLocal);
         } catch (err) {
             console.warn("Fallo IA, usando respaldo local:", err);
             const sugerenciasLocales = filtrarLocalPorSintoma(sintoma, candidatosOrdenados);
-            renderizarResultadosAsistente(
-                sugerenciasLocales,
-                sugerenciasLocales.length > 0
-                    ? `⚠️ Respaldo local activo (ordenado por vencimiento más próximo en ${sucursalActual})`
-                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`
-            );
+            const origenFallback = sugerenciasLocales.length > 0
+                ? `⚠️ Respaldo local activo (ordenado por vencimiento más próximo en ${sucursalActual})`
+                : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`;
+            renderizarResultadosAsistente(sugerenciasLocales, origenFallback);
         } finally {
             if (btn) {
                 btn.disabled = false;
@@ -2438,6 +2474,7 @@
                 "No.": idx + 1,
                 "Código": p.codigo || "",
                 "Producto": p.nombre || "",
+                "Uso Clínico / Principio Activo": p.usoClinico || "",
                 "Lote": p.lote || "N/D",
                 "Estante": p.estante || "General",
                 "Proveedor": p.proveedor || "General",
@@ -2460,6 +2497,7 @@
             { wch: 6 },
             { wch: 16 },
             { wch: 32 },
+            { wch: 24 },
             { wch: 12 },
             { wch: 14 },
             { wch: 20 },
@@ -2554,6 +2592,7 @@
                             sucursal: sucursalActual,
                             codigo: String(p.codigo || 'S/C'),
                             nombre: String(p.nombre || 'Producto sin nombre'),
+                            usoClinico: String(p.usoClinico || ''),
                             lote: String(p.lote || 'N/D'),
                             estante: String(p.estante || 'General'),
                             proveedor: String(p.proveedor || 'General'),
@@ -2636,10 +2675,12 @@
                 if (cachedRep.length > 0) {
                     inventarioReporteFiltrado = cachedRep.map(raw => {
                         const sucursalNorm = normalizarSucursalDoc(raw);
+                        const usoClinico = String(raw.usoClinico || "").trim();
                         return {
                             ...raw,
                             sucursal: sucursalNorm,
-                            _busqueda: `${raw.nombre || ""} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
+                            usoClinico,
+                            _busqueda: `${raw.nombre || ""} ${usoClinico} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
                         };
                     });
                 } else if (navigator.onLine) {
@@ -2705,6 +2746,7 @@
         const idEdicion = document.getElementById('editandoId').value;
         const codigo = document.getElementById('codigoBarras').value.trim();
         const nombre = document.getElementById('nombreProducto').value.trim();
+        const usoClinico = (document.getElementById('usoClinicoProducto')?.value || '').trim();
         const lote = document.getElementById('loteProducto').value.trim();
         const estante = document.getElementById('estanteProducto').value.trim();
         const proveedor = document.getElementById('proveedorProducto').value.trim();
@@ -2747,6 +2789,7 @@
                     sucursal: (existente && existente.sucursal) ? existente.sucursal : sucursalActual,
                     codigo,
                     nombre,
+                    usoClinico,
                     lote: lote || 'N/D',
                     estante: estante || 'General',
                     proveedor: proveedor || 'General',
@@ -2768,6 +2811,7 @@
                     sucursal: sucursalActual,
                     codigo,
                     nombre,
+                    usoClinico,
                     lote: lote || 'N/D',
                     estante: estante || 'General',
                     proveedor: proveedor || 'General',
@@ -3412,10 +3456,13 @@
         window.print();
     }
 
-    window.cargarParaEditar = function(id, codigo, nombre, lote, estante, proveedor, tipoEmpaque, unidadesPorCaja, cantidad, precioCosto, precioVenta, vencimiento) {
+    window.cargarParaEditar = function(id, codigo, nombre, lote, estante, proveedor, tipoEmpaque, unidadesPorCaja, cantidad, precioCosto, precioVenta, vencimiento, usoClinico = '') {
         document.getElementById('editandoId').value = id;
         document.getElementById('codigoBarras').value = codigo;
         document.getElementById('nombreProducto').value = nombre;
+        if (document.getElementById('usoClinicoProducto')) {
+            document.getElementById('usoClinicoProducto').value = usoClinico || '';
+        }
         document.getElementById('loteProducto').value = lote;
         document.getElementById('estanteProducto').value = estante;
         document.getElementById('proveedorProducto').value = proveedor || '';
@@ -3451,6 +3498,9 @@
     function limpiarFormulario() {
         document.getElementById('codigoBarras').value = '';
         document.getElementById('nombreProducto').value = '';
+        if (document.getElementById('usoClinicoProducto')) {
+            document.getElementById('usoClinicoProducto').value = '';
+        }
         document.getElementById('loteProducto').value = '';
         document.getElementById('estanteProducto').value = '';
         document.getElementById('proveedorProducto').value = '';
@@ -3522,6 +3572,8 @@
             const unidCaja = info.unidPorCaja;
             const provSeguro = p.proveedor ? p.proveedor.replace(/'/g, "\\'") : '';
             const nombreSeguro = (p.nombre || "").replace(/'/g, "\\'");
+            const usoSeguro = (p.usoClinico || "").replace(/'/g, "\\'");
+            const usoBadge = p.usoClinico ? `<br><small style="color:#2E7D32;">🩺 ${p.usoClinico}</small>` : '';
 
             const preciosHtml = info.tieneVentaPorCaja
                 ? `Caja: <strong>Q${info.precioCaja.toFixed(2)}</strong><br><small style="color:#0D47A1;">Unid: Q${info.precioUnidad.toFixed(2)}</small>`
@@ -3529,12 +3581,12 @@
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small></td>
+                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small>${usoBadge}</td>
                 <td>${infoEmpaque}<br><small style="color:#0D47A1; font-weight:bold;">📍 ${p.estante}${provTexto}</small></td>
                 <td>${preciosHtml}</td>
                 <td><span class="${estado.clase}">${estado.texto}</span></td>
                 <td>
-                    <button class="btn-edit" onclick="cargarParaEditar('${p.id}', '${p.codigo}', '${nombreSeguro}', '${p.lote}', '${p.estante}', '${provSeguro}', '${info.tipoEmpaque}', ${unidCaja}, ${p.cantidad}, ${p.precioCosto}, ${p.precioVenta}, '${p.vencimiento}')">Editar</button>
+                    <button class="btn-edit" onclick="cargarParaEditar('${p.id}', '${p.codigo}', '${nombreSeguro}', '${p.lote}', '${p.estante}', '${provSeguro}', '${info.tipoEmpaque}', ${unidCaja}, ${p.cantidad}, ${p.precioCosto}, ${p.precioVenta}, '${p.vencimiento}', '${usoSeguro}')">Editar</button>
                     <button class="btn-danger" onclick="eliminarProductoNube('${p.id}')">Eliminar</button>
                 </td>
             `;
@@ -4142,4 +4194,4 @@
 </script>
 
 </body>
-    </html>
+</html>
