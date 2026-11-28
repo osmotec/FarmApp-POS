@@ -55,7 +55,7 @@
             font-weight: bold;
             cursor: pointer;
             color: #555;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
         }
         .tab-btn.active {
             background-color: var(--primary);
@@ -422,9 +422,13 @@
         </div>
     </div>
 
+    <div style="margin-bottom: 6px; font-size: 11px; display: flex; justify-content: space-between; gap: 12px;">
+        <span style="flex: 1;"><strong>Cliente:</strong> <span id="cartaClienteNombre">Consumidor Final</span></span>
+        <span style="white-space: nowrap;"><strong>NIT:</strong> <span id="cartaClienteNit">CF</span></span>
+    </div>
     <div style="margin-bottom: 12px; font-size: 11px; display: flex; justify-content: space-between; gap: 12px;">
-        <span style="flex: 1;"><strong>Cliente:</strong> ____________________________________</span>
-        <span style="white-space: nowrap;"><strong>NIT:</strong> _____________</span>
+        <span style="flex: 1;" id="cartaClienteDireccionWrap" style="display:none;"><strong>Dirección:</strong> <span id="cartaClienteDireccion"></span></span>
+        <span style="white-space: nowrap;" id="cartaClienteCorreoWrap" style="display:none;"><strong>Correo:</strong> <span id="cartaClienteCorreo"></span></span>
     </div>
 
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
@@ -508,6 +512,7 @@
     <div class="tabs">
         <button class="tab-btn active" id="btnTabInv" onclick="cambiarPestaña('inventario')">📦 Inventario</button>
         <button class="tab-btn" id="btnTabVentas" onclick="cambiarPestaña('ventas')">🛒 Ventas</button>
+        <button class="tab-btn" id="btnTabClientes" onclick="cambiarPestaña('clientes')">👥 Clientes</button>
         <button class="tab-btn" id="btnTabRep" onclick="cambiarPestaña('reportes')">📊 Reportes</button>
         <button class="tab-btn" id="btnTabConf" onclick="cambiarPestaña('configuracion')">⚙️ Ajustes</button>
     </div>
@@ -688,6 +693,22 @@
 
         <div class="form-section" style="background: #e8f5e9; border: 1px solid #c8e6c9;">
             <h3 style="color: var(--success); margin-top:0;">🧾 Ticket de Venta Actual (<span id="etiquetaSucursalTicket">Farmacia FarmApp POS - Principal</span>)</h3>
+
+            <div class="form-group" style="background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #a5d6a7;">
+                <label for="selectorClienteVenta" style="color: var(--primary);">🧾 Cliente para Facturación / Comprobante:</label>
+                <select id="selectorClienteVenta" onchange="seleccionarClienteEnVenta(this.value)" style="background: #f8fbff; font-weight: bold; margin-bottom: 8px;">
+                    <option value="">Consumidor Final (CF)</option>
+                </select>
+                <div class="row">
+                    <div class="col">
+                        <input type="text" id="clienteVentaNombre" placeholder="Nombre o Razón Social (CF)" oninput="sincronizarClienteVentaManual()">
+                    </div>
+                    <div class="col" style="max-width: 170px;">
+                        <input type="text" id="clienteVentaNit" placeholder="NIT (ej. CF o 1234567-8)" oninput="sincronizarClienteVentaManual()">
+                    </div>
+                </div>
+            </div>
+
             <table id="tablaCarrito">
                 <thead>
                     <tr>
@@ -730,7 +751,68 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 3: REPORTES Y CUADRE DE CAJA -->
+    <!-- PESTAÑA 3: CLIENTES (DATOS DE FACTURACIÓN) -->
+    <div id="tab-clientes" class="tab-content">
+        <div class="form-section" style="border-left: 4px solid var(--primary);">
+            <h3 id="tituloFormularioCliente" style="color: var(--primary);">🧾 Registrar / Editar Cliente de Facturación</h3>
+            <input type="hidden" id="editandoClienteId" value="">
+
+            <div class="row">
+                <div class="form-group col">
+                    <label for="clienteNombre">Nombre Completo / Razón Social:</label>
+                    <input type="text" id="clienteNombre" placeholder="Ej. Juan Pérez o Comercial El Triángulo">
+                </div>
+                <div class="form-group col" style="max-width: 220px;">
+                    <label for="clienteNit">NIT / Identificación Fiscal:</label>
+                    <input type="text" id="clienteNit" placeholder="Ej. 12345678-9 o CF">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group col">
+                    <label for="clienteTelefono">Teléfono / WhatsApp:</label>
+                    <input type="text" id="clienteTelefono" placeholder="Ej. 5555 1234">
+                </div>
+                <div class="form-group col">
+                    <label for="clienteCorreo">Correo Electrónico (Facturación / DTE):</label>
+                    <input type="email" id="clienteCorreo" placeholder="Ej. cliente@correo.com">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="clienteDireccion">Dirección de Facturación / Entrega:</label>
+                <input type="text" id="clienteDireccion" placeholder="Ej. Barrio El Centro, Los Amates, Izabal">
+            </div>
+
+            <button class="btn" id="btnGuardarCliente" onclick="guardarClienteEnNube()">💾 Guardar Cliente en la Nube</button>
+            <button class="btn" id="btnCancelarEdicionCliente" style="background-color: #757575; display:none; margin-top:5px;" onclick="cancelarEdicionCliente()">Cancelar Edición</button>
+        </div>
+
+        <div class="form-section" style="border-left: 4px solid var(--success);">
+            <h3 style="color: var(--success);">📋 Directorio de Clientes (<span id="totalClientesBadge">0</span>)</h3>
+            <div class="search-box">
+                <input type="text" id="buscadorClientes" placeholder="🔍 Buscar cliente por nombre, NIT, teléfono, correo o dirección..." oninput="renderizarDirectorioClientes()">
+            </div>
+            <div class="tabla-scroll">
+                <table id="tablaClientes">
+                    <thead>
+                        <tr>
+                            <th>Cliente / NIT</th>
+                            <th>Contacto / Dirección</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaClientes">
+                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay clientes registrados aún.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
+    </div>
+
+    <!-- PESTAÑA 4: REPORTES Y CUADRE DE CAJA -->
     <div id="tab-reportes" class="tab-content">
         <div class="form-section" style="border-left: 4px solid var(--primary); background: #E3F2FD;">
             <h3 style="color: var(--primary); margin-top:0;">🔎 Buscar y Filtrar Reportes por Sucursal</h3>
@@ -949,7 +1031,7 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 4: AJUSTES (SUCURSALES, PIN Y RESPALDO) -->
+    <!-- PESTAÑA 5: AJUSTES (SUCURSALES, PIN Y RESPALDO) -->
     <div id="tab-configuracion" class="tab-content">
         <div class="form-section" style="border-left: 4px solid var(--accent);">
             <h3 style="color: var(--primary);">🏪 Administrar Sucursales de la Farmacia</h3>
@@ -1048,6 +1130,7 @@
     const SUCURSAL_DEFAULT = "Farmacia FarmApp POS - Principal";
     const CLAVE_VENTAS_PENDIENTES = "farmapp_ventas_pendientes_v1";
     const CLAVE_SUCURSALES_CACHE = "farmapp_sucursales_cache_v1";
+    const CLAVE_CLIENTES_CACHE = "farmapp_clientes_cache_v1";
 
     let sucursalesDisponibles = [SUCURSAL_DEFAULT];
     let sucursalActual = localStorage.getItem("farmapp_sucursal_activa") || SUCURSAL_DEFAULT;
@@ -1055,6 +1138,7 @@
 
     let unsubscribeInventario = null;
     let unsubscribeVentas = null;
+    let unsubscribeClientes = null;
 
     let inventarioGlobal = [];
     let inventarioReporteFiltrado = [];
@@ -1063,6 +1147,15 @@
     const LIMITE_FILAS_TABLA = 60;
     let limiteActualInventario = LIMITE_FILAS_TABLA;
     let limiteActualVentas = LIMITE_FILAS_TABLA;
+
+    let clientesGlobal = [];
+    let clienteSeleccionadoVenta = {
+        id: "",
+        nombre: "Consumidor Final",
+        nit: "CF",
+        direccion: "",
+        correo: ""
+    };
 
     let carrito = [];
     let historialVentasDia = [];
@@ -1115,6 +1208,300 @@
         } catch (e) {
             return null;
         }
+    }
+
+    function guardarCacheClientesLocal(lista) {
+        try {
+            localStorage.setItem(CLAVE_CLIENTES_CACHE, JSON.stringify(lista || []));
+        } catch (e) {}
+    }
+
+    function leerCacheClientesLocal() {
+        try {
+            const raw = localStorage.getItem(CLAVE_CLIENTES_CACHE);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function actualizarControlesClientesUI() {
+        const badge = document.getElementById('totalClientesBadge');
+        if (badge) badge.innerText = clientesGlobal.length;
+
+        const selVenta = document.getElementById('selectorClienteVenta');
+        if (selVenta) {
+            const valorPrevio = selVenta.value;
+            selVenta.innerHTML = `<option value="">Consumidor Final (CF)</option>`;
+            clientesGlobal.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = `${c.nombre} — NIT: ${c.nit || 'CF'}`;
+                if (c.id === valorPrevio || c.id === clienteSeleccionadoVenta.id) {
+                    opt.selected = true;
+                }
+                selVenta.appendChild(opt);
+            });
+        }
+
+        if (document.getElementById('tab-clientes').classList.contains('active')) {
+            renderizarDirectorioClientes();
+        }
+    }
+
+    function suscribirClientes() {
+        const cacheados = leerCacheClientesLocal();
+        if (cacheados.length > 0) {
+            clientesGlobal = cacheados;
+            actualizarControlesClientesUI();
+        }
+
+        if (!db) return;
+        if (unsubscribeClientes) {
+            unsubscribeClientes();
+            unsubscribeClientes = null;
+        }
+
+        unsubscribeClientes = onSnapshot(collection(db, "clientes_farmacia"), (snapshot) => {
+            const lista = [];
+            snapshot.forEach(d => {
+                const data = d.data() || {};
+                lista.push({
+                    id: d.id,
+                    nombre: String(data.nombre || "").trim(),
+                    nit: String(data.nit || "CF").trim() || "CF",
+                    telefono: String(data.telefono || "").trim(),
+                    correo: String(data.correo || "").trim(),
+                    direccion: String(data.direccion || "").trim()
+                });
+            });
+            lista.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
+            clientesGlobal = lista;
+            guardarCacheClientesLocal(lista);
+            actualizarControlesClientesUI();
+        }, (err) => {
+            console.warn("Error al sincronizar clientes:", err);
+        });
+    }
+    suscribirClientes();
+
+    window.guardarClienteEnNube = async function() {
+        const idEdicion = document.getElementById('editandoClienteId').value;
+        const nombre = (document.getElementById('clienteNombre').value || "").trim();
+        const nit = ((document.getElementById('clienteNit').value || "").trim() || "CF").toUpperCase();
+        const telefono = (document.getElementById('clienteTelefono').value || "").trim();
+        const correo = (document.getElementById('clienteCorreo').value || "").trim();
+        const direccion = (document.getElementById('clienteDireccion').value || "").trim();
+
+        if (!nombre) {
+            alert("Ingresa el nombre o razón social del cliente.");
+            return;
+        }
+
+        const btn = document.getElementById('btnGuardarCliente');
+        btn.disabled = true;
+        btn.innerText = "Guardando...";
+
+        const payload = {
+            nombre,
+            nit,
+            telefono,
+            correo,
+            direccion,
+            actualizado: new Date().toISOString()
+        };
+
+        try {
+            if (idEdicion) {
+                await conTimeout(
+                    updateDoc(doc(db, "clientes_farmacia", idEdicion), payload),
+                    10000,
+                    "Tiempo agotado al actualizar cliente"
+                );
+                cancelarEdicionCliente();
+                alert("Datos del cliente actualizados.");
+            } else {
+                const refCreado = await conTimeout(
+                    addDoc(collection(db, "clientes_farmacia"), payload),
+                    10000,
+                    "Tiempo agotado al guardar cliente"
+                );
+                clientesGlobal = [
+                    ...clientesGlobal,
+                    { id: refCreado.id, nombre, nit, telefono, correo, direccion }
+                ].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
+                guardarCacheClientesLocal(clientesGlobal);
+                actualizarControlesClientesUI();
+                limpiarFormularioCliente();
+                alert("Cliente guardado en el directorio.");
+            }
+        } catch (err) {
+            console.warn("Error al guardar cliente en nube:", err);
+            const idLocal = idEdicion || `cli_${Date.now()}`;
+            if (idEdicion) {
+                clientesGlobal = clientesGlobal.map(c => c.id === idEdicion ? { ...c, nombre, nit, telefono, correo, direccion } : c);
+            } else {
+                clientesGlobal.push({ id: idLocal, nombre, nit, telefono, correo, direccion });
+            }
+            guardarCacheClientesLocal(clientesGlobal);
+            actualizarControlesClientesUI();
+            cancelarEdicionCliente();
+            alert("Guardado localmente (se sincronizará cuando haya conexión).");
+        } finally {
+            btn.disabled = false;
+            const sigueEditando = document.getElementById('editandoClienteId').value;
+            btn.innerText = sigueEditando ? "💾 Actualizar Cliente" : "💾 Guardar Cliente en la Nube";
+        }
+    }
+
+    window.cargarClienteParaEditar = function(id) {
+        const cli = clientesGlobal.find(c => c.id === id);
+        if (!cli) return;
+
+        document.getElementById('editandoClienteId').value = cli.id;
+        document.getElementById('clienteNombre').value = cli.nombre || "";
+        document.getElementById('clienteNit').value = cli.nit || "CF";
+        document.getElementById('clienteTelefono').value = cli.telefono || "";
+        document.getElementById('clienteCorreo').value = cli.correo || "";
+        document.getElementById('clienteDireccion').value = cli.direccion || "";
+
+        document.getElementById('tituloFormularioCliente').innerText = "✏️ Editar Datos de Facturación del Cliente";
+        document.getElementById('btnGuardarCliente').innerText = "💾 Actualizar Cliente";
+        document.getElementById('btnCancelarEdicionCliente').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function limpiarFormularioCliente() {
+        document.getElementById('editandoClienteId').value = '';
+        document.getElementById('clienteNombre').value = '';
+        document.getElementById('clienteNit').value = '';
+        document.getElementById('clienteTelefono').value = '';
+        document.getElementById('clienteCorreo').value = '';
+        document.getElementById('clienteDireccion').value = '';
+    }
+
+    window.cancelarEdicionCliente = function() {
+        limpiarFormularioCliente();
+        document.getElementById('tituloFormularioCliente').innerText = "🧾 Registrar / Editar Cliente de Facturación";
+        document.getElementById('btnGuardarCliente').innerText = "💾 Guardar Cliente en la Nube";
+        document.getElementById('btnCancelarEdicionCliente').style.display = 'none';
+    }
+
+    window.eliminarCliente = async function(id) {
+        const cli = clientesGlobal.find(c => c.id === id);
+        if (!cli) return;
+        if (!confirm(`¿Eliminar a "${cli.nombre}" (NIT: ${cli.nit || 'CF'}) del directorio?`)) return;
+
+        try {
+            if (navigator.onLine && db && !id.startsWith("cli_")) {
+                await deleteDoc(doc(db, "clientes_farmacia", id));
+            }
+        } catch (err) {
+            console.warn("No se pudo eliminar en nube:", err);
+        }
+
+        clientesGlobal = clientesGlobal.filter(c => c.id !== id);
+        guardarCacheClientesLocal(clientesGlobal);
+        if (clienteSeleccionadoVenta.id === id) {
+            seleccionarClienteEnVenta("");
+        }
+        actualizarControlesClientesUI();
+    }
+
+    window.usarClienteEnVenta = function(id) {
+        seleccionarClienteEnVenta(id);
+        cambiarPestaña('ventas');
+    }
+
+    window.seleccionarClienteEnVenta = function(id) {
+        const inpNombre = document.getElementById('clienteVentaNombre');
+        const inpNit = document.getElementById('clienteVentaNit');
+        const sel = document.getElementById('selectorClienteVenta');
+
+        if (!id) {
+            clienteSeleccionadoVenta = {
+                id: "",
+                nombre: "Consumidor Final",
+                nit: "CF",
+                direccion: "",
+                correo: ""
+            };
+            if (sel) sel.value = "";
+            if (inpNombre) inpNombre.value = "";
+            if (inpNit) inpNit.value = "";
+            return;
+        }
+
+        const cli = clientesGlobal.find(c => c.id === id);
+        if (!cli) return;
+
+        clienteSeleccionadoVenta = {
+            id: cli.id,
+            nombre: cli.nombre,
+            nit: cli.nit || "CF",
+            direccion: cli.direccion || "",
+            correo: cli.correo || ""
+        };
+        if (sel) sel.value = cli.id;
+        if (inpNombre) inpNombre.value = cli.nombre;
+        if (inpNit) inpNit.value = cli.nit || "CF";
+    }
+
+    window.sincronizarClienteVentaManual = function() {
+        const nombreVal = (document.getElementById('clienteVentaNombre')?.value || "").trim();
+        const nitVal = (document.getElementById('clienteVentaNit')?.value || "").trim();
+        const sel = document.getElementById('selectorClienteVenta');
+        if (sel) sel.value = "";
+
+        clienteSeleccionadoVenta = {
+            id: "",
+            nombre: nombreVal || "Consumidor Final",
+            nit: nitVal ? nitVal.toUpperCase() : "CF",
+            direccion: "",
+            correo: ""
+        };
+    }
+
+    window.renderizarDirectorioClientes = function() {
+        const tbody = document.getElementById('listaClientes');
+        if (!tbody) return;
+
+        const q = (document.getElementById('buscadorClientes')?.value || "").trim().toLowerCase();
+        const listaFiltrada = q
+            ? clientesGlobal.filter(c =>
+                `${c.nombre} ${c.nit} ${c.telefono} ${c.correo} ${c.direccion}`.toLowerCase().includes(q)
+            )
+            : clientesGlobal;
+
+        if (listaFiltrada.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">No se encontraron clientes.</td></tr>`;
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        listaFiltrada.forEach(c => {
+            const contacto = [
+                c.telefono ? `📞 ${c.telefono}` : "",
+                c.correo ? `✉️ ${c.correo}` : "",
+                c.direccion ? `📍 ${c.direccion}` : ""
+            ].filter(Boolean).join("<br>");
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${c.nombre}</strong><br><span class="badge-ok">NIT: ${c.nit || 'CF'}</span></td>
+                <td><small>${contacto || 'Sin datos adicionales'}</small></td>
+                <td style="min-width:110px;">
+                    <button class="btn-sell" onclick="usarClienteEnVenta('${c.id}')">🧾 Usar en Venta</button>
+                    <button class="btn-edit" onclick="cargarClienteParaEditar('${c.id}')">Editar</button>
+                    <button class="btn-danger" onclick="eliminarCliente('${c.id}')">Eliminar</button>
+                </td>
+            `;
+            fragment.appendChild(tr);
+        });
+
+        tbody.innerHTML = '';
+        tbody.appendChild(fragment);
     }
 
     function obtenerClaveCacheInventario(sucursal) {
@@ -2788,16 +3175,20 @@
         actualizarEtiquetasSucursal();
 
         if (pestaña === 'inventario') {
-            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('btnTabInv').classList.add('active');
             document.getElementById('tab-inventario').classList.add('active');
             renderizarInventario(inventarioGlobal);
             actualizarResumenInventario(inventarioGlobal);
         } else if (pestaña === 'ventas') {
-            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('btnTabVentas').classList.add('active');
             document.getElementById('tab-ventas').classList.add('active');
             renderizarVentas(inventarioGlobal);
+        } else if (pestaña === 'clientes') {
+            document.getElementById('btnTabClientes').classList.add('active');
+            document.getElementById('tab-clientes').classList.add('active');
+            renderizarDirectorioClientes();
         } else if (pestaña === 'reportes') {
-            document.querySelectorAll('.tab-btn')[2].classList.add('active');
+            document.getElementById('btnTabRep').classList.add('active');
             document.getElementById('tab-reportes').classList.add('active');
             if (sucursalReporteFiltro === sucursalActual) {
                 inventarioReporteFiltrado = inventarioGlobal;
@@ -2827,7 +3218,7 @@
                 reportesDesactualizados = false;
             }
         } else if (pestaña === 'configuracion') {
-            document.querySelectorAll('.tab-btn')[3].classList.add('active');
+            document.getElementById('btnTabConf').classList.add('active');
             document.getElementById('tab-configuracion').classList.add('active');
         }
     }
@@ -3137,6 +3528,9 @@
             return;
         }
 
+        const nombreClienteFinal = (document.getElementById('clienteVentaNombre')?.value || "").trim() || clienteSeleccionadoVenta.nombre || "Consumidor Final";
+        const nitClienteFinal = ((document.getElementById('clienteVentaNit')?.value || "").trim() || clienteSeleccionadoVenta.nit || "CF").toUpperCase();
+
         procesandoVenta = true;
         const btnTermica = document.getElementById('btnCobrarTermica');
         const btnCarta = document.getElementById('btnCobrarCarta');
@@ -3227,10 +3621,37 @@
 
             document.getElementById('cartaSucursalNombre').innerText = `Sucursal: ${sucursalActual}`;
             document.getElementById('cartaFechaHora').innerText = "Fecha: " + ahora.toLocaleString();
+            document.getElementById('cartaClienteNombre').innerText = nombreClienteFinal;
+            document.getElementById('cartaClienteNit').innerText = nitClienteFinal;
+
+            const dirWrap = document.getElementById('cartaClienteDireccionWrap');
+            const dirSpan = document.getElementById('cartaClienteDireccion');
+            if (dirWrap && dirSpan) {
+                if (clienteSeleccionadoVenta.direccion) {
+                    dirSpan.innerText = clienteSeleccionadoVenta.direccion;
+                    dirWrap.style.display = 'inline';
+                } else {
+                    dirWrap.style.display = 'none';
+                }
+            }
+
+            const corWrap = document.getElementById('cartaClienteCorreoWrap');
+            const corSpan = document.getElementById('cartaClienteCorreo');
+            if (corWrap && corSpan) {
+                if (clienteSeleccionadoVenta.correo) {
+                    corSpan.innerText = clienteSeleccionadoVenta.correo;
+                    corWrap.style.display = 'inline';
+                } else {
+                    corWrap.style.display = 'none';
+                }
+            }
+
             document.getElementById('cartaContenidoItems').innerHTML = htmlItemsCarta;
             document.getElementById('cartaTotalTexto').innerText = `Q${total.toFixed(2)}`;
             document.getElementById('cartaEfectivoTexto').innerText = `Q${efectivo.toFixed(2)}`;
             document.getElementById('cartaVueltoTexto').innerText = `Q${(efectivo - total).toFixed(2)}`;
+
+            seleccionarClienteEnVenta("");
 
             document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta', 'modo-impresion-pdf');
             if (tipoImpresion === 'termica') {
@@ -3268,6 +3689,8 @@
             const nuevaVentaRef = doc(collection(db, "ventas_farmacia"));
             batch.set(nuevaVentaRef, {
                 sucursal: sucursalActual,
+                clienteNombre: nombreClienteFinal,
+                clienteNit: nitClienteFinal,
                 estado: "activa",
                 fechaHora: ahora.toISOString(),
                 fecha: fechaIso,
@@ -3295,6 +3718,8 @@
                 const ventaPendienteObj = {
                     idLocal: `offline_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                     sucursal: sucursalActual,
+                    clienteNombre: nombreClienteFinal,
+                    clienteNit: nitClienteFinal,
                     estado: "activa",
                     fechaHora: ahora.toISOString(),
                     fecha: fechaIso,
@@ -4330,4 +4755,4 @@
 </script>
 
 </body>
-    </html>
+</html>
