@@ -293,73 +293,52 @@
             align-items: center;
             z-index: 99999;
             box-sizing: border-box;
-            padding: 24px;
+            padding: 20px;
             overflow-y: auto;
         }
-        .pasti-login-stage {
-            position: relative;
+        .pasti-login-stack {
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             width: 100%;
-            max-width: 560px;
-            min-height: 360px;
-            padding-right: 110px;
-            box-sizing: border-box;
+            max-width: 360px;
+            gap: 10px;
         }
-        @keyframes asomoPastiDetras {
+        @keyframes flotarPasti {
             0%, 100% {
-                transform: translateY(0px) rotate(3deg);
+                transform: translateY(0px);
             }
             50% {
-                transform: translateY(-10px) rotate(6deg);
+                transform: translateY(-6px);
             }
         }
-        .pasti-detras-card {
-            position: absolute;
-            right: 0;
-            bottom: -10px;
-            z-index: 1;
+        .pasti-card {
             background: #ffffff;
-            padding: 14px 14px 12px 14px;
-            border-radius: 18px;
+            padding: 10px 16px;
+            border-radius: 14px;
             text-align: center;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-            animation: asomoPastiDetras 2.4s ease-in-out infinite;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            animation: flotarPasti 2.4s ease-in-out infinite;
         }
         .pasti-badge {
             display: inline-block;
             background: #E3F2FD;
             color: #0D47A1;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: bold;
-            padding: 5px 12px;
+            padding: 3px 10px;
             border-radius: 999px;
-            margin-top: 4px;
+            margin-top: 2px;
         }
         .pin-box {
-            position: relative;
-            z-index: 2;
             background: white;
-            padding: 24px;
+            padding: 22px;
             border-radius: 14px;
             width: 100%;
             max-width: 330px;
             text-align: center;
             box-shadow: 0 10px 30px rgba(0,0,0,0.45);
-        }
-        @media (max-width: 560px) {
-            .pasti-login-stage {
-                padding-right: 0;
-                padding-bottom: 150px;
-                min-height: auto;
-            }
-            .pasti-detras-card {
-                right: auto;
-                left: 50%;
-                bottom: 0;
-                margin-left: -130px;
-            }
         }
         #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion {
             display: none;
@@ -530,10 +509,10 @@
 </div>
 
 <div id="modalPin">
-    <div class="pasti-login-stage">
-        <div class="pasti-detras-card">
-            <img id="imgPastiMascota" src="pasti.png" alt="Pasti" style="width: 240px; height: 240px; object-fit: contain; display: block; margin: 0 auto 4px auto;" onerror="this.style.display='none'; document.getElementById('svgPastiRespaldo').style.display='block';">
-            <svg id="svgPastiRespaldo" viewBox="0 0 180 180" width="230" height="230" style="display:none; margin: 0 auto 4px auto;" xmlns="http://www.w3.org/2000/svg">
+    <div class="pasti-login-stack">
+        <div class="pasti-card">
+            <img id="imgPastiMascota" src="pasti.png" alt="Pasti" style="width: 110px; height: 110px; object-fit: contain; display: block; margin: 0 auto 4px auto;" onerror="this.style.display='none'; document.getElementById('svgPastiRespaldo').style.display='block';">
+            <svg id="svgPastiRespaldo" viewBox="0 0 180 180" width="110" height="110" style="display:none; margin: 0 auto 4px auto;" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="90" cy="90" r="82" fill="#E3F2FD"/>
                 <path d="M54 96 Q32 82 28 66" fill="none" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
                 <circle cx="28" cy="64" r="6" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
