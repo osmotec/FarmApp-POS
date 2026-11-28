@@ -315,19 +315,12 @@
         }
         .pasti-lateral-card {
             background: #ffffff;
-            padding: 12px;
+            padding: 14px;
             border-radius: 14px;
             text-align: center;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
             animation: caminataPastiLateral 2.2s ease-in-out infinite;
-        }
-        .pasti-login-gif {
-            width: 155px;
-            max-width: 42vw;
-            height: auto;
-            border-radius: 10px;
-            display: block;
-            margin: 0 auto 6px auto;
+            min-width: 165px;
         }
         .pasti-badge {
             display: inline-block;
@@ -470,8 +463,8 @@
         <span style="white-space: nowrap;"><strong>NIT:</strong> <span id="cartaClienteNit">CF</span></span>
     </div>
     <div style="margin-bottom: 12px; font-size: 11px; display: flex; justify-content: space-between; gap: 12px;">
-        <span style="flex: 1;" id="cartaClienteDireccionWrap" style="display:none;"><strong>Dirección:</strong> <span id="cartaClienteDireccion"></span></span>
-        <span style="white-space: nowrap;" id="cartaClienteCorreoWrap" style="display:none;"><strong>Correo:</strong> <span id="cartaClienteCorreo"></span></span>
+        <span style="flex: 1; display:none;" id="cartaClienteDireccionWrap"><strong>Dirección:</strong> <span id="cartaClienteDireccion"></span></span>
+        <span style="white-space: nowrap; display:none;" id="cartaClienteCorreoWrap"><strong>Correo:</strong> <span id="cartaClienteCorreo"></span></span>
     </div>
 
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
@@ -527,13 +520,25 @@
         </div>
 
         <div class="pasti-lateral-card">
-            <img
-                id="imgPastiLateral"
-                src="pasti.gif"
-                alt="Pasti"
-                class="pasti-login-gif"
-                onerror="if (!this.dataset.fallbackUsed) { this.dataset.fallbackUsed = '1'; this.src = 'http://googleusercontent.com/image_generation_content/662104097595935819'; } else { this.style.display = 'none'; }"
-            >
+            <svg viewBox="0 0 180 180" width="150" height="150" style="display:block; margin: 0 auto 6px auto;" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="90" cy="90" r="82" fill="#E3F2FD"/>
+                <path d="M54 96 Q32 82 28 66" fill="none" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="28" cy="64" r="6" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
+                <path d="M126 96 Q146 108 150 122" fill="none" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="150" cy="124" r="6" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
+                <path d="M76 138 L72 160 M104 138 L108 160" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
+                <ellipse cx="68" cy="162" rx="10" ry="5" fill="#1976D2"/>
+                <ellipse cx="112" cy="162" rx="10" ry="5" fill="#1976D2"/>
+                <path d="M56 76 L56 64 A34 34 0 0 1 124 64 L124 76 Z" fill="#1976D2" stroke="#0D47A1" stroke-width="3"/>
+                <path d="M56 76 L124 76 L124 108 A34 34 0 0 1 56 108 Z" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
+                <circle cx="77" cy="62" r="5" fill="#FFFFFF"/>
+                <circle cx="103" cy="62" r="5" fill="#FFFFFF"/>
+                <circle cx="78" cy="62" r="2.2" fill="#0D47A1"/>
+                <circle cx="104" cy="62" r="2.2" fill="#0D47A1"/>
+                <path d="M78 71 Q90 80 102 71" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                <rect x="86" y="90" width="8" height="22" rx="2" fill="#2E7D32"/>
+                <rect x="79" y="97" width="22" height="8" rx="2" fill="#2E7D32"/>
+            </svg>
             <div class="pasti-badge">💊 ¡Hola! Soy Pasti</div>
         </div>
     </div>
@@ -868,7 +873,7 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 4: REPORTES Y CUADRE DE CAJA (UNIFICADA Y PROFESIONAL) -->
+    <!-- PESTAÑA 4: REPORTES Y CUADRE DE CAJA -->
     <div id="tab-reportes" class="tab-content">
         <div class="form-section" style="border-left: 4px solid var(--primary); background: #F8FBFF;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
@@ -1251,6 +1256,36 @@
     let enfriamientoEscaneo = false;
     let timeoutEnfriamiento = null;
     let audioCtxBeep = null;
+
+    window.manejarEnterPin = function(event) {
+        if (event && event.key === 'Enter') {
+            event.preventDefault();
+            window.verificarPinAdmin();
+        }
+    };
+
+    window.verificarPinAdmin = function() {
+        const pinInput = document.getElementById('inputPinAdmin');
+        const pin = pinInput ? pinInput.value.trim() : '';
+        if (pin === pinActualSistema) {
+            const modal = document.getElementById('modalPin');
+            if (modal) modal.style.display = 'none';
+        } else {
+            alert("PIN incorrecto.");
+        }
+    };
+
+    window.entrarComoCajero = function() {
+        const modal = document.getElementById('modalPin');
+        if (modal) modal.style.display = 'none';
+        const btnInv = document.getElementById('btnTabInv');
+        const btnRep = document.getElementById('btnTabRep');
+        const btnConf = document.getElementById('btnTabConf');
+        if (btnInv) btnInv.style.display = 'none';
+        if (btnRep) btnRep.style.display = 'none';
+        if (btnConf) btnConf.style.display = 'none';
+        window.cambiarPestaña('ventas');
+    };
 
     function obtenerFechaLocalISO(date = new Date()) {
         const año = date.getFullYear();
@@ -3218,30 +3253,6 @@
         };
 
         lector.readAsText(archivo);
-    }
-
-    window.manejarEnterPin = function(event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            verificarPinAdmin();
-        }
-    }
-
-    window.verificarPinAdmin = function() {
-        const pin = document.getElementById('inputPinAdmin').value;
-        if (pin === pinActualSistema) {
-            document.getElementById('modalPin').style.display = 'none';
-        } else {
-            alert("PIN incorrecto.");
-        }
-    }
-
-    window.entrarComoCajero = function() {
-        document.getElementById('modalPin').style.display = 'none';
-        document.getElementById('btnTabInv').style.display = 'none';
-        document.getElementById('btnTabRep').style.display = 'none';
-        document.getElementById('btnTabConf').style.display = 'none';
-        cambiarPestaña('ventas');
     }
 
     window.cambiarPestaña = async function(pestaña) {
