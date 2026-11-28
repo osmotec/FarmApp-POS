@@ -509,7 +509,7 @@
         <button class="tab-btn active" id="btnTabInv" onclick="cambiarPestaña('inventario')">📦 Inventario</button>
         <button class="tab-btn" id="btnTabVentas" onclick="cambiarPestaña('ventas')">🛒 Ventas</button>
         <button class="tab-btn" id="btnTabRep" onclick="cambiarPestaña('reportes')">📊 Reportes</button>
-        <button class="tab-btn" id="btnTabConf" onclick="cambiarPestaña('configuracion')">🔑 PIN</button>
+        <button class="tab-btn" id="btnTabConf" onclick="cambiarPestaña('configuracion')">⚙️ Ajustes</button>
     </div>
 
     <!-- PESTAÑA 1: INVENTARIO -->
@@ -949,11 +949,11 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 4: CONFIGURACIÓN / PIN, SUCURSALES Y RESPALDO -->
+    <!-- PESTAÑA 4: AJUSTES (SUCURSALES, PIN Y RESPALDO) -->
     <div id="tab-configuracion" class="tab-content">
         <div class="form-section" style="border-left: 4px solid var(--accent);">
             <h3 style="color: var(--primary);">🏪 Administrar Sucursales de la Farmacia</h3>
-            <p style="font-size: 0.85rem; color: #666; text-align: center;">Agrega o elimina sucursales para organizar inventario, ventas y reportes por local. Al eliminar una sucursal de prueba, puedes vaciar también sus datos en Firebase.</p>
+            <p style="font-size: 0.85rem; color: #666; text-align: center;">Agrega o elimina sucursales para organizar inventario, ventas y reportes por local. Al eliminar una sucursal de prueba, puedes vaciar también sus datos en Firebase (requiere PIN de administrador).</p>
             <div class="form-group" style="margin-top: 12px;">
                 <label for="nuevaNombreSucursal">Nombre de la Nueva Sucursal:</label>
                 <input type="text" id="nuevaNombreSucursal" placeholder="Ej. PRUEBA - Temporal">
@@ -961,7 +961,7 @@
             <button class="btn" style="background-color: var(--primary);" onclick="agregarNuevaSucursal()">➕ Agregar y Activar Sucursal</button>
 
             <div style="margin-top: 16px; padding-top: 12px; border-top: 1px dashed #ccc;">
-                <label for="selectorEliminarSucursal" style="color: var(--danger);">🗑️ Eliminar Sucursal Existente (y limpiar su BD en Firebase):</label>
+                <label for="selectorEliminarSucursal" style="color: var(--danger);">🗑️ Eliminar Sucursal Existente (requiere PIN Admin):</label>
                 <select id="selectorEliminarSucursal" style="background: white; margin-bottom: 8px;">
                     <option value="Farmacia FarmApp POS - Principal">Farmacia FarmApp POS - Principal</option>
                 </select>
@@ -971,7 +971,7 @@
 
         <div class="form-section" style="border-left: 4px solid var(--primary);">
             <h3 style="color: var(--primary);">🔑 Cambiar Contraseña / PIN de Administrador</h3>
-            <p style="font-size: 0.85rem; color: #666; text-align: center;">Actualiza el código PIN necesario para acceder al panel de inventario y reportes.</p>
+            <p style="font-size: 0.85rem; color: #666; text-align: center;">Actualiza el código PIN necesario para acceder al panel de inventario, reportes y eliminar sucursales.</p>
 
             <div class="form-group" style="margin-top: 15px;">
                 <label for="nuevoPinAdmin">Nuevo PIN de Administrador:</label>
@@ -1750,6 +1750,13 @@
 
         if (nombreEliminar === SUCURSAL_DEFAULT) {
             alert(`Por seguridad, la sucursal "${SUCURSAL_DEFAULT}" no se puede eliminar ni vaciar desde aquí.`);
+            return;
+        }
+
+        const pinIngresado = prompt(`🔐 Ingrese la contraseña / PIN de Administrador para eliminar la sucursal "${nombreEliminar}":`);
+        if (pinIngresado === null) return;
+        if (pinIngresado.trim() !== pinActualSistema) {
+            alert("Contraseña / PIN de administrador incorrecto. No se eliminó la sucursal.");
             return;
         }
 
