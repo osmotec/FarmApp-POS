@@ -55,7 +55,7 @@
             font-weight: bold;
             cursor: pointer;
             color: #555;
-            font-size: 0.72rem;
+            font-size: 0.75rem;
         }
         .tab-btn.active {
             background-color: var(--primary);
@@ -281,89 +281,40 @@
             margin-top: 14px;
             border-top: 1px dashed #d3d3d3;
         }
+        #modalAuth {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999999;
+            box-sizing: border-box;
+            padding: 20px;
+        }
         #modalPin {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(0, 0, 0, 0.85);
-            display: flex;
+            background: rgba(0,0,0,0.85);
+            display: none;
             justify-content: center;
             align-items: center;
             z-index: 99999;
             box-sizing: border-box;
             padding: 20px;
-            overflow-y: auto;
-        }
-        .pasti-login-stack {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            max-width: 360px;
-            gap: 10px;
-        }
-        @keyframes flotarPasti {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-6px);
-            }
-        }
-        @keyframes pulsoPasti {
-            0%, 100% {
-                transform: scale(1.9) translateY(2px);
-                filter: drop-shadow(0 4px 8px rgba(13, 71, 161, 0.22));
-            }
-            50% {
-                transform: scale(2.02) translateY(0px);
-                filter: drop-shadow(0 6px 14px rgba(25, 118, 210, 0.38));
-            }
-        }
-        .pasti-card {
-            background: #ffffff;
-            padding: 8px 12px;
-            border-radius: 14px;
-            text-align: center;
-            overflow: hidden;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-            animation: flotarPasti 2.4s ease-in-out infinite;
-        }
-        #imgPastiMascota,
-        #svgPastiRespaldo {
-            width: 110px !important;
-            height: 110px !important;
-            transform-origin: center center;
-            animation: pulsoPasti 2.8s ease-in-out infinite;
-            transition: transform 0.25s ease, filter 0.25s ease;
-        }
-        #imgPastiMascota:hover,
-        #svgPastiRespaldo:hover {
-            animation-play-state: paused;
-            transform: scale(2.12) translateY(0px);
-            filter: drop-shadow(0 8px 16px rgba(13, 71, 161, 0.45));
-        }
-        .pasti-badge {
-            display: inline-block;
-            background: #E3F2FD;
-            color: #0D47A1;
-            font-size: 0.8rem;
-            font-weight: bold;
-            padding: 3px 10px;
-            border-radius: 999px;
-            margin-top: 2px;
         }
         .pin-box {
             background: white;
             padding: 22px;
-            border-radius: 14px;
+            border-radius: 12px;
             width: 100%;
-            max-width: 330px;
+            max-width: 340px;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            box-sizing: border-box;
         }
         #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion {
             display: none;
@@ -373,6 +324,7 @@
             margin: 0.8cm;
         }
         @media print {
+            #modalAuth,
             #modalPin,
             .container,
             #ticketImpresion,
@@ -483,13 +435,9 @@
         </div>
     </div>
 
-    <div style="margin-bottom: 6px; font-size: 11px; display: flex; justify-content: space-between; gap: 12px;">
-        <span style="flex: 1;"><strong>Cliente:</strong> <span id="cartaClienteNombre">Consumidor Final</span></span>
-        <span style="white-space: nowrap;"><strong>NIT:</strong> <span id="cartaClienteNit">CF</span></span>
-    </div>
     <div style="margin-bottom: 12px; font-size: 11px; display: flex; justify-content: space-between; gap: 12px;">
-        <span style="flex: 1; display:none;" id="cartaClienteDireccionWrap"><strong>Dirección:</strong> <span id="cartaClienteDireccion"></span></span>
-        <span style="white-space: nowrap; display:none;" id="cartaClienteCorreoWrap"><strong>Correo:</strong> <span id="cartaClienteCorreo"></span></span>
+        <span style="flex: 1;"><strong>Cliente:</strong> ____________________________________</span>
+        <span style="white-space: nowrap;"><strong>NIT:</strong> _____________</span>
     </div>
 
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
@@ -533,49 +481,54 @@
     <div id="pdfContenidoCuerpo"></div>
 </div>
 
-<div id="modalPin">
-    <div class="pasti-login-stack">
-        <div class="pasti-card">
-            <img id="imgPastiMascota" src="pasti.png" alt="Pasti" style="width: 110px; height: 110px; object-fit: contain; display: block; margin: 0 auto 4px auto;" onerror="this.style.display='none'; document.getElementById('svgPastiRespaldo').style.display='block';">
-            <svg id="svgPastiRespaldo" viewBox="0 0 180 180" width="110" height="110" style="display:none; margin: 0 auto 4px auto;" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="90" cy="90" r="82" fill="#E3F2FD"/>
-                <path d="M54 96 Q32 82 28 66" fill="none" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
-                <circle cx="28" cy="64" r="6" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
-                <path d="M126 96 Q146 108 150 122" fill="none" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
-                <circle cx="150" cy="124" r="6" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
-                <path d="M76 138 L72 160 M104 138 L108 160" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
-                <ellipse cx="68" cy="162" rx="10" ry="5" fill="#1976D2"/>
-                <ellipse cx="112" cy="162" rx="10" ry="5" fill="#1976D2"/>
-                <path d="M56 76 L56 64 A34 34 0 0 1 124 64 L124 76 Z" fill="#1976D2" stroke="#0D47A1" stroke-width="3"/>
-                <path d="M56 76 L124 76 L124 108 A34 34 0 0 1 56 108 Z" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
-                <circle cx="77" cy="62" r="5" fill="#FFFFFF"/>
-                <circle cx="103" cy="62" r="5" fill="#FFFFFF"/>
-                <circle cx="78" cy="62" r="2.2" fill="#0D47A1"/>
-                <circle cx="104" cy="62" r="2.2" fill="#0D47A1"/>
-                <path d="M78 71 Q90 80 102 71" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
-                <rect x="86" y="90" width="8" height="22" rx="2" fill="#2E7D32"/>
-                <rect x="79" y="97" width="22" height="8" rx="2" fill="#2E7D32"/>
-            </svg>
-            <div class="pasti-badge">💊 ¡Hola! Soy Pasti</div>
+<!-- MODAL INICIO DE SESIÓN FIREBASE AUTH -->
+<div id="modalAuth">
+    <div class="pin-box" style="text-align: left;">
+        <h3 style="margin-top: 0; color: var(--primary); text-align: center;">🔐 Iniciar Sesión</h3>
+        <p style="font-size: 0.8rem; color: #666; text-align: center; margin-bottom: 14px;">
+            Ingresa con tu cuenta autorizada de Firebase
+        </p>
+
+        <div class="form-group">
+            <label for="authEmail">Correo electrónico:</label>
+            <input type="email" id="authEmail" placeholder="usuario@farmacia.com" autocomplete="username">
         </div>
 
-        <div class="pin-box">
-            <h3>🔐 Seguridad Admin</h3>
-            <p style="font-size: 0.8rem; color: #666; margin-bottom: 12px;">Ingrese PIN de Administrador (Predeterminado: 1234)</p>
-            <input type="password" id="inputPinAdmin" placeholder="****" autofocus onkeydown="manejarEnterPin(event)" style="text-align:center; font-size: 1.3rem; margin-bottom: 12px; letter-spacing: 4px;">
-            <button class="btn" onclick="verificarPinAdmin()">Ingresar a Admin</button>
-            <button class="btn" style="background-color: #757575; margin-top: 8px;" onclick="entrarComoCajero()">Modo Cajero (Solo Ventas)</button>
-            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
+        <div class="form-group">
+            <label for="authPassword">Contraseña:</label>
+            <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();iniciarSesionAuth();}">
         </div>
+
+        <button type="button" class="btn" id="btnIniciarSesionAuth" onclick="iniciarSesionAuth()">Entrar al Sistema</button>
+        <div id="authErrorMsg" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px; text-align: center; min-height: 18px;"></div>
+        <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
+    </div>
+</div>
+
+<!-- MODAL SEGURIDAD PIN INTERNO -->
+<div id="modalPin">
+    <div class="pin-box">
+        <h3>🔐 Seguridad Admin</h3>
+        <p style="font-size: 0.78rem; color: #2E7D32; margin: 0 0 8px 0;">Sesión: <strong id="usuarioPinLabel"></strong></p>
+        <p style="font-size: 0.8rem; color: #666; margin-bottom: 12px;">Ingrese PIN de Administrador (Predeterminado: 1234)</p>
+        <input type="password" id="inputPinAdmin" placeholder="****" onkeydown="manejarEnterPin(event)" style="text-align:center; font-size: 1.3rem; margin-bottom: 12px; letter-spacing: 4px;">
+        <button class="btn" onclick="verificarPinAdmin()">Ingresar a Admin</button>
+        <button class="btn" style="background-color: #757575; margin-top: 8px;" onclick="entrarComoCajero()">Modo Cajero (Solo Ventas)</button>
+        <button class="btn" style="background-color: #455A64; margin-top: 8px;" onclick="cerrarSesionAuth()">🚪 Cerrar Sesión de Cuenta</button>
+        <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 </div>
 
 <div class="container">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h2>💊 Farmacia FarmApp POS</h2>
-        <button onclick="window.location.reload(true);" style="background: #d9534f; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">🔄 Recargar</button>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <h2 style="margin: 0;">💊 Farmacia FarmApp POS</h2>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <span id="usuarioActivoLabel" style="font-size: 0.75rem; color: #0D47A1; font-weight: bold;"></span>
+            <button type="button" onclick="cerrarSesionAuth()" style="background: #455A64; color: white; border: none; padding: 8px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">🚪 Salir</button>
+            <button type="button" onclick="window.location.reload(true);" style="background: #d9534f; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">🔄 Recargar</button>
+        </div>
     </div>
-    <div id="syncStatus">🔄 Conectando con los servidores de Firebase...</div>
+    <div id="syncStatus" style="margin-top: 8px;">🔒 Esperando inicio de sesión para conectar con Firebase...</div>
     <div id="barraPendientesOffline">
         <span id="textoPendientesOffline">⏳ Ventas guardadas sin conexión pendientes de subir: <strong>0</strong></span>
         <button type="button" id="btnSincronizarPendientes" onclick="sincronizarVentasPendientes(true)" style="background-color: #0D47A1; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
@@ -599,9 +552,8 @@
     <div class="tabs">
         <button class="tab-btn active" id="btnTabInv" onclick="cambiarPestaña('inventario')">📦 Inventario</button>
         <button class="tab-btn" id="btnTabVentas" onclick="cambiarPestaña('ventas')">🛒 Ventas</button>
-        <button class="tab-btn" id="btnTabClientes" onclick="cambiarPestaña('clientes')">👥 Clientes</button>
         <button class="tab-btn" id="btnTabRep" onclick="cambiarPestaña('reportes')">📊 Reportes</button>
-        <button class="tab-btn" id="btnTabConf" onclick="cambiarPestaña('configuracion')">⚙️ Ajustes</button>
+        <button class="tab-btn" id="btnTabConf" onclick="cambiarPestaña('configuracion')">🔑 PIN</button>
     </div>
 
     <!-- PESTAÑA 1: INVENTARIO -->
@@ -619,13 +571,8 @@
                 <input type="text" id="codigoBarras" placeholder="Escanee o escriba el código...">
             </div>
             <div class="form-group">
-                <label for="nombreProducto">Nombre del Medicamento / Producto (Ticket):</label>
-                <input type="text" id="nombreProducto" placeholder="Ej. Ibuprofeno 600mg">
-            </div>
-            <div class="form-group">
-                <label for="usosClinicosProducto">Usos Clínicos / Indicaciones (para mejorar Sugerir):</label>
-                <input type="text" id="usosClinicosProducto" placeholder="Ej. neuropatía diabética, dolor articular, infección urinaria, tos...">
-                <small style="color:#555; font-size:0.74rem; display:block; margin-top:3px;">Separa enfermedades, síntomas o principios activos con comas. Solo se usa para sugerencias y búsquedas (no satura el ticket).</small>
+                <label for="nombreProducto">Nombre del Medicamento / Producto:</label>
+                <input type="text" id="nombreProducto" placeholder="Ej. Ibuprofeno 600mg Tabletas Dolor Fiebre">
             </div>
             <div class="row">
                 <div class="form-group col">
@@ -690,7 +637,7 @@
             </div>
 
             <div class="search-box">
-                <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, uso clínico, código, estante o proveedor... (Presione Enter para limpiar)" oninput="filtrarProductosConDebounce()" onkeydown="chequearEnterBuscadorInventario(event)">
+                <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, código, estante o proveedor... (Presione Enter para limpiar)" oninput="filtrarProductosConDebounce()" onkeydown="chequearEnterBuscadorInventario(event)">
             </div>
 
             <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
@@ -729,22 +676,21 @@
             </div>
 
             <div class="form-section" style="border-left: 4px solid var(--primary); background: #F8FBFF; margin-bottom: 12px;">
-                <h3 style="color: var(--primary); margin-top: 0;">🩺 Asistente de Enfermedades y Síntomas (Control de Mostrador)</h3>
+                <h3 style="color: var(--primary); margin-top: 0;">🩺 Asistente de Enfermedades y Síntomas (Prioridad por Vencimiento)</h3>
                 <p style="font-size: 0.78rem; color: #555; margin: 0 0 8px 0;">
-                    Sugiere productos vigentes con stock en <strong id="etiquetaSucursalAsistente">esta sucursal</strong> según enfermedad, síntoma o uso clínico, priorizando vencimiento más próximo (FEFO) y alertando sobre receta o poblaciones sensibles.
+                    Sugiere productos con stock disponible en <strong id="etiquetaSucursalAsistente">esta sucursal</strong> según enfermedad o síntoma, ordenados del lote más próximo a vencer al más lejano. Apoyo de mostrador; no sustituye criterio farmacéutico o médico.
                 </p>
                 <div class="row" style="gap: 8px; align-items: center;">
                     <div class="col">
-                        <input type="text" id="inputSintomaAsistente" placeholder="Ej. neuropatía diabética, infección urinaria, presión alta, gastritis..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarSugerenciasSintomas(true);}">
+                        <input type="text" id="inputSintomaAsistente" placeholder="Ej. infección urinaria, presión alta, colesterol, gastritis, anemia..." oninput="if(this.value.trim()===''){limpiarResultadosAsistente();}" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarSugerenciasSintomas();}">
                     </div>
                     <div style="flex: 0 0 auto;">
-                        <button type="button" class="btn" id="btnBuscarSintomas" style="margin-top: 0; width: auto; padding: 10px 14px;" onclick="buscarSugerenciasSintomas(false)">
+                        <button type="button" class="btn" id="btnBuscarSintomas" style="margin-top: 0; width: auto; padding: 10px 14px;" onclick="buscarSugerenciasSintomas()">
                             🔍 Sugerir
                         </button>
                     </div>
                 </div>
                 <div id="estadoAsistenteSintomas" style="font-size: 0.78rem; color: #555; margin-top: 6px;"></div>
-                <div id="alertaPoblacionSensible" style="display: none; background: #FFEBEE; border: 1px solid #EF9A9A; color: #B71C1C; padding: 7px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; margin-top: 6px;"></div>
                 <div id="barraControlesAsistente" style="display: none; justify-content: flex-end; gap: 6px; margin-top: 8px;">
                     <button type="button" id="btnToggleResultadosSintomas" onclick="toggleResultadosAsistente()" style="background: #e3f2fd; color: #0D47A1; border: 1px solid #90caf9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
                         ▲ Ocultar
@@ -761,7 +707,7 @@
             <button id="btnDetenerVentas" class="btn btn-danger" style="display:none; margin-bottom:10px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
 
             <div class="search-box">
-                <input type="text" id="buscadorVentas" placeholder="🔍 Buscar medicamento o uso clínico para agregar... (Presione Enter para limpiar)" oninput="filtrarProductosVentasConDebounce()" onkeydown="chequearEnterBuscadorVentas(event)">
+                <input type="text" id="buscadorVentas" placeholder="🔍 Buscar medicamento para agregar... (Presione Enter para limpiar)" oninput="filtrarProductosVentasConDebounce()" onkeydown="chequearEnterBuscadorVentas(event)">
             </div>
 
             <div class="tabla-scroll">
@@ -780,22 +726,6 @@
 
         <div class="form-section" style="background: #e8f5e9; border: 1px solid #c8e6c9;">
             <h3 style="color: var(--success); margin-top:0;">🧾 Ticket de Venta Actual (<span id="etiquetaSucursalTicket">Farmacia FarmApp POS - Principal</span>)</h3>
-
-            <div class="form-group" style="background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #a5d6a7;">
-                <label for="selectorClienteVenta" style="color: var(--primary);">🧾 Cliente para Facturación / Comprobante:</label>
-                <select id="selectorClienteVenta" onchange="seleccionarClienteEnVenta(this.value)" style="background: #f8fbff; font-weight: bold; margin-bottom: 8px;">
-                    <option value="">Consumidor Final (CF)</option>
-                </select>
-                <div class="row">
-                    <div class="col">
-                        <input type="text" id="clienteVentaNombre" placeholder="Nombre o Razón Social (CF)" oninput="sincronizarClienteVentaManual()">
-                    </div>
-                    <div class="col" style="max-width: 170px;">
-                        <input type="text" id="clienteVentaNit" placeholder="NIT (ej. CF o 1234567-8)" oninput="sincronizarClienteVentaManual()">
-                    </div>
-                </div>
-            </div>
-
             <table id="tablaCarrito">
                 <thead>
                     <tr>
@@ -838,148 +768,170 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 3: CLIENTES (DATOS DE FACTURACIÓN) -->
-    <div id="tab-clientes" class="tab-content">
-        <div class="form-section" style="border-left: 4px solid var(--primary);">
-            <h3 id="tituloFormularioCliente" style="color: var(--primary);">🧾 Registrar / Editar Cliente de Facturación</h3>
-            <input type="hidden" id="editandoClienteId" value="">
-
-            <div class="row">
-                <div class="form-group col">
-                    <label for="clienteNombre">Nombre Completo / Razón Social:</label>
-                    <input type="text" id="clienteNombre" placeholder="Ej. Juan Pérez o Comercial El Triángulo">
-                </div>
-                <div class="form-group col" style="max-width: 220px;">
-                    <label for="clienteNit">NIT / Identificación Fiscal:</label>
-                    <input type="text" id="clienteNit" placeholder="Ej. 12345678-9 o CF">
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="form-group col">
-                    <label for="clienteTelefono">Teléfono / WhatsApp:</label>
-                    <input type="text" id="clienteTelefono" placeholder="Ej. 5555 1234">
-                </div>
-                <div class="form-group col">
-                    <label for="clienteCorreo">Correo Electrónico (Facturación / DTE):</label>
-                    <input type="email" id="clienteCorreo" placeholder="Ej. cliente@correo.com">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="clienteDireccion">Dirección de Facturación / Entrega:</label>
-                <input type="text" id="clienteDireccion" placeholder="Ej. Barrio El Centro, Los Amates, Izabal">
-            </div>
-
-            <button class="btn" id="btnGuardarCliente" onclick="guardarClienteEnNube()">💾 Guardar Cliente en la Nube</button>
-            <button class="btn" id="btnCancelarEdicionCliente" style="background-color: #757575; display:none; margin-top:5px;" onclick="cancelarEdicionCliente()">Cancelar Edición</button>
-        </div>
-
-        <div class="form-section" style="border-left: 4px solid var(--success);">
-            <h3 style="color: var(--success);">📋 Directorio de Clientes (<span id="totalClientesBadge">0</span>)</h3>
-            <div class="search-box">
-                <input type="text" id="buscadorClientes" placeholder="🔍 Buscar cliente por nombre, NIT, teléfono, correo o dirección..." oninput="renderizarDirectorioClientes()">
-            </div>
-            <div class="tabla-scroll">
-                <table id="tablaClientes">
-                    <thead>
-                        <tr>
-                            <th>Cliente / NIT</th>
-                            <th>Contacto / Dirección</th>
-                            <th>Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaClientes">
-                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay clientes registrados aún.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
-    </div>
-
-    <!-- PESTAÑA 4: REPORTES Y CUADRE DE CAJA -->
+    <!-- PESTAÑA 3: REPORTES Y CUADRE DE CAJA -->
     <div id="tab-reportes" class="tab-content">
-        <div class="form-section" style="border-left: 4px solid var(--primary); background: #F8FBFF;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-                <h3 style="color: var(--primary); margin:0; text-align:left;">📊 Reportes — <span id="etiquetaSucursalCorte">Farmacia FarmApp POS - Principal</span></h3>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="exportarPdfDias()">📄 PDF Diario</button>
-                    <button class="btn" style="background-color: var(--success); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="exportarPdfMeses()">📄 PDF Mensual</button>
-                </div>
-            </div>
-
-            <div class="row" style="align-items: center; margin-bottom: 8px;">
+        <div class="form-section" style="border-left: 4px solid var(--primary); background: #E3F2FD;">
+            <h3 style="color: var(--primary); margin-top:0;">🔎 Buscar y Filtrar Reportes por Sucursal</h3>
+            <div class="row" style="align-items: center;">
                 <div class="col">
-                    <label for="filtroSucursalReporte">Sucursal:</label>
+                    <label for="filtroSucursalReporte">Sucursal en Reportes:</label>
                     <select id="filtroSucursalReporte" onchange="cambiarSucursalReporte(this.value)" style="background: white; font-weight: bold;">
                         <option value="Farmacia FarmApp POS - Principal">Farmacia FarmApp POS - Principal</option>
                     </select>
                 </div>
                 <div class="col">
-                    <label for="buscadorSucursalReporte">Buscar sucursal:</label>
-                    <input type="text" id="buscadorSucursalReporte" placeholder="Filtrar por nombre de sucursal..." oninput="filtrarSelectorSucursalesReporte()" style="background: white;">
+                    <label for="buscadorSucursalReporte">Buscar nombre de sucursal:</label>
+                    <input type="text" id="buscadorSucursalReporte" placeholder="Escribe para filtrar sucursales..." oninput="filtrarSelectorSucursalesReporte()" style="background: white;">
+                </div>
+            </div>
+        </div>
+
+        <div class="corte-caja">
+            <h3 style="color: var(--primary); margin:0;">📊 Corte y Cuadre de Caja del Día (<span id="etiquetaSucursalCorte">Farmacia FarmApp POS - Principal</span>)</h3>
+
+            <div class="form-group" style="margin-top: 10px; text-align: left;">
+                <label for="dineroApertura">Dinero con que inicia la caja (Fondo / Vuelto):</label>
+                <div class="row">
+                    <input type="number" id="dineroApertura" placeholder="0.00" step="0.01" value="0.00" style="background: white;">
+                    <button class="btn" style="margin-top:0; width: 130px;" onclick="actualizarCuadreCaja()">Definir Fondo</button>
                 </div>
             </div>
 
-            <div class="row" style="align-items: flex-end;">
-                <div class="form-group col" style="margin-bottom: 0;">
+            <hr style="border: 0; border-top: 1px solid #b0bec5; margin: 10px 0;">
+
+            <p style="margin: 5px 0; font-size: 0.9rem;">Total transacciones hoy: <strong id="corteTotalVentas">0</strong></p>
+            <p style="margin: 5px 0; font-size: 0.9rem;">Ventas totales de hoy: <strong id="corteIngresos" style="color: var(--success);">Q0.00</strong></p>
+            <p style="margin: 5px 0; font-size: 1rem;">Efectivo Teórico en Gaveta (Fondo + Ventas): <strong id="corteTeorico" style="color: var(--primary);">Q0.00</strong></p>
+
+            <div class="form-group" style="margin-top: 10px; text-align: left; background: #fff; padding: 10px; border-radius: 6px;">
+                <label for="efectivoRealCierre">Con cuánto dinero real cierras la caja (Dinero contado físicamente):</label>
+                <input type="number" id="efectivoRealCierre" placeholder="0.00" step="0.01" oninput="calcularDiferenciaCaja()">
+            </div>
+
+            <p style="margin: 5px 0; font-size: 1.1rem;">Diferencia / Cuadre: <strong id="corteDiferencia" style="color: var(--success);">Q0.00 (Exacto)</strong></p>
+            <p style="margin: 10px 0 0 0; font-size: 1.1rem;">Ganancia Neta de Hoy: <strong id="corteGanancia" style="color: var(--success);">Q0.00</strong></p>
+        </div>
+
+        <div class="form-section" style="border-left: 4px solid var(--warning-text); margin-top: 15px; background: #FFF3E0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
+                <h3 style="color: var(--warning-text); margin:0;">🏷️ Generador de Ofertas (Próximos a Vencer) <span id="iconoFlechaOfertas" style="font-size: 0.9rem;">▼</span></h3>
+                <button class="btn" style="background-color: var(--warning-text); width: auto; padding: 8px 12px; font-size: 0.8rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Crear Ofertas Flash</button>
+            </div>
+
+            <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 12px; border-top: 1px dashed #d08800; padding-top: 10px;">
+                <p style="font-size: 0.85rem; color: #555; margin-top: 0;">Crea automáticamente precios especiales de recuperación para productos próximos a vencer y armar campañas de WhatsApp.</p>
+
+                <div id="resultadoOfertasContainer" style="margin-top: 10px; background: white; padding: 12px; border-radius: 6px; display: none; border: 1px solid var(--border);">
+                    <div id="contenidoOfertasTexto"></div>
+                    <button class="btn" style="background-color: #25D366; margin-top: 10px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section" style="border-left: 4px solid var(--accent); margin-top: 15px; background: #E3F2FD;">
+            <h3 style="color: var(--primary); margin-top:0;">🔍 Filtrar Reporte por Rango de Fechas</h3>
+            <div class="row">
+                <div class="form-group col">
                     <label for="filtroFechaDesde">Desde:</label>
-                    <input type="date" id="filtroFechaDesde" style="background: white;">
+                    <input type="date" id="filtroFechaDesde">
                 </div>
-                <div class="form-group col" style="margin-bottom: 0;">
+                <div class="form-group col">
                     <label for="filtroFechaHasta">Hasta:</label>
-                    <input type="date" id="filtroFechaHasta" style="background: white;">
-                </div>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto;">
-                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 9px 12px; font-size: 0.8rem; margin-top:0;" onclick="aplicarFiltroFechas()">🔍 Filtrar</button>
-                    <button class="btn" style="background-color: #757575; width: auto; padding: 9px 12px; font-size: 0.8rem; margin-top:0;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
+                    <input type="date" id="filtroFechaHasta">
                 </div>
             </div>
-
-            <div id="resultadoFiltroContainer" style="margin-top: 10px; background: white; padding: 10px; border-radius: 6px; display: none; border: 1px solid #BBDEFB;">
+            <div class="row" style="margin-top: 5px;">
+                <button class="btn" style="background-color: var(--primary);" onclick="aplicarFiltroFechas()">🔍 Aplicar Filtro</button>
+                <button class="btn" style="background-color: #757575;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
+            </div>
+            <div id="resultadoFiltroContainer" style="margin-top: 12px; background: white; padding: 10px; border-radius: 6px; display: none;">
                 <strong>Resultado del Rango Seleccionado:</strong>
-                <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; font-size: 0.9rem;">
-                    <span>• Total Ventas: <strong id="filtroTotalVenta" style="color: var(--success);">Q0.00</strong></span>
-                    <span>• Ganancia Neta: <strong id="filtroTotalGanancia" style="color: var(--primary);">Q0.00</strong></span>
-                </div>
+                <div>• Total Ventas: <strong id="filtroTotalVenta" style="color: var(--success);">Q0.00</strong></div>
+                <div>• Ganancia Neta: <strong id="filtroTotalGanancia" style="color: var(--primary);">Q0.00</strong></div>
             </div>
         </div>
 
-        <div class="corte-caja" style="margin-top: 0; margin-bottom: 15px;">
-            <h3 style="color: var(--primary); margin:0 0 8px 0;">💵 Corte y Cuadre de Caja del Día</h3>
-
-            <div class="row" style="align-items: flex-end;">
-                <div class="form-group col" style="margin-bottom: 6px;">
-                    <label for="dineroApertura">Fondo de Apertura (Q):</label>
-                    <div class="row" style="gap: 6px;">
-                        <input type="number" id="dineroApertura" placeholder="0.00" step="0.01" value="0.00" style="background: white;">
-                        <button class="btn" style="margin-top:0; width: auto; padding: 9px 12px; font-size: 0.8rem;" onclick="actualizarCuadreCaja()">Aplicar</button>
-                    </div>
-                </div>
-                <div class="form-group col" style="margin-bottom: 6px; background: #fff; padding: 8px 10px; border-radius: 6px;">
-                    <label for="efectivoRealCierre" style="margin-bottom: 3px;">Efectivo Real Contado al Cierre (Q):</label>
-                    <input type="number" id="efectivoRealCierre" placeholder="0.00" step="0.01" oninput="calcularDiferenciaCaja()">
-                </div>
+        <div class="form-section" style="border-left: 4px solid var(--primary); margin-top: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h3 style="color: var(--primary); margin:0;">📅 Ventas y Ganancias por Día</h3>
+                <button class="btn" style="background-color: var(--primary); width: auto; padding: 8px 12px; font-size: 0.8rem; margin-top:0;" onclick="exportarPdfDias()">📄 Descargar PDF Diario</button>
             </div>
-
-            <div style="background: rgba(255,255,255,0.75); border-radius: 8px; padding: 10px; margin-top: 6px;">
-                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 0.9rem;">
-                    <div class="col">Transacciones hoy: <strong id="corteTotalVentas">0</strong></div>
-                    <div class="col">Ventas hoy: <strong id="corteIngresos" style="color: var(--success);">Q0.00</strong></div>
-                    <div class="col">Efectivo teórico: <strong id="corteTeorico" style="color: var(--primary);">Q0.00</strong></div>
-                </div>
-                <hr style="border: 0; border-top: 1px solid #b0bec5; margin: 8px 0;">
-                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 1rem;">
-                    <div class="col">Diferencia: <strong id="corteDiferencia" style="color: var(--success);">Q0.00 (Exacto)</strong></div>
-                    <div class="col" style="text-align: right;">Ganancia Neta Hoy: <strong id="corteGanancia" style="color: var(--success);">Q0.00</strong></div>
-                </div>
+            <div class="tabla-scroll">
+                <table id="tablaVentasPorDia">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Productos Vendidos</th>
+                            <th>Total Venta / Ganancia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaVentasPorDia">
+                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos de días anteriores.</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--primary);">
-            <h3 style="color: var(--primary); margin-top:0;">🧾 Resumen de Ventas de Hoy</h3>
+        <div class="form-section" style="border-left: 4px solid var(--success); margin-top: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h3 style="color: var(--success); margin:0;">📆 Ventas y Ganancias por Mes</h3>
+                <button class="btn" style="background-color: var(--success); width: auto; padding: 8px 12px; font-size: 0.8rem; margin-top:0;" onclick="exportarPdfMeses()">📄 Descargar PDF Mensual</button>
+            </div>
+            <div class="tabla-scroll">
+                <table id="tablaVentasPorMes">
+                    <thead>
+                        <tr>
+                            <th>Mes / Año</th>
+                            <th>Productos Vendidos</th>
+                            <th>Total Venta / Ganancia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaVentasPorMes">
+                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos mensuales.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="form-section" style="border-left: 4px solid var(--warning-text); margin-top: 15px;">
+            <h3 style="color: var(--warning-text);">⚠️ Alerta: Productos Próximos a Vencer (&le; 90 días)</h3>
+            <div class="tabla-scroll">
+                <table id="tablaProximosVencer">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Lote / Vencimiento</th>
+                            <th>Días Restantes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaProximosVencer">
+                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay productos próximos a vencer. 🎉</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="form-section" style="border-left: 4px solid var(--success); margin-top: 15px;">
+            <h3 style="color: var(--success);">💰 Ganancia Unitaria por Producto</h3>
+            <div class="search-box">
+                <input type="text" id="buscadorGananciaProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="filtrarGananciaPorProducto()">
+            </div>
+            <div class="tabla-scroll">
+                <table id="tablaGananciaProductos">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Costo / Venta</th>
+                            <th>Ganancia c/u</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaGananciaProductos"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="form-section" style="border-left: 4px solid var(--primary); margin-top: 15px;">
+            <h3 style="color: var(--primary);">📋 Resumen de Ventas de Hoy</h3>
             <div class="tabla-scroll">
                 <table id="tablaResumenVentas">
                     <thead>
@@ -997,147 +949,49 @@
             </div>
         </div>
 
-        <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
-            <div class="form-section col" style="border-left: 4px solid var(--primary); margin-bottom: 0; min-width: 280px;">
-                <h3 style="color: var(--primary); margin-top:0;">📅 Ventas y Ganancias por Día</h3>
-                <div class="tabla-scroll">
-                    <table id="tablaVentasPorDia">
-                        <thead>
-                            <tr>
-                                <th>Fecha</th>
-                                <th>Productos</th>
-                                <th>Venta / Ganancia</th>
-                            </tr>
-                        </thead>
-                        <tbody id="listaVentasPorDia">
-                            <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos de días anteriores.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+        <div class="form-section" style="border-left: 4px solid var(--danger); margin-top: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h3 style="color: var(--danger); margin:0;">❌ Productos Agotados o Stock Bajo (&le; 2)</h3>
+                <button class="btn" style="background-color: var(--success); width: auto; padding: 8px 12px; font-size: 0.8rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 Enviar Agotados a WhatsApp</button>
             </div>
-
-            <div class="form-section col" style="border-left: 4px solid var(--success); margin-bottom: 0; min-width: 280px;">
-                <h3 style="color: var(--success); margin-top:0;">📆 Ventas y Ganancias por Mes</h3>
-                <div class="tabla-scroll">
-                    <table id="tablaVentasPorMes">
-                        <thead>
-                            <tr>
-                                <th>Mes / Año</th>
-                                <th>Productos</th>
-                                <th>Venta / Ganancia</th>
-                            </tr>
-                        </thead>
-                        <tbody id="listaVentasPorMes">
-                            <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos mensuales.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section" style="border-left: 4px solid var(--warning-text);">
-            <h3 style="color: var(--warning-text); margin-top:0;">⚠️ Próximos a Vencer (&le; 90 días)</h3>
             <div class="tabla-scroll">
-                <table id="tablaProximosVencer">
+                <table id="tablaAgotados">
                     <thead>
                         <tr>
                             <th>Producto</th>
-                            <th>Lote / Vencimiento</th>
-                            <th>Días Restantes</th>
+                            <th>Stock / Estante</th>
+                            <th>Acción</th>
                         </tr>
                     </thead>
-                    <tbody id="listaProximosVencer">
-                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay productos próximos a vencer. 🎉</td></tr>
-                    </tbody>
+                    <tbody id="listaAgotados"></tbody>
                 </table>
             </div>
         </div>
 
-        <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
-            <div class="form-section col" style="border-left: 4px solid var(--danger); margin-bottom: 0; min-width: 280px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
-                    <h3 style="color: var(--danger); margin:0; font-size: 1rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
-                    <button class="btn" style="background-color: var(--success); width: auto; padding: 6px 10px; font-size: 0.75rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
-                </div>
-                <div class="tabla-scroll">
-                    <table id="tablaAgotados">
-                        <thead>
-                            <tr>
-                                <th>Producto</th>
-                                <th>Stock / Ubicación</th>
-                                <th>Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody id="listaAgotados"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="form-section col" style="border-left: 4px solid var(--success); margin-bottom: 0; min-width: 280px;">
-                <h3 style="color: var(--success); margin-top:0; font-size: 1rem;">🔥 Productos Más Vendidos</h3>
-                <div class="tabla-scroll">
-                    <table id="tablaMasVendidos">
-                        <thead>
-                            <tr>
-                                <th>Producto</th>
-                                <th>Vendidos</th>
-                                <th>Estante</th>
-                            </tr>
-                        </thead>
-                        <tbody id="listaMasVendidos"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section" style="border-left: 4px solid var(--warning-text); background: #FFF8E1;">
-            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
-                <h3 style="color: var(--warning-text); margin:0; font-size: 1rem;">🏷️ Campañas: Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.85rem;">▼</span></h3>
-                <button class="btn" style="background-color: var(--warning-text); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
-            </div>
-
-            <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 10px; border-top: 1px dashed #d08800; padding-top: 10px;">
-                <p style="font-size: 0.82rem; color: #555; margin-top: 0;">Sugiere precios de recuperación para productos próximos a vencer y prepara el mensaje de WhatsApp.</p>
-                <div id="resultadoOfertasContainer" style="margin-top: 8px; background: white; padding: 12px; border-radius: 6px; display: none; border: 1px solid var(--border);">
-                    <div id="contenidoOfertasTexto"></div>
-                    <button class="btn" style="background-color: #25D366; margin-top: 10px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section" style="border-left: 4px solid #546E7A; background: #F5F7F8;">
-            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionGananciaUnitaria()">
-                <h3 style="color: #37474F; margin:0; font-size: 1rem;">💰 Consulta Secundaria: Ganancia Unitaria por Producto <span id="iconoFlechaGananciaUnit" style="font-size: 0.85rem;">▼</span></h3>
-                <span style="font-size: 0.75rem; color: #607D8B; font-weight: bold;">Expandir</span>
-            </div>
-
-            <div id="cuerpoGananciaUnitaria" style="display: none; margin-top: 10px; border-top: 1px dashed #B0BEC5; padding-top: 10px;">
-                <div class="search-box">
-                    <input type="text" id="buscadorGananciaProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="filtrarGananciaPorProducto()" style="background: white;">
-                </div>
-                <div class="tabla-scroll">
-                    <table id="tablaGananciaProductos">
-                        <thead>
-                            <tr>
-                                <th>Producto</th>
-                                <th>Costo / Venta</th>
-                                <th>Ganancia c/u</th>
-                            </tr>
-                        </thead>
-                        <tbody id="listaGananciaProductos"></tbody>
-                    </table>
-                </div>
+        <div class="form-section" style="border-left: 4px solid var(--success);">
+            <h3 style="color: var(--success);">🔥 Productos Más Vendidos</h3>
+            <div class="tabla-scroll">
+                <table id="tablaMasVendidos">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Total Vendidos</th>
+                            <th>Estante</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaMasVendidos"></tbody>
+                </table>
             </div>
         </div>
 
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 5: AJUSTES (SUCURSALES, PIN Y RESPALDO) -->
+    <!-- PESTAÑA 4: CONFIGURACIÓN / PIN, SUCURSALES Y RESPALDO -->
     <div id="tab-configuracion" class="tab-content">
         <div class="form-section" style="border-left: 4px solid var(--accent);">
             <h3 style="color: var(--primary);">🏪 Administrar Sucursales de la Farmacia</h3>
-            <p style="font-size: 0.85rem; color: #666; text-align: center;">Agrega o elimina sucursales para organizar inventario, ventas y reportes por local. Al eliminar una sucursal de prueba, puedes vaciar también sus datos en Firebase (requiere PIN de administrador).</p>
+            <p style="font-size: 0.85rem; color: #666; text-align: center;">Agrega o elimina sucursales para organizar inventario, ventas y reportes por local. Al eliminar una sucursal de prueba, puedes vaciar también sus datos en Firebase.</p>
             <div class="form-group" style="margin-top: 12px;">
                 <label for="nuevaNombreSucursal">Nombre de la Nueva Sucursal:</label>
                 <input type="text" id="nuevaNombreSucursal" placeholder="Ej. PRUEBA - Temporal">
@@ -1145,7 +999,7 @@
             <button class="btn" style="background-color: var(--primary);" onclick="agregarNuevaSucursal()">➕ Agregar y Activar Sucursal</button>
 
             <div style="margin-top: 16px; padding-top: 12px; border-top: 1px dashed #ccc;">
-                <label for="selectorEliminarSucursal" style="color: var(--danger);">🗑️ Eliminar Sucursal Existente (requiere PIN Admin):</label>
+                <label for="selectorEliminarSucursal" style="color: var(--danger);">🗑️ Eliminar Sucursal Existente (y limpiar su BD en Firebase):</label>
                 <select id="selectorEliminarSucursal" style="background: white; margin-bottom: 8px;">
                     <option value="Farmacia FarmApp POS - Principal">Farmacia FarmApp POS - Principal</option>
                 </select>
@@ -1155,7 +1009,7 @@
 
         <div class="form-section" style="border-left: 4px solid var(--primary);">
             <h3 style="color: var(--primary);">🔑 Cambiar Contraseña / PIN de Administrador</h3>
-            <p style="font-size: 0.85rem; color: #666; text-align: center;">Actualiza el código PIN necesario para acceder al panel de inventario, reportes y eliminar sucursales.</p>
+            <p style="font-size: 0.85rem; color: #666; text-align: center;">Actualiza el código PIN necesario para acceder al panel de inventario y reportes.</p>
 
             <div class="form-group" style="margin-top: 15px;">
                 <label for="nuevoPinAdmin">Nuevo PIN de Administrador:</label>
@@ -1177,6 +1031,12 @@
             </div>
         </div>
 
+        <div class="form-section" style="border-left: 4px solid #455A64; margin-top: 15px;">
+            <h3 style="color: #455A64;">👤 Cuenta Conectada</h3>
+            <p style="font-size: 0.85rem; color: #555; text-align: center;">Sesión iniciada como: <strong id="usuarioConfigLabel">—</strong></p>
+            <button type="button" class="btn" style="background-color: #455A64;" onclick="cerrarSesionAuth()">🚪 Cerrar Sesión de Firebase</button>
+        </div>
+
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 </div>
@@ -1184,6 +1044,12 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+    import {
+        getAuth,
+        signInWithEmailAndPassword,
+        signOut,
+        onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import {
         getFirestore,
         collection,
@@ -1214,11 +1080,13 @@
 
     let app;
     let db;
+    let auth;
     let analytics;
 
     try {
         app = initializeApp(firebaseConfig);
         db = getFirestore(app);
+        auth = getAuth(app);
         try {
             analytics = getAnalytics(app);
         } catch (e) {}
@@ -1232,7 +1100,6 @@
     const SUCURSAL_DEFAULT = "Farmacia FarmApp POS - Principal";
     const CLAVE_VENTAS_PENDIENTES = "farmapp_ventas_pendientes_v1";
     const CLAVE_SUCURSALES_CACHE = "farmapp_sucursales_cache_v1";
-    const CLAVE_CLIENTES_CACHE = "farmapp_clientes_cache_v1";
 
     let sucursalesDisponibles = [SUCURSAL_DEFAULT];
     let sucursalActual = localStorage.getItem("farmapp_sucursal_activa") || SUCURSAL_DEFAULT;
@@ -1240,7 +1107,7 @@
 
     let unsubscribeInventario = null;
     let unsubscribeVentas = null;
-    let unsubscribeClientes = null;
+    let sesionInicializada = false;
 
     let inventarioGlobal = [];
     let inventarioReporteFiltrado = [];
@@ -1249,15 +1116,6 @@
     const LIMITE_FILAS_TABLA = 60;
     let limiteActualInventario = LIMITE_FILAS_TABLA;
     let limiteActualVentas = LIMITE_FILAS_TABLA;
-
-    let clientesGlobal = [];
-    let clienteSeleccionadoVenta = {
-        id: "",
-        nombre: "Consumidor Final",
-        nit: "CF",
-        direccion: "",
-        correo: ""
-    };
 
     let carrito = [];
     let historialVentasDia = [];
@@ -1283,35 +1141,140 @@
     let timeoutEnfriamiento = null;
     let audioCtxBeep = null;
 
-    window.manejarEnterPin = function(event) {
-        if (event && event.key === 'Enter') {
-            event.preventDefault();
-            window.verificarPinAdmin();
+    function traducirErrorAuth(code) {
+        switch (code) {
+            case "auth/invalid-email":
+                return "El formato del correo electrónico no es válido.";
+            case "auth/invalid-credential":
+            case "auth/user-not-found":
+            case "auth/wrong-password":
+                return "Correo o contraseña incorrectos.";
+            case "auth/user-disabled":
+                return "Esta cuenta está deshabilitada en Firebase.";
+            case "auth/too-many-requests":
+                return "Demasiados intentos fallidos. Espera un momento e inténtalo de nuevo.";
+            case "auth/network-request-failed":
+                return "Sin conexión a Internet para verificar tus credenciales.";
+            default:
+                return "No se pudo iniciar sesión. Verifica tus datos e inténtalo de nuevo.";
+        }
+    }
+
+    function limpiarSuscripcionesYEstadoSesion() {
+        if (unsubscribeInventario) {
+            unsubscribeInventario();
+            unsubscribeInventario = null;
+        }
+        if (unsubscribeVentas) {
+            unsubscribeVentas();
+            unsubscribeVentas = null;
+        }
+        inventarioGlobal = [];
+        inventarioReporteFiltrado = [];
+        ventasHistoricasGlobal = [];
+        historialVentasDia = [];
+        mapaInventario = new Map();
+        mapaPorCodigo = new Map();
+        carrito = [];
+        apiKeyGeminiCache = null;
+        renderizarCarrito();
+    }
+
+    window.iniciarSesionAuth = async function() {
+        const emailEl = document.getElementById("authEmail");
+        const passEl = document.getElementById("authPassword");
+        const btnEl = document.getElementById("btnIniciarSesionAuth");
+        const errEl = document.getElementById("authErrorMsg");
+
+        const email = (emailEl?.value || "").trim();
+        const password = passEl?.value || "";
+
+        if (errEl) errEl.textContent = "";
+
+        if (!email || !password) {
+            if (errEl) errEl.textContent = "Ingresa tu correo electrónico y contraseña.";
+            return;
+        }
+
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.textContent = "Verificando...";
+        }
+
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            if (passEl) passEl.value = "";
+        } catch (error) {
+            console.error("Error de autenticación Firebase:", error);
+            if (errEl) errEl.textContent = traducirErrorAuth(error.code);
+        } finally {
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.textContent = "Entrar al Sistema";
+            }
         }
     };
 
-    window.verificarPinAdmin = function() {
-        const pinInput = document.getElementById('inputPinAdmin');
-        const pin = pinInput ? pinInput.value.trim() : '';
-        if (pin === pinActualSistema) {
-            const modal = document.getElementById('modalPin');
-            if (modal) modal.style.display = 'none';
+    window.cerrarSesionAuth = async function() {
+        try {
+            detenerEscaneo();
+            await signOut(auth);
+        } catch (error) {
+            console.error("Error al cerrar sesión:", error);
+            alert("No se pudo cerrar la sesión.");
+        }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+        const modalAuth = document.getElementById("modalAuth");
+        const modalPin = document.getElementById("modalPin");
+        const lblUsuario = document.getElementById("usuarioActivoLabel");
+        const lblUsuarioPin = document.getElementById("usuarioPinLabel");
+        const lblUsuarioConf = document.getElementById("usuarioConfigLabel");
+        const statusDiv = document.getElementById("syncStatus");
+
+        if (user) {
+            const correo = user.email || "Sesión activa";
+            if (modalAuth) modalAuth.style.display = "none";
+            if (lblUsuario) lblUsuario.textContent = correo;
+            if (lblUsuarioPin) lblUsuarioPin.textContent = correo;
+            if (lblUsuarioConf) lblUsuarioConf.textContent = correo;
+
+            if (!sesionInicializada) {
+                sesionInicializada = true;
+                if (statusDiv) {
+                    statusDiv.innerHTML = "🔄 Conectando con los servidores de Firebase...";
+                    statusDiv.style.background = "#FFF3E0";
+                    statusDiv.style.color = "#E65100";
+                }
+                if (modalPin) {
+                    modalPin.style.display = "flex";
+                    const inputPin = document.getElementById("inputPinAdmin");
+                    if (inputPin) setTimeout(() => inputPin.focus(), 80);
+                }
+                await cargarConfiguracionPin();
+                await cargarSucursales();
+            }
         } else {
-            alert("PIN incorrecto.");
-        }
-    };
+            sesionInicializada = false;
+            limpiarSuscripcionesYEstadoSesion();
 
-    window.entrarComoCajero = function() {
-        const modal = document.getElementById('modalPin');
-        if (modal) modal.style.display = 'none';
-        const btnInv = document.getElementById('btnTabInv');
-        const btnRep = document.getElementById('btnTabRep');
-        const btnConf = document.getElementById('btnTabConf');
-        if (btnInv) btnInv.style.display = 'none';
-        if (btnRep) btnRep.style.display = 'none';
-        if (btnConf) btnConf.style.display = 'none';
-        window.cambiarPestaña('ventas');
-    };
+            if (lblUsuario) lblUsuario.textContent = "";
+            if (lblUsuarioPin) lblUsuarioPin.textContent = "";
+            if (lblUsuarioConf) lblUsuarioConf.textContent = "—";
+            if (modalPin) modalPin.style.display = "none";
+            if (modalAuth) {
+                modalAuth.style.display = "flex";
+                const emailInput = document.getElementById("authEmail");
+                if (emailInput) setTimeout(() => emailInput.focus(), 80);
+            }
+            if (statusDiv) {
+                statusDiv.innerHTML = "🔒 Esperando inicio de sesión para conectar con Firebase...";
+                statusDiv.style.background = "#FFF3E0";
+                statusDiv.style.color = "#E65100";
+            }
+        }
+    });
 
     function obtenerFechaLocalISO(date = new Date()) {
         const año = date.getFullYear();
@@ -1340,300 +1303,6 @@
         } catch (e) {
             return null;
         }
-    }
-
-    function guardarCacheClientesLocal(lista) {
-        try {
-            localStorage.setItem(CLAVE_CLIENTES_CACHE, JSON.stringify(lista || []));
-        } catch (e) {}
-    }
-
-    function leerCacheClientesLocal() {
-        try {
-            const raw = localStorage.getItem(CLAVE_CLIENTES_CACHE);
-            const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-            return [];
-        }
-    }
-
-    function actualizarControlesClientesUI() {
-        const badge = document.getElementById('totalClientesBadge');
-        if (badge) badge.innerText = clientesGlobal.length;
-
-        const selVenta = document.getElementById('selectorClienteVenta');
-        if (selVenta) {
-            const valorPrevio = selVenta.value;
-            selVenta.innerHTML = `<option value="">Consumidor Final (CF)</option>`;
-            clientesGlobal.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c.id;
-                opt.textContent = `${c.nombre} — NIT: ${c.nit || 'CF'}`;
-                if (c.id === valorPrevio || c.id === clienteSeleccionadoVenta.id) {
-                    opt.selected = true;
-                }
-                selVenta.appendChild(opt);
-            });
-        }
-
-        if (document.getElementById('tab-clientes').classList.contains('active')) {
-            renderizarDirectorioClientes();
-        }
-    }
-
-    function suscribirClientes() {
-        const cacheados = leerCacheClientesLocal();
-        if (cacheados.length > 0) {
-            clientesGlobal = cacheados;
-            actualizarControlesClientesUI();
-        }
-
-        if (!db) return;
-        if (unsubscribeClientes) {
-            unsubscribeClientes();
-            unsubscribeClientes = null;
-        }
-
-        unsubscribeClientes = onSnapshot(collection(db, "clientes_farmacia"), (snapshot) => {
-            const lista = [];
-            snapshot.forEach(d => {
-                const data = d.data() || {};
-                lista.push({
-                    id: d.id,
-                    nombre: String(data.nombre || "").trim(),
-                    nit: String(data.nit || "CF").trim() || "CF",
-                    telefono: String(data.telefono || "").trim(),
-                    correo: String(data.correo || "").trim(),
-                    direccion: String(data.direccion || "").trim()
-                });
-            });
-            lista.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
-            clientesGlobal = lista;
-            guardarCacheClientesLocal(lista);
-            actualizarControlesClientesUI();
-        }, (err) => {
-            console.warn("Error al sincronizar clientes:", err);
-        });
-    }
-    suscribirClientes();
-
-    window.guardarClienteEnNube = async function() {
-        const idEdicion = document.getElementById('editandoClienteId').value;
-        const nombre = (document.getElementById('clienteNombre').value || "").trim();
-        const nit = ((document.getElementById('clienteNit').value || "").trim() || "CF").toUpperCase();
-        const telefono = (document.getElementById('clienteTelefono').value || "").trim();
-        const correo = (document.getElementById('clienteCorreo').value || "").trim();
-        const direccion = (document.getElementById('clienteDireccion').value || "").trim();
-
-        if (!nombre) {
-            alert("Ingresa el nombre o razón social del cliente.");
-            return;
-        }
-
-        const btn = document.getElementById('btnGuardarCliente');
-        btn.disabled = true;
-        btn.innerText = "Guardando...";
-
-        const payload = {
-            nombre,
-            nit,
-            telefono,
-            correo,
-            direccion,
-            actualizado: new Date().toISOString()
-        };
-
-        try {
-            if (idEdicion) {
-                await conTimeout(
-                    updateDoc(doc(db, "clientes_farmacia", idEdicion), payload),
-                    10000,
-                    "Tiempo agotado al actualizar cliente"
-                );
-                cancelarEdicionCliente();
-                alert("Datos del cliente actualizados.");
-            } else {
-                const refCreado = await conTimeout(
-                    addDoc(collection(db, "clientes_farmacia"), payload),
-                    10000,
-                    "Tiempo agotado al guardar cliente"
-                );
-                clientesGlobal = [
-                    ...clientesGlobal,
-                    { id: refCreado.id, nombre, nit, telefono, correo, direccion }
-                ].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
-                guardarCacheClientesLocal(clientesGlobal);
-                actualizarControlesClientesUI();
-                limpiarFormularioCliente();
-                alert("Cliente guardado en el directorio.");
-            }
-        } catch (err) {
-            console.warn("Error al guardar cliente en nube:", err);
-            const idLocal = idEdicion || `cli_${Date.now()}`;
-            if (idEdicion) {
-                clientesGlobal = clientesGlobal.map(c => c.id === idEdicion ? { ...c, nombre, nit, telefono, correo, direccion } : c);
-            } else {
-                clientesGlobal.push({ id: idLocal, nombre, nit, telefono, correo, direccion });
-            }
-            guardarCacheClientesLocal(clientesGlobal);
-            actualizarControlesClientesUI();
-            cancelarEdicionCliente();
-            alert("Guardado localmente (se sincronizará cuando haya conexión).");
-        } finally {
-            btn.disabled = false;
-            const sigueEditando = document.getElementById('editandoClienteId').value;
-            btn.innerText = sigueEditando ? "💾 Actualizar Cliente" : "💾 Guardar Cliente en la Nube";
-        }
-    }
-
-    window.cargarClienteParaEditar = function(id) {
-        const cli = clientesGlobal.find(c => c.id === id);
-        if (!cli) return;
-
-        document.getElementById('editandoClienteId').value = cli.id;
-        document.getElementById('clienteNombre').value = cli.nombre || "";
-        document.getElementById('clienteNit').value = cli.nit || "CF";
-        document.getElementById('clienteTelefono').value = cli.telefono || "";
-        document.getElementById('clienteCorreo').value = cli.correo || "";
-        document.getElementById('clienteDireccion').value = cli.direccion || "";
-
-        document.getElementById('tituloFormularioCliente').innerText = "✏️ Editar Datos de Facturación del Cliente";
-        document.getElementById('btnGuardarCliente').innerText = "💾 Actualizar Cliente";
-        document.getElementById('btnCancelarEdicionCliente').style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function limpiarFormularioCliente() {
-        document.getElementById('editandoClienteId').value = '';
-        document.getElementById('clienteNombre').value = '';
-        document.getElementById('clienteNit').value = '';
-        document.getElementById('clienteTelefono').value = '';
-        document.getElementById('clienteCorreo').value = '';
-        document.getElementById('clienteDireccion').value = '';
-    }
-
-    window.cancelarEdicionCliente = function() {
-        limpiarFormularioCliente();
-        document.getElementById('tituloFormularioCliente').innerText = "🧾 Registrar / Editar Cliente de Facturación";
-        document.getElementById('btnGuardarCliente').innerText = "💾 Guardar Cliente en la Nube";
-        document.getElementById('btnCancelarEdicionCliente').style.display = 'none';
-    }
-
-    window.eliminarCliente = async function(id) {
-        const cli = clientesGlobal.find(c => c.id === id);
-        if (!cli) return;
-        if (!confirm(`¿Eliminar a "${cli.nombre}" (NIT: ${cli.nit || 'CF'}) del directorio?`)) return;
-
-        try {
-            if (navigator.onLine && db && !id.startsWith("cli_")) {
-                await deleteDoc(doc(db, "clientes_farmacia", id));
-            }
-        } catch (err) {
-            console.warn("No se pudo eliminar en nube:", err);
-        }
-
-        clientesGlobal = clientesGlobal.filter(c => c.id !== id);
-        guardarCacheClientesLocal(clientesGlobal);
-        if (clienteSeleccionadoVenta.id === id) {
-            seleccionarClienteEnVenta("");
-        }
-        actualizarControlesClientesUI();
-    }
-
-    window.usarClienteEnVenta = function(id) {
-        seleccionarClienteEnVenta(id);
-        cambiarPestaña('ventas');
-    }
-
-    window.seleccionarClienteEnVenta = function(id) {
-        const inpNombre = document.getElementById('clienteVentaNombre');
-        const inpNit = document.getElementById('clienteVentaNit');
-        const sel = document.getElementById('selectorClienteVenta');
-
-        if (!id) {
-            clienteSeleccionadoVenta = {
-                id: "",
-                nombre: "Consumidor Final",
-                nit: "CF",
-                direccion: "",
-                correo: ""
-            };
-            if (sel) sel.value = "";
-            if (inpNombre) inpNombre.value = "";
-            if (inpNit) inpNit.value = "";
-            return;
-        }
-
-        const cli = clientesGlobal.find(c => c.id === id);
-        if (!cli) return;
-
-        clienteSeleccionadoVenta = {
-            id: cli.id,
-            nombre: cli.nombre,
-            nit: cli.nit || "CF",
-            direccion: cli.direccion || "",
-            correo: cli.correo || ""
-        };
-        if (sel) sel.value = cli.id;
-        if (inpNombre) inpNombre.value = cli.nombre;
-        if (inpNit) inpNit.value = cli.nit || "CF";
-    }
-
-    window.sincronizarClienteVentaManual = function() {
-        const nombreVal = (document.getElementById('clienteVentaNombre')?.value || "").trim();
-        const nitVal = (document.getElementById('clienteVentaNit')?.value || "").trim();
-        const sel = document.getElementById('selectorClienteVenta');
-        if (sel) sel.value = "";
-
-        clienteSeleccionadoVenta = {
-            id: "",
-            nombre: nombreVal || "Consumidor Final",
-            nit: nitVal ? nitVal.toUpperCase() : "CF",
-            direccion: "",
-            correo: ""
-        };
-    }
-
-    window.renderizarDirectorioClientes = function() {
-        const tbody = document.getElementById('listaClientes');
-        if (!tbody) return;
-
-        const q = (document.getElementById('buscadorClientes')?.value || "").trim().toLowerCase();
-        const listaFiltrada = q
-            ? clientesGlobal.filter(c =>
-                `${c.nombre} ${c.nit} ${c.telefono} ${c.correo} ${c.direccion}`.toLowerCase().includes(q)
-            )
-            : clientesGlobal;
-
-        if (listaFiltrada.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">No se encontraron clientes.</td></tr>`;
-            return;
-        }
-
-        const fragment = document.createDocumentFragment();
-        listaFiltrada.forEach(c => {
-            const contacto = [
-                c.telefono ? `📞 ${c.telefono}` : "",
-                c.correo ? `✉️ ${c.correo}` : "",
-                c.direccion ? `📍 ${c.direccion}` : ""
-            ].filter(Boolean).join("<br>");
-
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><strong>${c.nombre}</strong><br><span class="badge-ok">NIT: ${c.nit || 'CF'}</span></td>
-                <td><small>${contacto || 'Sin datos adicionales'}</small></td>
-                <td style="min-width:110px;">
-                    <button class="btn-sell" onclick="usarClienteEnVenta('${c.id}')">🧾 Usar en Venta</button>
-                    <button class="btn-edit" onclick="cargarClienteParaEditar('${c.id}')">Editar</button>
-                    <button class="btn-danger" onclick="eliminarCliente('${c.id}')">Eliminar</button>
-                </td>
-            `;
-            fragment.appendChild(tr);
-        });
-
-        tbody.innerHTML = '';
-        tbody.appendChild(fragment);
     }
 
     function obtenerClaveCacheInventario(sucursal) {
@@ -1694,7 +1363,7 @@
 
     function actualizarEstadoConexionUI(mensajeExtra = "") {
         const statusDiv = document.getElementById('syncStatus');
-        if (!statusDiv) return;
+        if (!statusDiv || !auth?.currentUser) return;
         const pendientes = leerVentasPendientes().length;
         const sufijoPend = pendientes > 0 ? ` | ⏳ ${pendientes} venta(s) pendiente(s)` : "";
 
@@ -1705,10 +1374,6 @@
         } else if (mensajeExtra) {
             statusDiv.innerHTML = `${mensajeExtra}${sufijoPend}`;
         }
-    }
-
-    function construirTextoBusquedaProducto(item, sucursalNorm) {
-        return `${item.nombre || ""} ${item.usosClinicos || ""} ${item.codigo || ""} ${item.estante || ""} ${item.proveedor || ""} ${sucursalNorm}`.toLowerCase();
     }
 
     function indexarInventarioEnMemoria(listaSucursal) {
@@ -1734,12 +1399,10 @@
 
         const preparados = cached.map(raw => {
             const sucursalNorm = normalizarSucursalDoc(raw);
-            const usosNorm = raw.usosClinicos ? String(raw.usosClinicos).trim() : "";
             return {
                 ...raw,
                 sucursal: sucursalNorm,
-                usosClinicos: usosNorm,
-                _busqueda: construirTextoBusquedaProducto({ ...raw, usosClinicos: usosNorm }, sucursalNorm)
+                _busqueda: `${raw.nombre || ""} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
             };
         });
 
@@ -1759,6 +1422,7 @@
     }
 
     window.sincronizarVentasPendientes = async function(mostrarAlerta = false) {
+        if (!auth?.currentUser) return;
         if (sincronizandoColaOffline || !navigator.onLine) {
             if (mostrarAlerta && !navigator.onLine) {
                 alert("Aún no hay conexión a Internet para sincronizar las ventas pendientes.");
@@ -1834,6 +1498,7 @@
     }
 
     window.addEventListener('online', () => {
+        if (!auth?.currentUser) return;
         actualizarEstadoConexionUI("🔄 Conexión recuperada, sincronizando pendientes...");
         sincronizarVentasPendientes(false);
     });
@@ -1907,9 +1572,8 @@
     function prepararProducto(docSnap) {
         const data = docSnap.data();
         const sucursalNorm = normalizarSucursalDoc(data);
-        const usosNorm = data.usosClinicos ? String(data.usosClinicos).trim() : "";
-        const item = { id: docSnap.id, ...data, sucursal: sucursalNorm, usosClinicos: usosNorm };
-        item._busqueda = construirTextoBusquedaProducto(item, sucursalNorm);
+        const item = { id: docSnap.id, ...data, sucursal: sucursalNorm };
+        item._busqueda = `${item.nombre || ""} ${item.codigo || ""} ${item.estante || ""} ${item.proveedor || ""} ${sucursalNorm}`.toLowerCase();
         return item;
     }
 
@@ -1986,7 +1650,7 @@
     }
 
     function suscribirInventarioSucursal(nombreSucursal) {
-        if (!db) return;
+        if (!auth?.currentUser) return;
         if (unsubscribeInventario) {
             unsubscribeInventario();
             unsubscribeInventario = null;
@@ -2045,7 +1709,7 @@
     }
 
     function suscribirVentasSucursal(nombreSucursalRep) {
-        if (!db) return;
+        if (!auth?.currentUser) return;
         if (unsubscribeVentas) {
             unsubscribeVentas();
             unsubscribeVentas = null;
@@ -2130,16 +1794,14 @@
             if (cachedRep.length > 0) {
                 inventarioReporteFiltrado = cachedRep.map(raw => {
                     const sucursalNorm = normalizarSucursalDoc(raw);
-                    const usosNorm = raw.usosClinicos ? String(raw.usosClinicos).trim() : "";
                     return {
                         ...raw,
                         sucursal: sucursalNorm,
-                        usosClinicos: usosNorm,
-                        _busqueda: construirTextoBusquedaProducto({ ...raw, usosClinicos: usosNorm }, sucursalNorm)
+                        _busqueda: `${raw.nombre || ""} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
                     };
                 });
             }
-            if (navigator.onLine && db) {
+            if (navigator.onLine && auth?.currentUser) {
                 try {
                     const snapInvRep = await getDocs(
                         query(collection(db, "inventario_farmacia"), where("sucursal", "==", sucursalReporteFiltro))
@@ -2163,6 +1825,7 @@
     }
 
     async function cargarSucursales() {
+        if (!auth?.currentUser) return;
         actualizarBarraPendientesOffline();
 
         const sucursalesCacheadas = leerCacheSucursalesLocal();
@@ -2179,8 +1842,6 @@
 
         cargarInventarioDesdeCacheLocal(sucursalActual);
         actualizarEstadoConexionUI();
-
-        if (!db) return;
 
         try {
             const sucRef = doc(db, "configuracion", "sucursales");
@@ -2205,7 +1866,6 @@
         suscribirInventarioSucursal(sucursalActual);
         suscribirVentasSucursal(sucursalReporteFiltro);
     }
-    cargarSucursales();
 
     window.agregarNuevaSucursal = async function() {
         const input = document.getElementById('nuevaNombreSucursal');
@@ -2273,13 +1933,6 @@
 
         if (nombreEliminar === SUCURSAL_DEFAULT) {
             alert(`Por seguridad, la sucursal "${SUCURSAL_DEFAULT}" no se puede eliminar ni vaciar desde aquí.`);
-            return;
-        }
-
-        const pinIngresado = prompt(`🔐 Ingrese la contraseña / PIN de Administrador para eliminar la sucursal "${nombreEliminar}":`);
-        if (pinIngresado === null) return;
-        if (pinIngresado.trim() !== pinActualSistema) {
-            alert("Contraseña / PIN de administrador incorrecto. No se eliminó la sucursal.");
             return;
         }
 
@@ -2536,6 +2189,7 @@
         }
     }
 
+    /* --- ASISTENTE DE ENFERMEDADES Y SÍNTOMAS --- */
     window.toggleResultadosAsistente = function() {
         const cont = document.getElementById("resultadosAsistenteSintomas");
         const btn = document.getElementById("btnToggleResultadosSintomas");
@@ -2551,7 +2205,6 @@
         const estado = document.getElementById("estadoAsistenteSintomas");
         const barra = document.getElementById("barraControlesAsistente");
         const btn = document.getElementById("btnToggleResultadosSintomas");
-        const alertaPob = document.getElementById("alertaPoblacionSensible");
 
         if (cont) {
             cont.innerHTML = "";
@@ -2560,57 +2213,9 @@
         if (estado) estado.innerHTML = "";
         if (barra) barra.style.display = "none";
         if (btn) btn.innerText = "▲ Ocultar";
-        if (alertaPob) {
-            alertaPob.style.display = "none";
-            alertaPob.innerText = "";
-        }
     }
 
-    function evaluarAlertaControlMostrador(prod) {
-        const texto = normalizarTextoClinico(`${prod.nombre || ""} ${prod.usosClinicos || ""}`);
-        if (/\b(receta|controlado|psicotropico)\b/.test(texto)) {
-            return "Validar receta médica obligatoria";
-        }
-        if (/(amoxicilina|azitromicina|ciprofloxacino|cefalexina|trimetoprim|sulfametoxazol|doxiciclina|claritromicina|levofloxacino|nitrofurantoina|norfloxacino|fosfomicina|metronidazol|clindamicina|antibiotico)/.test(texto)) {
-            return "Antibiótico: validar receta médica";
-        }
-        if (/(alprazolam|clonazepam|diazepam|lorazepam|zolpidem|tramadol|pregabalina|gabapentina|sertralina|amitriptilina|duloxetina)/.test(texto)) {
-            return "Controlado / SNC: confirmar indicación";
-        }
-        if (/(losartan|enalapril|valsartan|amlodipino|amlodipina|hidroclorotiazida|atenolol|telmisartan|irbesartan|metformina|glibenclamida|glimepirida|sitagliptina|insulina|levotiroxina)/.test(texto)) {
-            return "Uso crónico: confirmar dosis habitual";
-        }
-        if (/(prednisona|dexametasona|betametasona|hidrocortisona)/.test(texto)) {
-            return "Corticoide: validar indicación médica";
-        }
-        return "";
-    }
-
-    function detectarPoblacionSensibleConsulta(consulta) {
-        const q = normalizarTextoClinico(consulta);
-        if (/(embaraz|lactan|gesta|prenatal)/.test(q)) {
-            return "⚠️ POBLACIÓN SENSIBLE (Embarazo / Lactancia): Verificar seguridad del fármaco y autorización médica antes de dispensar.";
-        }
-        if (/(bebe|bebes|nino|ninos|nina|ninas|pediatr|infantil|recien nacido|lactante)/.test(q)) {
-            return "⚠️ USO PEDIÁTRICO: Confirmar edad, peso y presentación infantil adecuada antes de entregar el producto.";
-        }
-        return "";
-    }
-
-    window.agregarSugerenciaConControl = function(prodId, modoPresentacion = "Unidad", alertaMostrador = "") {
-        const prod = mapaInventario.get(prodId) || inventarioGlobal.find(p => p.id === prodId);
-        if (!prod) return;
-
-        const alertaFinal = alertaMostrador || evaluarAlertaControlMostrador(prod);
-        if (alertaFinal) {
-            const ok = confirm(
-                `🛡️ CONTROL DE MOSTRADOR — ${prod.nombre}\n\n` +
-                `⚠️ ${alertaFinal}.\n\n` +
-                `¿Confirmas que ya verificaste la indicación/receta con el cliente para agregarlo al ticket?`
-            );
-            if (!ok) return;
-        }
-
+    window.agregarSugerenciaYRetraer = function(prodId, modoPresentacion = "Unidad") {
         agregarAlCarrito(prodId, modoPresentacion);
         limpiarResultadosAsistente();
     }
@@ -2645,7 +2250,7 @@
 
     async function obtenerApiKeyGemini() {
         if (apiKeyGeminiCache) return apiKeyGeminiCache;
-        if (!navigator.onLine || !db) return null;
+        if (!navigator.onLine || !db || !auth?.currentUser) return null;
 
         try {
             const snap = await conTimeout(
@@ -2667,147 +2272,92 @@
         return null;
     }
 
-    function normalizarTextoClinico(txt) {
-        return String(txt || "")
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "");
-    }
+    function filtrarLocalPorSintoma(consulta, candidatosOrdenados) {
+        const normalizarTexto = (txt) =>
+            String(txt || "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
 
-    function expandirTerminosClinicos(consulta) {
-        const q = normalizarTextoClinico(consulta).trim();
+        const q = normalizarTexto(consulta).trim();
+        if (!q) return [];
+
         const mapaEnfermedadesYSintomas = {
-            fiebre: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "dipirona", "antipiretico", "fiebre"],
-            dolor: ["ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "diclofenaco", "ketorolaco", "naproxeno", "meloxicam", "tramadol", "celecoxib", "analgesico"],
-            cabeza: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "aspirina", "acido acetilsalicilico", "ergotamina", "sumatriptan", "cefalea"],
-            migrana: ["ergotamina", "sumatriptan", "ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "naproxeno", "migrana"],
-            neuropatia: ["pregabalina", "gabapentina", "duloxetina", "amitriptilina", "vitamina b12", "complejo b", "tiamina", "piridoxina", "cianocobalamina", "neuropatia", "nervio", "hormigueo", "ardor"],
-            diabetica: ["pregabalina", "gabapentina", "metformina", "complejo b", "vitamina b12", "neuropatia", "diabetes"],
-            hormigueo: ["pregabalina", "gabapentina", "complejo b", "vitamina b12", "neuropatia", "parestesia"],
-            garganta: ["ambroxol", "loratadina", "cetirizina", "ibuprofeno", "ibuprofena", "benzidamina", "clorhexidina", "faringitis", "amigdalitis"],
-            tos: ["ambroxol", "bromhexina", "dextrometorfano", "guaifenesina", "acetilcisteina", "jarabe", "bronco", "tos"],
-            bronquitis: ["ambroxol", "bromhexina", "acetilcisteina", "azitromicina", "amoxicilina", "salbutamol", "inhalador", "budesonida", "bronquitis"],
-            gripe: ["loratadina", "cetirizina", "clorfeniramina", "paracetamol", "acetaminofen", "fenilefrina", "antigripal", "gripe", "resfriado"],
-            resfriado: ["loratadina", "cetirizina", "clorfeniramina", "paracetamol", "acetaminofen", "fenilefrina", "antigripal", "resfriado"],
-            sinusitis: ["loratadina", "cetirizina", "fluticasona", "oximetazolina", "amoxicilina", "azitromicina", "descongestionante", "sinusitis"],
-            rinitis: ["loratadina", "cetirizina", "fexofenadina", "desloratadina", "levocetirizina", "fluticasona", "mometasona", "rinitis"],
-            alergia: ["loratadina", "cetirizina", "clorfeniramina", "fexofenadina", "desloratadina", "levocetirizina", "hidrocortisona", "alergia", "ronchas", "urticaria"],
-            estomago: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "bismuto", "hioscina", "simeticona", "magnesia", "gastritis", "reflujo"],
-            acidez: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "famotidina", "magnesia", "alginato", "reflujo", "acidez"],
-            gastritis: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "sucralfato", "bismuto", "antiacido", "gastritis"],
-            colico: ["hioscina", "butilhioscina", "ibuprofeno", "ibuprofena", "paracetamol", "diclofenaco", "trimebutina", "colico", "espasmos"],
-            diarrea: ["loperamida", "bismuto", "suero", "electrolitos", "sales de rehidratacion", "nifuroxazida", "probiotico", "racecadotrilo", "diarrea"],
-            vomito: ["dimenhydrinato", "dimenidrinato", "metoclopramida", "ondansetron", "suero", "nausea", "vomito"],
-            deshidratacion: ["suero", "electrolitos", "sales de rehidratacion", "potasio", "sodio", "deshidratacion"],
-            infeccion: ["amoxicilina", "azitromicina", "ciprofloxacino", "cefalexina", "trimetoprim", "sulfametoxazol", "doxiciclina", "claritromicina", "levofloxacino", "antibiotico", "infeccion"],
-            urinaria: ["ciprofloxacino", "trimetoprim", "sulfametoxazol", "nitrofurantoina", "fenazopiridina", "norfloxacino", "fosfomicina", "urinaria", "cistitis", "ardor al orinar"],
-            itu: ["ciprofloxacino", "trimetoprim", "sulfametoxazol", "nitrofurantoina", "fenazopiridina", "urinaria", "cistitis"],
-            presion: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "telmisartan", "irbesartan", "hipertension", "presion"],
-            hta: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "hipertension", "presion"],
-            hipertension: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "telmisartan", "irbesartan", "hipertension", "presion"],
-            diabetes: ["metformina", "glibenclamida", "glimepirida", "sitagliptina", "insulina", "empagliflozina", "linagliptina", "diabetes", "glucosa"],
-            azucar: ["metformina", "glibenclamida", "glimepirida", "insulina", "diabetes", "glucosa"],
-            colesterol: ["atorvastatina", "simvastatina", "rosuvastatina", "pravastatina", "ezetimiba", "gemfibrozilo", "bezafibrato", "colesterol", "dislipidemia"],
-            trigliceridos: ["gemfibrozilo", "bezafibrato", "fenofibrato", "omega", "atorvastatina", "trigliceridos"],
-            hongos: ["clotrimazol", "ketoconazol", "fluconazol", "terbinafina", "miconazol", "nistatina", "itraconazol", "hongos", "micosis", "candida"],
-            parasitos: ["albendazol", "mebendazol", "nitazoxanida", "secnidazol", "metronidazol", "ivermectina", "parasitos", "lombrices"],
-            ojos: ["tobramicina", "ciprofloxacino", "gentamicina", "hipromelosa", "lagrimas", "oftalmica", "gotas", "conjuntivitis", "ojo"],
-            conjuntivitis: ["tobramicina", "ciprofloxacino", "gentamicina", "oftalmica", "gotas", "olopatadina", "conjuntivitis"],
-            piel: ["clotrimazol", "hidrocortisona", "mupirocina", "bacitracina", "ketoconazol", "betametasona", "crema", "unguento", "dermatitis", "piel"],
-            quemadura: ["sulfadiazina", "aloe", "hidrocortisona", "pantenol", "crema", "plata", "quemadura"],
-            acne: ["peroxido de benzoilo", "clindamicina", "adapaleno", "tretinoina", "eritromicina", "doxiciclina", "acne"],
-            herpes: ["aciclovir", "valaciclovir", "crema", "herpes"],
-            reuma: ["ibuprofeno", "ibuprofena", "diclofenaco", "naproxeno", "meloxicam", "celecoxib", "prednisona", "glucosamina", "artritis", "articular"],
-            artritis: ["ibuprofeno", "ibuprofena", "diclofenaco", "naproxeno", "meloxicam", "celecoxib", "prednisona", "artritis", "articular"],
-            varices: ["diosmina", "hesperidina", "castano de indias", "rutina", "gel", "varices", "insuficiencia venosa"],
-            circulacion: ["diosmina", "hesperidina", "aspirina", "acido acetilsalicilico", "pentoxifilina", "ginkgo", "circulacion"],
-            hemorroides: ["diosmina", "hesperidina", "hidrocortisona", "lidocaina", "supositorio", "unguento", "hemorroides"],
-            ansiedad: ["alprazolam", "clonazepam", "diazepam", "lorazepam", "passiflora", "valeriana", "sertralina", "ansiedad", "nervios"],
-            insomnio: ["melatonina", "valeriana", "difenhidramina", "zolpidem", "clonazepam", "insomnio", "sueno"],
-            anemia: ["hierro", "sulfato ferroso", "fumarato ferroso", "acido folico", "vitamina b12", "cianocobalamina", "complejo b", "anemia"],
-            tiroides: ["levotiroxina", "tiroides", "hipotiroidismo"],
-            prostata: ["tamsulosina", "finasterida", "doxazosina", "saw palmetto", "prostata"],
-            rinon: ["citrato de potasio", "hioscina", "tamsulosina", "ciprofloxacino", "rinon", "calculos"]
+            fiebre: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "dipirona", "antipiretico"],
+            dolor: ["ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "diclofenaco", "ketorolaco", "naproxeno", "meloxicam", "tramadol", "celecoxib"],
+            cabeza: ["paracetamol", "acetaminofen", "ibuprofeno", "ibuprofena", "aspirina", "acido acetilsalicilico", "ergotamina", "sumatriptan"],
+            migrana: ["ergotamina", "sumatriptan", "ibuprofeno", "ibuprofena", "paracetamol", "acetaminofen", "naproxeno"],
+            garganta: ["ambroxol", "loratadina", "cetirizina", "ibuprofeno", "ibuprofena", "benzidamina", "clorhexidina", "pastilla", "jarabe"],
+            tos: ["ambroxol", "bromhexina", "dextrometorfano", "guaifenesina", "acetilcisteina", "jarabe", "bronco"],
+            bronquitis: ["ambroxol", "bromhexina", "acetilcisteina", "azitromicina", "amoxicilina", "salbutamol", "inhalador", "budesonida"],
+            gripe: ["loratadina", "cetirizina", "clorfeniramina", "paracetamol", "acetaminofen", "fenilefrina", "antigripal"],
+            resfriado: ["loratadina", "cetirizina", "clorfeniramina", "paracetamol", "acetaminofen", "fenilefrina", "antigripal"],
+            sinusitis: ["loratadina", "cetirizina", "fluticasona", "oximetazolina", "amoxicilina", "azitromicina", "descongestionante"],
+            rinitis: ["loratadina", "cetirizina", "fexofenadina", "desloratadina", "levocetirizina", "fluticasona", "mometasona"],
+            alergia: ["loratadina", "cetirizina", "clorfeniramina", "fexofenadina", "desloratadina", "levocetirizina", "hidrocortisona"],
+            estomago: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "bismuto", "hioscina", "simeticona", "magnesia"],
+            acidez: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "antiacido", "famotidina", "magnesia", "alginato"],
+            gastritis: ["omeprazol", "esomeprazol", "lansoprazol", "pantoprazol", "sucralfato", "bismuto", "antiacido"],
+            colico: ["hioscina", "butilhioscina", "ibuprofeno", "ibuprofena", "paracetamol", "diclofenaco", "trimebutina"],
+            diarrea: ["loperamida", "bismuto", "suero", "electrolitos", "sales de rehidratacion", "nifuroxazida", "probiotico", "racecadotrilo"],
+            vomito: ["dimenhydrinato", "dimenidrinato", "metoclopramida", "ondansetron", "suero"],
+            deshidratacion: ["suero", "electrolitos", "sales de rehidratacion", "potasio", "sodio"],
+            infeccion: ["amoxicilina", "azitromicina", "ciprofloxacino", "cefalexina", "trimetoprim", "sulfametoxazol", "doxiciclina", "claritromicina", "levofloxacino"],
+            urinaria: ["ciprofloxacino", "trimetoprim", "sulfametoxazol", "nitrofurantoina", "fenazopiridina", "norfloxacino", "fosfomicina"],
+            presion: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "telmisartan", "irbesartan"],
+            hipertension: ["losartan", "enalapril", "valsartan", "amlodipino", "amlodipina", "hidroclorotiazida", "atenolol", "telmisartan", "irbesartan"],
+            diabetes: ["metformina", "glibenclamida", "glimepirida", "sitagliptina", "insulina", "empagliflozina", "linagliptina"],
+            azucar: ["metformina", "glibenclamida", "glimepirida", "insulina"],
+            colesterol: ["atorvastatina", "simvastatina", "rosuvastatina", "pravastatina", "ezetimiba", "gemfibrozilo", "bezafibrato"],
+            trigliceridos: ["gemfibrozilo", "bezafibrato", "fenofibrato", "omega", "atorvastatina"],
+            hongos: ["clotrimazol", "ketoconazol", "fluconazol", "terbinafina", "miconazol", "nistatina", "itraconazol"],
+            parasitos: ["albendazol", "mebendazol", "nitazoxanida", "secnidazol", "metronidazol", "ivermectina"],
+            ojos: ["tobramicina", "ciprofloxacino", "gentamicina", "hipromelosa", "lagrimas", "oftalmica", "gotas"],
+            conjuntivitis: ["tobramicina", "ciprofloxacino", "gentamicina", "oftalmica", "gotas", "olopatadina"],
+            piel: ["clotrimazol", "hidrocortisona", "mupirocina", "bacitracina", "ketoconazol", "betametasona", "crema", "unguento"],
+            quemadura: ["sulfadiazina", "aloe", "hidrocortisona", "pantenol", "crema", "plata"],
+            acne: ["peroxido de benzoilo", "clindamicina", "adapaleno", "tretinoina", "eritromicina", "doxiciclina"],
+            herpes: ["aciclovir", "valaciclovir", "crema"],
+            reuma: ["ibuprofeno", "ibuprofena", "diclofenaco", "naproxeno", "meloxicam", "celecoxib", "prednisona", "glucosamina"],
+            artritis: ["ibuprofeno", "ibuprofena", "diclofenaco", "naproxeno", "meloxicam", "celecoxib", "prednisona"],
+            varices: ["diosmina", "hesperidina", "castano de indias", "rutina", "gel"],
+            circulacion: ["diosmina", "hesperidina", "aspirina", "acido acetilsalicilico", "pentoxifilina", "ginkgo"],
+            hemorroides: ["diosmina", "hesperidina", "hidrocortisona", "lidocaina", "supositorio", "unguento"],
+            ansiedad: ["alprazolam", "clonazepam", "diazepam", "lorazepam", "passiflora", "valeriana", "sertralina"],
+            insomnio: ["melatonina", "valeriana", "difenhidramina", "zolpidem", "clonazepam"],
+            anemia: ["hierro", "sulfato ferroso", "fumarato ferroso", "acido folico", "vitamina b12", "cianocobalamina", "complejo b"],
+            tiroides: ["levotiroxina"],
+            prostata: ["tamsulosina", "finasterida", "doxazosina", "saw palmetto"],
+            rinon: ["citrato de potasio", "hioscina", "tamsulosina", "ciprofloxacino"]
         };
 
         const palabras = q.split(/[^a-z0-9]+/).filter((p) => p.length >= 2);
-        const terminos = new Set([q, ...palabras]);
+        const terminosExpandidos = new Set([q, ...palabras]);
 
-        Array.from(terminos).forEach((termino) => {
+        terminosExpandidos.forEach((termino) => {
             Object.keys(mapaEnfermedadesYSintomas).forEach((clave) => {
                 if (termino.includes(clave) || clave.includes(termino)) {
-                    terminos.add(clave);
+                    terminosExpandidos.add(clave);
                     mapaEnfermedadesYSintomas[clave].forEach((syn) => {
-                        terminos.add(normalizarTextoClinico(syn));
+                        terminosExpandidos.add(normalizarTexto(syn));
                     });
                 }
             });
         });
 
-        return Array.from(terminos).filter((t) => t && t.length >= 2);
-    }
-
-    function filtrarLocalPorSintoma(consulta, candidatosOrdenados) {
-        const terminos = expandirTerminosClinicos(consulta);
-        if (terminos.length === 0) return [];
-
-        const puntuados = [];
-        candidatosOrdenados.forEach((item) => {
-            const { prod } = item;
-            const usosNorm = normalizarTextoClinico(prod.usosClinicos || "");
-            const nombreNorm = normalizarTextoClinico(prod.nombre || "");
-            const provNorm = normalizarTextoClinico(prod.proveedor || "");
-
-            let puntaje = 0;
-
-            terminos.forEach((termino) => {
-                if (termino.length < 3 && !/^[a-z0-9]{2}$/.test(termino)) return;
-                if (usosNorm.includes(termino)) {
-                    puntaje += 5;
-                }
-                if (nombreNorm.includes(termino)) {
-                    puntaje += 3;
-                }
-                if (provNorm.includes(termino)) {
-                    puntaje += 1;
-                }
+        return candidatosOrdenados.filter(({ prod }) => {
+            const textoProd = normalizarTexto(`${prod.nombre || ""} ${prod.proveedor || ""}`);
+            return Array.from(terminosExpandidos).some((termino) => {
+                if (!termino || termino.length < 3) return false;
+                return textoProd.includes(termino);
             });
-
-            if (puntaje > 0) {
-                const motivoBreve = prod.usosClinicos ? `Indicación: ${prod.usosClinicos}` : "";
-                const alertaMostrador = evaluarAlertaControlMostrador(prod);
-                puntuados.push({
-                    ...item,
-                    puntaje,
-                    motivoBreve,
-                    alertaMostrador
-                });
-            }
-        });
-
-        return puntuados.sort((a, b) => {
-            if (a.timestampVenc !== b.timestampVenc) {
-                return a.timestampVenc - b.timestampVenc;
-            }
-            return b.puntaje - a.puntaje;
         });
     }
 
     async function consultarGeminiSintomas(consultaClinica, candidatosOrdenados, apiKey) {
-        const terminos = expandirTerminosClinicos(consultaClinica);
-        const priorizados = [...candidatosOrdenados].sort((a, b) => {
-            const textoA = normalizarTextoClinico(`${a.prod.nombre || ""} ${a.prod.usosClinicos || ""}`);
-            const textoB = normalizarTextoClinico(`${b.prod.nombre || ""} ${b.prod.usosClinicos || ""}`);
-            const matchA = terminos.some(t => t.length >= 3 && textoA.includes(t)) ? 1 : 0;
-            const matchB = terminos.some(t => t.length >= 3 && textoB.includes(t)) ? 1 : 0;
-            if (matchA !== matchB) return matchB - matchA;
-            return a.timestampVenc - b.timestampVenc;
-        });
-
-        const catalogoReducido = priorizados.slice(0, 90).map(({ prod, diasRestantes, precioUnidad }) => ({
+        const catalogoReducido = candidatosOrdenados.slice(0, 80).map(({ prod, diasRestantes, precioUnidad }) => ({
             id: prod.id,
             nombre: prod.nombre,
-            usosClinicos: prod.usosClinicos || "",
             proveedor: prod.proveedor || "",
             presentacion: prod.tipoEmpaque || "Unidad",
             stock: Number(prod.cantidad) || 0,
@@ -2817,11 +2367,11 @@
         }));
 
         const prompt = [
-            `Consulta clínica o síntoma en mostrador de farmacia: "${consultaClinica}".`,
-            `A continuación tienes productos vigentes (no vencidos) y con stock > 0, incluyendo su campo "usosClinicos":`,
+            `Enfermedad, síntoma o consulta en mostrador de farmacia: "${consultaClinica}".`,
+            `A continuación tienes productos vigentes (no vencidos) y con stock > 0, ya ordenados del más próximo a vencer al más lejano:`,
             JSON.stringify(catalogoReducido),
-            `Selecciona hasta 8 productos del catálogo adecuados para "${consultaClinica}", dando prioridad a "usosClinicos" y "nombre".`,
-            `No incluyas productos sin relación clínica con la consulta. En "motivoBreve" indica por qué aplica (máximo 10 palabras). En "alertaMostrador" indica si requiere receta o precaución en mostrador (ej. "Antibiótico: validar receta médica", "Uso crónico: confirmar dosis", "Precaución en embarazo/pediatría", o "" si es venta libre estándar).`
+            `Selecciona hasta 8 productos del catálogo que correspondan clínicamente a la enfermedad o síntoma indicado (asociando enfermedades o cuadros comunes con principios activos, familias farmacológicas o presentaciones del catálogo, aunque el nombre exacto de la enfermedad no aparezca en el título).`,
+            `No incluyas productos sin relación con la consulta. Mantén el orden de menor diasRestantes (más próximo a vencer) primero.`
         ].join("\n");
 
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -2842,10 +2392,9 @@
                                         type: "OBJECT",
                                         properties: {
                                             id: { type: "STRING" },
-                                            motivoBreve: { type: "STRING" },
-                                            alertaMostrador: { type: "STRING" }
+                                            motivoBreve: { type: "STRING" }
                                         },
-                                        required: ["id", "motivoBreve", "alertaMostrador"]
+                                        required: ["id", "motivoBreve"]
                                     }
                                 }
                             },
@@ -2870,53 +2419,28 @@
 
         const parsed = JSON.parse(textoJson);
         const listaSug = Array.isArray(parsed.sugerencias) ? parsed.sugerencias : [];
-        const infoPorId = new Map(
-            listaSug.map((s) => [
-                String(s.id),
-                {
-                    motivoBreve: String(s.motivoBreve || ""),
-                    alertaMostrador: String(s.alertaMostrador || "")
-                }
-            ])
-        );
+        const motivosPorId = new Map(listaSug.map((s) => [String(s.id), String(s.motivoBreve || "")]));
 
         const seleccionados = candidatosOrdenados
-            .filter((item) => infoPorId.has(String(item.prod.id)))
-            .map((item) => {
-                const datosIA = infoPorId.get(String(item.prod.id));
-                const alertaRegla = evaluarAlertaControlMostrador(item.prod);
-                return {
-                    ...item,
-                    motivoBreve: datosIA.motivoBreve,
-                    alertaMostrador: datosIA.alertaMostrador || alertaRegla
-                };
-            });
+            .filter((item) => motivosPorId.has(String(item.prod.id)))
+            .map((item) => ({
+                ...item,
+                motivoBreve: motivosPorId.get(String(item.prod.id))
+            }));
 
         return seleccionados.sort((a, b) => a.timestampVenc - b.timestampVenc);
     }
 
-    function renderizarResultadosAsistente(items, origenTexto, consultaOriginal = "") {
+    function renderizarResultadosAsistente(items, origenTexto) {
         const cont = document.getElementById("resultadosAsistenteSintomas");
         const estado = document.getElementById("estadoAsistenteSintomas");
         const barra = document.getElementById("barraControlesAsistente");
         const btnToggle = document.getElementById("btnToggleResultadosSintomas");
-        const alertaPob = document.getElementById("alertaPoblacionSensible");
         if (!cont || !estado) return;
 
         estado.innerHTML = origenTexto;
         cont.style.display = "block";
         if (btnToggle) btnToggle.innerText = "▲ Ocultar";
-
-        const avisoSensible = detectarPoblacionSensibleConsulta(consultaOriginal);
-        if (alertaPob) {
-            if (avisoSensible) {
-                alertaPob.innerText = avisoSensible;
-                alertaPob.style.display = "block";
-            } else {
-                alertaPob.style.display = "none";
-                alertaPob.innerText = "";
-            }
-        }
 
         if (!items || items.length === 0) {
             if (barra) barra.style.display = "none";
@@ -2927,7 +2451,7 @@
         if (barra) barra.style.display = "flex";
 
         const fragment = document.createDocumentFragment();
-        items.slice(0, 8).forEach(({ prod, diasRestantes, precioUnidad, stockTexto, motivoBreve, alertaMostrador }) => {
+        items.slice(0, 8).forEach(({ prod, diasRestantes, precioUnidad, stockTexto, motivoBreve }) => {
             const card = document.createElement("div");
             card.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff; border:1px solid #d0d7de; border-radius:8px; padding:8px 10px; margin-bottom:6px;";
 
@@ -2935,16 +2459,9 @@
                 ? `<span class="badge-warning">Vence en ${diasRestantes}d (${prod.vencimiento})</span>`
                 : `<span class="badge-ok">Vence ${prod.vencimiento} (${diasRestantes}d)</span>`;
 
-            const alertaFinal = alertaMostrador || evaluarAlertaControlMostrador(prod);
-            const alertaHtml = alertaFinal
-                ? `<div style="margin-top:3px;"><span class="badge-danger" style="font-size:0.72rem;">🛡️ ${alertaFinal}</span></div>`
-                : "";
-
             const motivoHtml = motivoBreve
                 ? `<div style="font-size:0.76rem; color:#444; margin-top:2px;">💡 ${motivoBreve}</div>`
                 : "";
-
-            const alertaEscapada = escaparJsString(alertaFinal);
 
             card.innerHTML = `
                 <div style="flex:1; min-width:0;">
@@ -2952,11 +2469,10 @@
                     <div style="font-size:0.76rem; color:#555; margin-top:2px;">
                         Stock: <strong>${stockTexto}</strong> | 📍 ${prod.estante || "General"} ${badgeDias}
                     </div>
-                    ${alertaHtml}
                     ${motivoHtml}
                 </div>
                 <div style="flex:0 0 auto;">
-                    <button type="button" class="btn-sell" style="padding:7px 10px; width:auto;" onclick="agregarSugerenciaConControl('${prod.id}', 'Unidad', '${alertaEscapada}')">+ Agregar</button>
+                    <button type="button" class="btn-sell" style="padding:7px 10px; width:auto;" onclick="agregarSugerenciaYRetraer('${prod.id}', 'Unidad')">+ Agregar</button>
                 </div>
             `;
             fragment.appendChild(card);
@@ -2966,7 +2482,7 @@
         cont.appendChild(fragment);
     }
 
-    window.buscarSugerenciasSintomas = async function(limpiarInputAlTerminar = false) {
+    window.buscarSugerenciasSintomas = async function() {
         const input = document.getElementById("inputSintomaAsistente");
         const btn = document.getElementById("btnBuscarSintomas");
         const estado = document.getElementById("estadoAsistenteSintomas");
@@ -2976,17 +2492,13 @@
 
         const sintoma = (input?.value || "").trim();
         if (!sintoma) {
-            alert("Escribe una enfermedad, síntoma o uso clínico para buscar sugerencias.");
+            alert("Escribe una enfermedad o síntoma para buscar sugerencias.");
             return;
-        }
-
-        if (limpiarInputAlTerminar && input) {
-            input.value = "";
         }
 
         const candidatosOrdenados = obtenerProductosVigentesOrdenadosPorVencimiento();
         if (candidatosOrdenados.length === 0) {
-            renderizarResultadosAsistente([], `Sin productos vigentes con stock en ${sucursalActual}.`, sintoma);
+            renderizarResultadosAsistente([], `Sin productos vigentes con stock en ${sucursalActual}.`);
             return;
         }
 
@@ -2995,7 +2507,7 @@
             btn.innerText = "⏳ Buscando...";
         }
         if (estado) {
-            estado.innerHTML = `🔄 Buscando sugerencias para <strong>"${sintoma}"</strong> (control de mostrador + vencimiento más próximo)...`;
+            estado.innerHTML = "🔄 Buscando productos relacionados y ordenando por vencimiento más próximo...";
         }
 
         try {
@@ -3005,8 +2517,7 @@
                 if (sugerenciasIA.length > 0) {
                     renderizarResultadosAsistente(
                         sugerenciasIA,
-                        `✅ Sugerencias para <strong>"${sintoma}"</strong> con <strong>Gemini 2.5 Flash</strong> + control de mostrador (${sucursalActual})`,
-                        sintoma
+                        `✅ Sugerencias por enfermedad/síntoma con <strong>Gemini 2.5 Flash</strong> ordenadas por vencimiento más próximo (${sucursalActual})`
                     );
                     return;
                 }
@@ -3016,9 +2527,8 @@
             renderizarResultadosAsistente(
                 sugerenciasLocales,
                 sugerenciasLocales.length > 0
-                    ? `ℹ️ Sugerencias para <strong>"${sintoma}"</strong> (filtro local + control de mostrador) en ${sucursalActual}`
-                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`,
-                sintoma
+                    ? `ℹ️ Sugerencias por enfermedad/síntoma (filtro local) ordenadas por vencimiento más próximo (${sucursalActual})`
+                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`
             );
         } catch (err) {
             console.warn("Fallo IA, usando respaldo local:", err);
@@ -3026,9 +2536,8 @@
             renderizarResultadosAsistente(
                 sugerenciasLocales,
                 sugerenciasLocales.length > 0
-                    ? `⚠️ Respaldo local para <strong>"${sintoma}"</strong> + control de mostrador (${sucursalActual})`
-                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`,
-                sintoma
+                    ? `⚠️ Respaldo local activo (ordenado por vencimiento más próximo en ${sucursalActual})`
+                    : `⚠️ No se encontraron productos relacionados con "${sintoma}" con stock vigente en ${sucursalActual}.`
             );
         } finally {
             if (btn) {
@@ -3039,7 +2548,7 @@
     }
 
     async function cargarConfiguracionPin() {
-        if (!db) return;
+        if (!auth?.currentUser) return;
         try {
             const configRef = doc(db, "configuracion", "seguridad");
             const configSnap = await getDoc(configRef);
@@ -3053,7 +2562,6 @@
             console.error("Error al cargar PIN:", e);
         }
     }
-    cargarConfiguracionPin();
 
     window.actualizarPinAdmin = async function() {
         const nuevoPin = document.getElementById('nuevoPinAdmin').value.trim();
@@ -3128,7 +2636,6 @@
                 "No.": idx + 1,
                 "Código": p.codigo || "",
                 "Producto": p.nombre || "",
-                "Usos Clínicos": p.usosClinicos || "",
                 "Lote": p.lote || "N/D",
                 "Estante": p.estante || "General",
                 "Proveedor": p.proveedor || "General",
@@ -3150,8 +2657,7 @@
         hoja["!cols"] = [
             { wch: 6 },
             { wch: 16 },
-            { wch: 30 },
-            { wch: 28 },
+            { wch: 32 },
             { wch: 12 },
             { wch: 14 },
             { wch: 20 },
@@ -3246,7 +2752,6 @@
                             sucursal: sucursalActual,
                             codigo: String(p.codigo || 'S/C'),
                             nombre: String(p.nombre || 'Producto sin nombre'),
-                            usosClinicos: String(p.usosClinicos || ''),
                             lote: String(p.lote || 'N/D'),
                             estante: String(p.estante || 'General'),
                             proveedor: String(p.proveedor || 'General'),
@@ -3281,26 +2786,51 @@
         lector.readAsText(archivo);
     }
 
+    window.manejarEnterPin = function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            verificarPinAdmin();
+        }
+    }
+
+    window.verificarPinAdmin = function() {
+        const pin = document.getElementById('inputPinAdmin').value;
+        if (pin === pinActualSistema) {
+            document.getElementById('inputPinAdmin').value = '';
+            document.getElementById('modalPin').style.display = 'none';
+            document.getElementById('btnTabInv').style.display = '';
+            document.getElementById('btnTabRep').style.display = '';
+            document.getElementById('btnTabConf').style.display = '';
+        } else {
+            alert("PIN incorrecto.");
+        }
+    }
+
+    window.entrarComoCajero = function() {
+        document.getElementById('inputPinAdmin').value = '';
+        document.getElementById('modalPin').style.display = 'none';
+        document.getElementById('btnTabInv').style.display = 'none';
+        document.getElementById('btnTabRep').style.display = 'none';
+        document.getElementById('btnTabConf').style.display = 'none';
+        cambiarPestaña('ventas');
+    }
+
     window.cambiarPestaña = async function(pestaña) {
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
         actualizarEtiquetasSucursal();
 
         if (pestaña === 'inventario') {
-            document.getElementById('btnTabInv').classList.add('active');
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
             document.getElementById('tab-inventario').classList.add('active');
             renderizarInventario(inventarioGlobal);
             actualizarResumenInventario(inventarioGlobal);
         } else if (pestaña === 'ventas') {
-            document.getElementById('btnTabVentas').classList.add('active');
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
             document.getElementById('tab-ventas').classList.add('active');
             renderizarVentas(inventarioGlobal);
-        } else if (pestaña === 'clientes') {
-            document.getElementById('btnTabClientes').classList.add('active');
-            document.getElementById('tab-clientes').classList.add('active');
-            renderizarDirectorioClientes();
         } else if (pestaña === 'reportes') {
-            document.getElementById('btnTabRep').classList.add('active');
+            document.querySelectorAll('.tab-btn')[2].classList.add('active');
             document.getElementById('tab-reportes').classList.add('active');
             if (sucursalReporteFiltro === sucursalActual) {
                 inventarioReporteFiltrado = inventarioGlobal;
@@ -3309,15 +2839,13 @@
                 if (cachedRep.length > 0) {
                     inventarioReporteFiltrado = cachedRep.map(raw => {
                         const sucursalNorm = normalizarSucursalDoc(raw);
-                        const usosNorm = raw.usosClinicos ? String(raw.usosClinicos).trim() : "";
                         return {
                             ...raw,
                             sucursal: sucursalNorm,
-                            usosClinicos: usosNorm,
-                            _busqueda: construirTextoBusquedaProducto({ ...raw, usosClinicos: usosNorm }, sucursalNorm)
+                            _busqueda: `${raw.nombre || ""} ${raw.codigo || ""} ${raw.estante || ""} ${raw.proveedor || ""} ${sucursalNorm}`.toLowerCase()
                         };
                     });
-                } else if (navigator.onLine && db) {
+                } else if (navigator.onLine && auth?.currentUser) {
                     const snapInvRep = await getDocs(
                         query(collection(db, "inventario_farmacia"), where("sucursal", "==", sucursalReporteFiltro))
                     );
@@ -3330,7 +2858,7 @@
                 reportesDesactualizados = false;
             }
         } else if (pestaña === 'configuracion') {
-            document.getElementById('btnTabConf').classList.add('active');
+            document.querySelectorAll('.tab-btn')[3].classList.add('active');
             document.getElementById('tab-configuracion').classList.add('active');
         }
     }
@@ -3376,25 +2904,10 @@
         }
     }
 
-    window.toggleSeccionGananciaUnitaria = function() {
-        const cuerpo = document.getElementById('cuerpoGananciaUnitaria');
-        const flecha = document.getElementById('iconoFlechaGananciaUnit');
-        if (!cuerpo || !flecha) return;
-        if (cuerpo.style.display === 'none') {
-            cuerpo.style.display = 'block';
-            flecha.innerText = '▲';
-            filtrarGananciaPorProducto(inventarioReporteFiltrado);
-        } else {
-            cuerpo.style.display = 'none';
-            flecha.innerText = '▼';
-        }
-    }
-
     window.guardarProductoEnNube = async function() {
         const idEdicion = document.getElementById('editandoId').value;
         const codigo = document.getElementById('codigoBarras').value.trim();
         const nombre = document.getElementById('nombreProducto').value.trim();
-        const usosClinicos = document.getElementById('usosClinicosProducto').value.trim();
         const lote = document.getElementById('loteProducto').value.trim();
         const estante = document.getElementById('estanteProducto').value.trim();
         const proveedor = document.getElementById('proveedorProducto').value.trim();
@@ -3437,7 +2950,6 @@
                     sucursal: (existente && existente.sucursal) ? existente.sucursal : sucursalActual,
                     codigo,
                     nombre,
-                    usosClinicos,
                     lote: lote || 'N/D',
                     estante: estante || 'General',
                     proveedor: proveedor || 'General',
@@ -3459,7 +2971,6 @@
                     sucursal: sucursalActual,
                     codigo,
                     nombre,
-                    usosClinicos,
                     lote: lote || 'N/D',
                     estante: estante || 'General',
                     proveedor: proveedor || 'General',
@@ -3654,9 +3165,6 @@
             return;
         }
 
-        const nombreClienteFinal = (document.getElementById('clienteVentaNombre')?.value || "").trim() || clienteSeleccionadoVenta.nombre || "Consumidor Final";
-        const nitClienteFinal = ((document.getElementById('clienteVentaNit')?.value || "").trim() || clienteSeleccionadoVenta.nit || "CF").toUpperCase();
-
         procesandoVenta = true;
         const btnTermica = document.getElementById('btnCobrarTermica');
         const btnCarta = document.getElementById('btnCobrarCarta');
@@ -3747,37 +3255,10 @@
 
             document.getElementById('cartaSucursalNombre').innerText = `Sucursal: ${sucursalActual}`;
             document.getElementById('cartaFechaHora').innerText = "Fecha: " + ahora.toLocaleString();
-            document.getElementById('cartaClienteNombre').innerText = nombreClienteFinal;
-            document.getElementById('cartaClienteNit').innerText = nitClienteFinal;
-
-            const dirWrap = document.getElementById('cartaClienteDireccionWrap');
-            const dirSpan = document.getElementById('cartaClienteDireccion');
-            if (dirWrap && dirSpan) {
-                if (clienteSeleccionadoVenta.direccion) {
-                    dirSpan.innerText = clienteSeleccionadoVenta.direccion;
-                    dirWrap.style.display = 'inline';
-                } else {
-                    dirWrap.style.display = 'none';
-                }
-            }
-
-            const corWrap = document.getElementById('cartaClienteCorreoWrap');
-            const corSpan = document.getElementById('cartaClienteCorreo');
-            if (corWrap && corSpan) {
-                if (clienteSeleccionadoVenta.correo) {
-                    corSpan.innerText = clienteSeleccionadoVenta.correo;
-                    corWrap.style.display = 'inline';
-                } else {
-                    corWrap.style.display = 'none';
-                }
-            }
-
             document.getElementById('cartaContenidoItems').innerHTML = htmlItemsCarta;
             document.getElementById('cartaTotalTexto').innerText = `Q${total.toFixed(2)}`;
             document.getElementById('cartaEfectivoTexto').innerText = `Q${efectivo.toFixed(2)}`;
             document.getElementById('cartaVueltoTexto').innerText = `Q${(efectivo - total).toFixed(2)}`;
-
-            seleccionarClienteEnVenta("");
 
             document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta', 'modo-impresion-pdf');
             if (tipoImpresion === 'termica') {
@@ -3815,8 +3296,6 @@
             const nuevaVentaRef = doc(collection(db, "ventas_farmacia"));
             batch.set(nuevaVentaRef, {
                 sucursal: sucursalActual,
-                clienteNombre: nombreClienteFinal,
-                clienteNit: nitClienteFinal,
                 estado: "activa",
                 fechaHora: ahora.toISOString(),
                 fecha: fechaIso,
@@ -3844,8 +3323,6 @@
                 const ventaPendienteObj = {
                     idLocal: `offline_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                     sucursal: sucursalActual,
-                    clienteNombre: nombreClienteFinal,
-                    clienteNit: nitClienteFinal,
                     estado: "activa",
                     fechaHora: ahora.toISOString(),
                     fecha: fechaIso,
@@ -3907,13 +3384,6 @@
             return dias >= 0 && dias <= 60 && (p.cantidad || 0) > 0;
         });
 
-        const cuerpo = document.getElementById('cuerpoOfertasRetractil');
-        const flecha = document.getElementById('iconoFlechaOfertas');
-        if (cuerpo && flecha) {
-            cuerpo.style.display = 'block';
-            flecha.innerText = '▲';
-        }
-
         if (productosOferta.length === 0) {
             alert(`¡Excelente! No hay productos próximos a vencer (<= 60 días) en "${sucursalReporteFiltro}".`);
             document.getElementById('resultadoOfertasContainer').style.display = 'none';
@@ -3973,7 +3443,7 @@
 
         let baseVentas = Array.isArray(ventasHistoricasGlobal) ? ventasHistoricasGlobal : [];
 
-        if (navigator.onLine && db) {
+        if (navigator.onLine && auth?.currentUser) {
             try {
                 const qSucursal = query(
                     collection(db, "ventas_farmacia"),
@@ -4145,11 +3615,10 @@
         window.print();
     }
 
-    window.cargarParaEditar = function(id, codigo, nombre, usosClinicos, lote, estante, proveedor, tipoEmpaque, unidadesPorCaja, cantidad, precioCosto, precioVenta, vencimiento) {
+    window.cargarParaEditar = function(id, codigo, nombre, lote, estante, proveedor, tipoEmpaque, unidadesPorCaja, cantidad, precioCosto, precioVenta, vencimiento) {
         document.getElementById('editandoId').value = id;
         document.getElementById('codigoBarras').value = codigo;
         document.getElementById('nombreProducto').value = nombre;
-        document.getElementById('usosClinicosProducto').value = usosClinicos || '';
         document.getElementById('loteProducto').value = lote;
         document.getElementById('estanteProducto').value = estante;
         document.getElementById('proveedorProducto').value = proveedor || '';
@@ -4185,7 +3654,6 @@
     function limpiarFormulario() {
         document.getElementById('codigoBarras').value = '';
         document.getElementById('nombreProducto').value = '';
-        document.getElementById('usosClinicosProducto').value = '';
         document.getElementById('loteProducto').value = '';
         document.getElementById('estanteProducto').value = '';
         document.getElementById('proveedorProducto').value = '';
@@ -4213,10 +3681,8 @@
     function actualizarReportesInventario(lista) {
         renderizarAgotados(lista);
         renderizarMasVendidos(lista);
+        filtrarGananciaPorProducto(lista);
         renderizarProximosVencer(lista);
-        if (document.getElementById('cuerpoGananciaUnitaria')?.style.display === 'block') {
-            filtrarGananciaPorProducto(lista);
-        }
     }
 
     function actualizarResumenInventario(lista) {
@@ -4239,13 +3705,6 @@
         document.getElementById('resumenVentaTotal').innerText = `Q${valorTotalVenta.toFixed(2)}`;
     }
 
-    function escaparJsString(val) {
-        return String(val || "")
-            .replace(/\\/g, "\\\\")
-            .replace(/'/g, "\\'")
-            .replace(/\r?\n/g, " ");
-    }
-
     function renderizarInventario(lista) {
         const tbody = document.getElementById('listaInventario');
         if (lista.length === 0) {
@@ -4263,13 +3722,9 @@
                 ? `${formatearStockDetallado(p)} <br><small style="color:#555;">Caja de ${info.unidPorCaja} u.</small>`
                 : `Unid: ${p.cantidad}`;
             const provTexto = p.proveedor ? ` | 🏢 ${p.proveedor}` : '';
-            const usosBadge = p.usosClinicos
-                ? `<br><small style="color:#2E7D32;">🩺 ${p.usosClinicos}</small>`
-                : '';
             const unidCaja = info.unidPorCaja;
-            const provSeguro = escaparJsString(p.proveedor || '');
-            const nombreSeguro = escaparJsString(p.nombre || '');
-            const usosSeguro = escaparJsString(p.usosClinicos || '');
+            const provSeguro = p.proveedor ? p.proveedor.replace(/'/g, "\\'") : '';
+            const nombreSeguro = (p.nombre || "").replace(/'/g, "\\'");
 
             const preciosHtml = info.tieneVentaPorCaja
                 ? `Caja: <strong>Q${info.precioCaja.toFixed(2)}</strong><br><small style="color:#0D47A1;">Unid: Q${info.precioUnidad.toFixed(2)}</small>`
@@ -4277,12 +3732,12 @@
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small>${usosBadge}</td>
+                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small></td>
                 <td>${infoEmpaque}<br><small style="color:#0D47A1; font-weight:bold;">📍 ${p.estante}${provTexto}</small></td>
                 <td>${preciosHtml}</td>
                 <td><span class="${estado.clase}">${estado.texto}</span></td>
                 <td>
-                    <button class="btn-edit" onclick="cargarParaEditar('${p.id}', '${escaparJsString(p.codigo)}', '${nombreSeguro}', '${usosSeguro}', '${escaparJsString(p.lote)}', '${escaparJsString(p.estante)}', '${provSeguro}', '${info.tipoEmpaque}', ${unidCaja}, ${p.cantidad}, ${p.precioCosto}, ${p.precioVenta}, '${p.vencimiento}')">Editar</button>
+                    <button class="btn-edit" onclick="cargarParaEditar('${p.id}', '${p.codigo}', '${nombreSeguro}', '${p.lote}', '${p.estante}', '${provSeguro}', '${info.tipoEmpaque}', ${unidCaja}, ${p.cantidad}, ${p.precioCosto}, ${p.precioVenta}, '${p.vencimiento}')">Editar</button>
                     <button class="btn-danger" onclick="eliminarProductoNube('${p.id}')">Eliminar</button>
                 </td>
             `;
@@ -4365,7 +3820,7 @@
             return;
         }
         const fragment = document.createDocumentFragment();
-        lista.slice(0, 120).forEach((p) => {
+        lista.slice(0, 200).forEach((p) => {
             const info = obtenerPreciosYFactorProducto(p);
             const costo = info.costoUnidad;
             const venta = info.precioUnidad;
@@ -4405,7 +3860,7 @@
         }
 
         const fragment = document.createDocumentFragment();
-        proximos.slice(0, 100).forEach((p) => {
+        proximos.slice(0, 200).forEach((p) => {
             const venc = new Date(p.vencimiento + "T00:00:00");
             const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
             const tr = document.createElement('tr');
@@ -4536,7 +3991,7 @@
         }
 
         const fragment = document.createDocumentFragment();
-        agotadosBS.slice(0, 100).forEach((p) => {
+        agotadosBS.slice(0, 200).forEach((p) => {
             const esAgotado = p.cantidad <= 0;
             const estiloStock = esAgotado ? 'color: var(--danger); font-weight: bold;' : 'color: var(--warning-text); font-weight: bold;';
             const textoEstado = esAgotado ? '🔴 AGOTADO (0)' : `⚠️ Stock bajo: ${formatearStockDetallado(p)}`;
@@ -4572,7 +4027,7 @@
 
     function renderizarMasVendidos(lista) {
         const tbody = document.getElementById('listaMasVendidos');
-        const ordenados = [...lista].sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0)).filter(p => (p.vendidos || 0) > 0).slice(0, 50);
+        const ordenados = [...lista].sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0)).filter(p => (p.vendidos || 0) > 0).slice(0, 100);
 
         if (ordenados.length === 0) {
             tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">Aún no hay ventas registradas en ${sucursalReporteFiltro}.</td></tr>`;
@@ -4890,4 +4345,4 @@
 </script>
 
 </body>
-</html>
+    </html>
