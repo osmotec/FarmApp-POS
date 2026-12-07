@@ -253,11 +253,14 @@
             text-align: center;
             font-size: 0.8rem;
             font-weight: bold;
-            padding: 6px;
+            padding: 6px 10px;
             border-radius: 6px;
             margin-bottom: 6px;
             background: #FFF3E0;
             color: #E65100;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         #barraPendientesOffline {
             display: none;
@@ -599,15 +602,15 @@
 </div>
 
 <div class="container">
-    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <h2>💊 Farmacia FarmApp POS</h2>
-        <div style="display: flex; gap: 6px; align-items: center;">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;">
+        <h2 style="margin: 0; text-align: left;">💊 Farmacia FarmApp POS</h2>
+        <div style="display: flex; gap: 6px; align-items: center; margin-left: auto;">
             <span id="indicadorUsuarioAuth" style="font-size: 0.74rem; color: #555; font-weight: bold;"></span>
             <button type="button" id="btnCerrarSesionAuth" onclick="cerrarSesionFirebaseAuth()" style="display:none; background: #455A64; color: white; border: none; padding: 8px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">Salir Auth</button>
-            <button type="button" onclick="window.location.reload(true);" style="background: #d9534f; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">🔄 Recargar</button>
+            <button type="button" id="btnInicioRecargar" onclick="window.location.reload(true);" style="background: #d9534f; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">🏠 Inicio</button>
         </div>
     </div>
-    <div id="syncStatus">🔄 Conectando con los servidores de Firebase (farmacia-d22e2)...</div>
+    <div id="syncStatus">🔄 Conectando en línea con los servidores...</div>
     <div id="barraPendientesOffline">
         <span id="textoPendientesOffline">⏳ Ventas guardadas sin conexión pendientes de subir: <strong>0</strong></span>
         <button type="button" id="btnSincronizarPendientes" onclick="sincronizarVentasPendientes(true)" style="background-color: #0D47A1; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
@@ -1262,7 +1265,7 @@
         } catch (e) {}
     } catch (err) {
         console.error("Error al inicializar Firebase:", err);
-        document.getElementById('syncStatus').innerHTML = "❌ Error crítico al inicializar Firebase";
+        document.getElementById('syncStatus').innerHTML = "❌ Sin conexión en línea";
         document.getElementById('syncStatus').style.background = "#FFEBEE";
         document.getElementById('syncStatus').style.color = "#C62828";
     }
@@ -1442,9 +1445,11 @@
         const btnInv = document.getElementById('btnTabInv');
         const btnRep = document.getElementById('btnTabRep');
         const btnConf = document.getElementById('btnTabConf');
+        const btnSalirAuth = document.getElementById('btnCerrarSesionAuth');
         if (btnInv) btnInv.style.display = 'none';
         if (btnRep) btnRep.style.display = 'none';
         if (btnConf) btnConf.style.display = 'none';
+        if (btnSalirAuth) btnSalirAuth.style.display = 'none';
         window.cambiarPestaña('ventas');
     };
 
@@ -1835,10 +1840,12 @@
         const statusDiv = document.getElementById('syncStatus');
         if (!statusDiv) return;
         const pendientes = leerVentasPendientes().length;
-        const sufijoPend = pendientes > 0 ? ` | ⏳ ${pendientes} venta(s) pendiente(s)` : "";
+        const sufijoPend = pendientes > 0 ? ` | ⏳ ${pendientes} pend.` : "";
+        const cantSucursal = inventarioGlobal.length.toLocaleString();
+        const cantNube = inventarioCompletoNube.length.toLocaleString();
 
         if (!navigator.onLine) {
-            statusDiv.innerHTML = `📴 Sin conexión a Internet — Modo local activo (${inventarioGlobal.length.toLocaleString()} prod. en ${sucursalActual})${sufijoPend}`;
+            statusDiv.innerHTML = `📴 Sin conexión · ${sucursalActual}: ${cantSucursal} prod. | Nube: ${cantNube} prod.${sufijoPend}`;
             statusDiv.style.background = "#FFF3E0";
             statusDiv.style.color = "#E65100";
         } else if (mensajeExtra) {
@@ -1904,10 +1911,10 @@
         }
 
         const pendientes = leerVentasPendientes().length;
-        const sufijoPend = pendientes > 0 ? ` | ⏳ ${pendientes} pendiente(s)` : "";
+        const sufijoPend = pendientes > 0 ? ` | ⏳ ${pendientes} pend.` : "";
         const statusDiv = document.getElementById('syncStatus');
         if (statusDiv && navigator.onLine) {
-            statusDiv.innerHTML = `✅ Conectado a farmacia-d22e2 (${inventarioGlobal.length.toLocaleString()} prod. en ${sucursalActual} | Total nube: ${inventarioCompletoNube.length.toLocaleString()})${sufijoPend}`;
+            statusDiv.innerHTML = `✅ En línea · ${sucursalActual}: ${inventarioGlobal.length.toLocaleString()} prod. | Total nube: ${inventarioCompletoNube.length.toLocaleString()} prod.${sufijoPend}`;
             statusDiv.style.background = "#E8F5E9";
             statusDiv.style.color = "#2E7D32";
         }
@@ -2031,7 +2038,7 @@
         }
 
         if (subidas > 0) {
-            actualizarEstadoConexionUI(`✅ Sincronizadas ${subidas} venta(s) pendiente(s) con Firebase`);
+            actualizarEstadoConexionUI(`✅ En línea · ${sucursalActual}: ${inventarioGlobal.length.toLocaleString()} prod. | Total nube: ${inventarioCompletoNube.length.toLocaleString()} prod.`);
             if (mostrarAlerta) {
                 alert(`Se sincronizaron ${subidas} venta(s) pendiente(s) con la nube.`);
             }
@@ -2041,7 +2048,7 @@
     }
 
     window.addEventListener('online', () => {
-        actualizarEstadoConexionUI("🔄 Conexión recuperada, sincronizando pendientes...");
+        actualizarEstadoConexionUI(`🔄 En línea · ${sucursalActual}: ${inventarioGlobal.length.toLocaleString()} prod. | Total nube: ${inventarioCompletoNube.length.toLocaleString()} prod.`);
         sincronizarVentasPendientes(false);
     });
 
@@ -2096,7 +2103,7 @@
         return `${stock} u.`;
     }
 
-    function conTimeout(promesa, ms = 12000, mensaje = "Tiempo de espera agotado con Firebase") {
+    function conTimeout(promesa, ms = 12000, mensaje = "Tiempo de espera agotado") {
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error(mensaje)), ms);
             promesa.then(
@@ -2228,7 +2235,7 @@
             console.error("Error al sincronizar inventario: ", error);
             if (!cargarInventarioDesdeCacheLocal(sucursalActual)) {
                 const statusDiv = document.getElementById('syncStatus');
-                statusDiv.innerHTML = `⚠️ Error de conexión con la nube: ${error.code || error.message}`;
+                statusDiv.innerHTML = `⚠️ Sin conexión en línea · ${sucursalActual}: 0 prod. | Total nube: 0 prod.`;
                 statusDiv.style.background = "#FFEBEE";
                 statusDiv.style.color = "#C62828";
             }
