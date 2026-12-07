@@ -531,11 +531,11 @@
             </div>
             <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #ddd;">
                 <span>Efectivo Recibido:</span>
-                <span id="cartaEfectivoTexto" style="white-space: nowrap;">Q0.00</strong>
+                <span id="cartaEfectivoTexto" style="white-space: nowrap;">Q0.00</span>
             </div>
             <div style="display: flex; justify-content: space-between; padding: 4px 0; font-weight: bold; color: #0D47A1;">
                 <span>Su Vuelto:</span>
-                <span id="cartaVueltoTexto" style="white-space: nowrap;">Q0.00</strong>
+                <span id="cartaVueltoTexto" style="white-space: nowrap;">Q0.00</span>
             </div>
         </div>
     </div>
@@ -583,17 +583,17 @@
             <div id="estadoAuthModal" class="auth-badge-estado" style="background:#FFF3E0; color:#E65100;">🔒 Sesión Firebase Auth: No iniciada</div>
 
             <div class="auth-box-separador" style="margin-top: 6px; padding-top: 8px; border-top: none;">
-                <label for="inputCorreoAuth" style="font-size: 0.78rem;">Correo Firebase Auth:</label>
+                <label for="inputCorreoAuth" style="font-size: 0.78rem;">Correo Electrónico:</label>
                 <input type="email" id="inputCorreoAuth" placeholder="usuario@correo.com" onkeydown="manejarEnterAuth(event)" style="padding: 8px; font-size: 0.88rem; margin-bottom: 6px;">
                 <label for="inputPasswordAuth" style="font-size: 0.78rem;">Contraseña:</label>
                 <input type="password" id="inputPasswordAuth" placeholder="••••••••" onkeydown="manejarEnterAuth(event)" style="padding: 8px; font-size: 0.88rem; margin-bottom: 8px;">
-                <button type="button" class="btn" id="btnLoginAuth" style="background-color: var(--success); margin-top: 0;" onclick="iniciarSesionFirebaseAuth()">🔑 Iniciar Sesión (Auth)</button>
+                <button type="button" class="btn" id="btnLoginAuth" style="background-color: var(--success); margin-top: 0;" onclick="iniciarSesionFirebaseAuth()">🔑 Iniciar Sesión</button>
             </div>
 
             <div class="auth-box-separador">
-                <p style="font-size: 0.76rem; color: #666; margin: 0 0 8px 0; text-align: center;">O ingrese PIN de Administrador (Predeterminado: 1234)</p>
+                <p style="font-size: 0.76rem; color: #666; margin: 0 0 8px 0; text-align: center;">Clave Administrador</p>
                 <input type="password" id="inputPinAdmin" placeholder="****" onkeydown="manejarEnterPin(event)" style="text-align:center; font-size: 1.2rem; margin-bottom: 8px; letter-spacing: 4px; padding: 8px;">
-                <button type="button" class="btn" onclick="verificarPinAdmin()">Ingresar a Admin (PIN)</button>
+                <button type="button" class="btn" onclick="verificarPinAdmin()">Administrador</button>
                 <button type="button" class="btn" style="background-color: #757575; margin-top: 6px;" onclick="entrarComoCajero()">Modo Cajero (Solo Ventas)</button>
             </div>
             <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
@@ -1401,7 +1401,7 @@
         } finally {
             if (btn) {
                 btn.disabled = false;
-                btn.innerText = "🔑 Iniciar Sesión (Auth)";
+                btn.innerText = "🔑 Iniciar Sesión";
             }
         }
     };
