@@ -1195,6 +1195,36 @@
             </div>
         </div>
 
+        <!-- NUEVA SECCIÓN: LIMPIEZA ANUAL DE REPORTES PARA AHORRAR LECTURAS EN FIREBASE -->
+        <div class="form-section" style="border-left: 4px solid var(--danger); background: #FFF9F9; margin-top: 15px;">
+            <h3 style="color: var(--danger);">🧹 Eliminar Historial de Reportes Anual (Ahorro de Lecturas Firebase)</h3>
+            <p style="font-size: 0.85rem; color: #555; text-align: center;">
+                Elimina los registros de ventas de un año cerrado en la colección <strong>ventas_farmacia</strong> (campo <strong>fecha</strong>) para reducir el consumo de lecturas diarias en Firestore. Se descargará un respaldo en Excel antes de borrar.
+            </p>
+
+            <div class="row" style="margin-top: 12px;">
+                <div class="form-group col">
+                    <label for="selectorAnioLimpieza">Año a eliminar (YYYY):</label>
+                    <input type="number" id="selectorAnioLimpieza" min="2020" max="2099" placeholder="Ej. 2025" style="background: white; font-weight: bold;">
+                </div>
+                <div class="form-group col">
+                    <label for="alcanceLimpiezaAnual">Sucursal a limpiar:</label>
+                    <select id="alcanceLimpiezaAnual" style="background: white; font-weight: bold;">
+                        <option value="ACTUAL">Solo la sucursal activa</option>
+                        <option value="TODAS">Todas las sucursales</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="resumenPrevioLimpiezaAnual" style="font-size: 0.82rem; color: #444; background: #fff; border: 1px solid #f5c6cb; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px;">
+                📊 Selecciona un año para ver cuántos registros de ventas existen en memoria.
+            </div>
+
+            <button type="button" class="btn" id="btnEliminarHistorialAnual" style="background-color: var(--danger);" onclick="eliminarHistorialReportesAnual()">
+                🗑️ Respaldar en Excel y Eliminar Historial Anual
+            </button>
+        </div>
+
         <div class="form-section" style="border-left: 4px solid var(--primary);">
             <h3 style="color: var(--primary);">🔑 Cambiar Contraseña / PIN de Administrador</h3>
             <p style="font-size: 0.85rem; color: #666; text-align: center;">Actualiza el código PIN necesario para acceder al panel de inventario, reportes y eliminar sucursales.</p>
@@ -2274,6 +2304,7 @@
 
             ventasCompletasNube = lista;
             aplicarVentasSucursalReporte();
+            actualizarResumenLimpiezaAnual();
         }, (error) => {
             console.error("Error al leer ventas de Firestore:", error);
         });
@@ -2305,6 +2336,7 @@
         if (sucursalReporteFiltro === sucursalActual) {
             aplicarVentasSucursalReporte();
         }
+        actualizarResumenLimpiezaAnual();
     }
 
     window.cambiarSucursalReporte = function(nuevaSucursalRep) {
@@ -2572,6 +2604,217 @@
             );
         } else {
             alert(`Sucursal "${nombreEliminar}" eliminada del selector. Sucursal activa: "${sucursalActual}".`);
+        }
+    }
+
+    // =========================================================================
+    // ELIMINAR HISTORIAL DE REPORTES ANUAL (PARA AHORRAR LECTURAS EN FIREBASE)
+    // =========================================================================
+    function inicializarControlesLimpiezaAnual() {
+        const inputAnio = document.getElementById('selectorAnioLimpieza');
+        const selAlcance = document.getElementById('alcanceLimpiezaAnual');
+        if (!inputAnio) return;
+
+        if (!inputAnio.value) {
+            inputAnio.value = String(new Date().getFullYear() - 1);
+        }
+
+        inputAnio.oninput = actualizarResumenLimpiezaAnual;
+        if (selAlcance) selAlcance.onchange = actualizarResumenLimpiezaAnual;
+        actualizarResumenLimpiezaAnual();
+    }
+
+    function actualizarResumenLimpiezaAnual() {
+        const resumenDiv = document.getElementById('resumenPrevioLimpiezaAnual');
+        const inputAnio = document.getElementById('selectorAnioLimpieza');
+        const selAlcance = document.getElementById('alcanceLimpiezaAnual');
+        if (!resumenDiv || !inputAnio) return;
+
+        const anio = String(inputAnio.value || "").trim();
+        const alcance = selAlcance ? selAlcance.value : "ACTUAL";
+
+        if (!/^\d{4}$/.test(anio)) {
+            resumenDiv.innerHTML = "📊 Escribe un año válido de 4 dígitos (ej. 2025) para calcular el ahorro de lecturas.";
+            return;
+        }
+
+        const ventasFiltradas = (ventasCompletasNube || []).filter(v => {
+            const fechaStr = String(v.fecha || (v.fechaHora ? v.fechaHora.slice(0, 10) : ""));
+            const coincideAnio = fechaStr.startsWith(`${anio}-`);
+            if (!coincideAnio) return false;
+            if (alcance === "ACTUAL") {
+                return normalizarSucursalDoc(v) === sucursalActual;
+            }
+            return true;
+        });
+
+        let totalMonto = 0;
+        let totalGanancia = 0;
+        ventasFiltradas.forEach(v => {
+            if (v.estado !== 'anulada') {
+                totalMonto += Number(v.total) || 0;
+                totalGanancia += Number(v.ganancia) || 0;
+            }
+        });
+
+        const etiquetaSucursal = alcance === "ACTUAL" ? `en "${sucursalActual}"` : "en TODAS las sucursales";
+        resumenDiv.innerHTML =
+            `📊 Año <strong>${anio}</strong> ${etiquetaSucursal}: ` +
+            `<strong>${ventasFiltradas.length.toLocaleString()}</strong> registro(s) de venta detectados ` +
+            `(Ventas: <strong>Q${totalMonto.toFixed(2)}</strong> | Ganancia: <strong>Q${totalGanancia.toFixed(2)}</strong>).`;
+    }
+
+    function descargarRespaldoExcelVentasAnual(ventasAnio, anio, alcance) {
+        if (!ventasAnio || ventasAnio.length === 0) return;
+        const etiquetaSuc = alcance === "ACTUAL"
+            ? sucursalActual.replace(/[^a-zA-Z0-9_-]/g, "_")
+            : "Todas_Sucursales";
+
+        if (typeof XLSX !== "undefined") {
+            const filas = ventasAnio.map((v, idx) => ({
+                "No.": idx + 1,
+                "ID Firebase": v.id || "",
+                "Sucursal": normalizarSucursalDoc(v),
+                "Fecha": v.fecha || "",
+                "Hora": v.hora || "",
+                "Estado": v.estado || "activa",
+                "Cliente": v.clienteNombre || "Consumidor Final",
+                "NIT": v.clienteNit || "CF",
+                "Productos": v.productos || "",
+                "Total Venta (Q)": Number((Number(v.total) || 0).toFixed(2)),
+                "Ganancia Neta (Q)": Number((Number(v.ganancia) || 0).toFixed(2))
+            }));
+
+            const hoja = XLSX.utils.json_to_sheet(filas);
+            const libro = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(libro, hoja, `Ventas_${anio}`);
+            XLSX.writeFile(libro, `Respaldo_Historial_Ventas_${anio}_${etiquetaSuc}.xlsx`);
+        } else {
+            const blob = new Blob([JSON.stringify(ventasAnio, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Respaldo_Historial_Ventas_${anio}_${etiquetaSuc}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    window.eliminarHistorialReportesAnual = async function() {
+        const inputAnio = document.getElementById('selectorAnioLimpieza');
+        const selAlcance = document.getElementById('alcanceLimpiezaAnual');
+        const btn = document.getElementById('btnEliminarHistorialAnual');
+
+        const anio = String(inputAnio?.value || "").trim();
+        const alcance = selAlcance ? selAlcance.value : "ACTUAL";
+
+        if (!/^\d{4}$/.test(anio)) {
+            alert("Ingresa un año válido de 4 dígitos (por ejemplo, 2025).");
+            return;
+        }
+
+        const anioActual = new Date().getFullYear();
+        if (Number(anio) > anioActual) {
+            alert(`No puedes limpiar un año futuro (${anio}).`);
+            return;
+        }
+
+        if (!navigator.onLine || !db) {
+            alert("Necesitas conexión a Internet y sesión iniciada para eliminar registros en Firebase.");
+            return;
+        }
+
+        const pinIngresado = prompt(`🔐 Ingrese el PIN de Administrador para respaldar y eliminar el historial de reportes del año ${anio}:`);
+        if (pinIngresado === null) return;
+        if (pinIngresado.trim() !== pinActualSistema) {
+            alert("PIN de administrador incorrecto. Operación cancelada.");
+            return;
+        }
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "⏳ Consultando registros en Firebase...";
+        }
+
+        try {
+            const inicioAnio = `${anio}-01-01`;
+            const finAnio = `${anio}-12-31`;
+
+            const qAnual = query(
+                collection(db, "ventas_farmacia"),
+                where("fecha", ">=", inicioAnio),
+                where("fecha", "<=", finAnio)
+            );
+            const snap = await conTimeout(getDocs(qAnual), 15000, "Tiempo agotado al consultar ventas anuales");
+
+            const docsObjetivo = snap.docs.filter(d => {
+                if (alcance === "ACTUAL") {
+                    return normalizarSucursalDoc(d.data()) === sucursalActual;
+                }
+                return true;
+            });
+
+            if (docsObjetivo.length === 0) {
+                alert(`No se encontraron registros de ventas del año ${anio} ${alcance === "ACTUAL" ? `en "${sucursalActual}"` : "en Firebase"}.`);
+                return;
+            }
+
+            const datosParaRespaldo = docsObjetivo.map(d => ({ id: d.id, ...d.data() }));
+            const etiquetaAlcance = alcance === "ACTUAL"
+                ? `de la sucursal "${sucursalActual}"`
+                : "de TODAS las sucursales";
+
+            const confirmar = confirm(
+                `⚠️ ELIMINACIÓN DE HISTORIAL ANUAL (${anio})\n\n` +
+                `Se encontraron ${docsObjetivo.length.toLocaleString()} registros de ventas ${etiquetaAlcance}.\n\n` +
+                `1. Primero se descargará un respaldo automático en Excel (.xlsx).\n` +
+                `2. Luego se eliminarán definitivamente de "ventas_farmacia" en Firebase para ahorrar lecturas.\n\n` +
+                `¿Deseas continuar?`
+            );
+            if (!confirmar) return;
+
+            descargarRespaldoExcelVentasAnual(datosParaRespaldo, anio, alcance);
+
+            let eliminados = 0;
+            let batch = writeBatch(db);
+            let opsEnBatch = 0;
+
+            for (const docSnap of docsObjetivo) {
+                batch.delete(docSnap.ref);
+                eliminados++;
+                opsEnBatch++;
+
+                if (opsEnBatch === 450) {
+                    await conTimeout(batch.commit(), 20000, "Tiempo agotado al eliminar lote de ventas");
+                    batch = writeBatch(db);
+                    opsEnBatch = 0;
+                }
+            }
+
+            if (opsEnBatch > 0) {
+                await conTimeout(batch.commit(), 20000, "Tiempo agotado al eliminar lote final de ventas");
+            }
+
+            const idsBorrados = new Set(docsObjetivo.map(d => d.id));
+            ventasCompletasNube = ventasCompletasNube.filter(v => !idsBorrados.has(v.id));
+            aplicarVentasSucursalReporte();
+            actualizarResumenLimpiezaAnual();
+
+            alert(
+                `✅ Limpieza anual completada.\n` +
+                `• Respaldo Excel descargado.\n` +
+                `• ${eliminados.toLocaleString()} registros del año ${anio} eliminados de Firebase (ahorrarás ${eliminados.toLocaleString()} lecturas por cada carga).`
+            );
+        } catch (err) {
+            console.error("Error al eliminar historial anual:", err);
+            alert(`No se pudo completar la limpieza anual: ${err.message || err}`);
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "🗑️ Respaldar en Excel y Eliminar Historial Anual";
+            }
         }
     }
 
@@ -3525,6 +3768,7 @@
         } else if (pestaña === 'configuracion') {
             document.getElementById('btnTabConf').classList.add('active');
             document.getElementById('tab-configuracion').classList.add('active');
+            inicializarControlesLimpiezaAnual();
         }
     }
 
@@ -4988,28 +5232,29 @@
                 video.style.objectFit = 'cover';
                 contenedor.appendChild(video);
                 await video.play();
-                mostrarAvisoEscaner("📷 Cámara lista: pase los productos uno tras otro");
+
+                mostrarAvisoEscaner("📷 Escáner continuo activo — Apunte al código...");
 
                 intervaloDetectorNativo = setInterval(async () => {
-                    if (enfriamientoEscaneo || video.readyState < 2) return;
+                    if (!streamEscanerActivo || enfriamientoEscaneo || video.readyState < 2) return;
                     try {
                         const codigos = await detector.detect(video);
-                        if (codigos && codigos.length > 0) {
+                        if (codigos && codigos.length > 0 && codigos[0].rawValue) {
                             procesarCodigoDetectado(codigos[0].rawValue);
                         }
-                    } catch (e) {}
-                }, 200);
+                    } catch (errDetect) {}
+                }, 140);
+
                 return;
             } catch (errNativo) {
-                console.warn("Usando respaldo Quagga:", errNativo);
-                detenerEscaneo();
-                contenedor.style.display = 'block';
-                document.getElementById(btnDetenerId).style.display = 'block';
+                console.warn("BarcodeDetector nativo no disponible, usando Quagga:", errNativo);
+                if (streamEscanerActivo) {
+                    streamEscanerActivo.getTracks().forEach(t => t.stop());
+                    streamEscanerActivo = null;
+                }
             }
         }
 
-        contenedor.innerHTML = '';
-        Quagga.offDetected();
         Quagga.init({
             inputStream: {
                 name: "Live",
@@ -5021,30 +5266,18 @@
                     height: { min: 480, ideal: 720 }
                 }
             },
-            locator: {
-                patchSize: "medium",
-                halfSample: true
-            },
-            numOfWorkers: 2,
             decoder: {
-                readers: [
-                    "ean_reader",
-                    "ean_8_reader",
-                    "code_128_reader",
-                    "code_39_reader",
-                    "upc_reader",
-                    "upc_e_reader"
-                ]
+                readers: ["ean_reader", "ean_8_reader", "code_128_reader", "code_39_reader", "upc_reader"]
             },
             locate: true
         }, function(err) {
             if (err) {
-                alert("No se pudo iniciar la cámara. Revisa los permisos del navegador.");
+                alert("Error al abrir cámara: " + err);
                 detenerEscaneo();
                 return;
             }
             Quagga.start();
-            mostrarAvisoEscaner("📷 Cámara lista: pase los productos uno tras otro");
+            mostrarAvisoEscaner("📷 Escáner continuo activo — Apunte al código...");
         });
 
         Quagga.onDetected(function(result) {
@@ -5055,11 +5288,9 @@
     }
 
     window.detenerEscaneo = function() {
+        clearTimeout(timeoutEnfriamiento);
         enfriamientoEscaneo = false;
-        if (timeoutEnfriamiento) {
-            clearTimeout(timeoutEnfriamiento);
-            timeoutEnfriamiento = null;
-        }
+
         if (intervaloDetectorNativo) {
             clearInterval(intervaloDetectorNativo);
             intervaloDetectorNativo = null;
@@ -5073,30 +5304,27 @@
             Quagga.stop();
         } catch (e) {}
 
-        const aviso = document.getElementById('avisoEscanerContinuo');
-        if (aviso) aviso.remove();
-
-        document.getElementById('interactive').style.display = 'none';
+        const invCont = document.getElementById('interactive');
+        const venCont = document.getElementById('interactiveVentas');
+        if (invCont) {
+            invCont.innerHTML = '';
+            invCont.style.display = 'none';
+        }
+        if (venCont) {
+            venCont.innerHTML = '';
+            venCont.style.display = 'none';
+        }
         document.getElementById('btnDetener').style.display = 'none';
-        document.getElementById('interactiveVentas').style.display = 'none';
         document.getElementById('btnDetenerVentas').style.display = 'none';
     }
-
-    window.onafterprint = function() {
-        document.body.classList.remove(
-            'modo-impresion-termica',
-            'modo-impresion-carta',
-            'modo-impresion-pdf'
-        );
-    };
 </script>
 
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./service-worker.js')
-                .then((reg) => console.log('Service Worker registrado:', reg.scope))
-                .catch((err) => console.warn('Error al registrar Service Worker:', err));
+            navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+                console.warn('No se pudo registrar el Service Worker:', err);
+            });
         });
     }
 </script>
