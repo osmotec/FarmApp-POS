@@ -3,190 +3,576 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Farmacia FarmApp POS</title>
+    <title>FarmApp POS Pro — Escritorio Windows</title>
     <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#0D47A1">
+    <meta name="theme-color" content="#1F2937">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="FarmApp POS">
+    <meta name="apple-mobile-web-app-title" content="FarmApp POS Pro">
     <link rel="apple-touch-icon" href="./icon-192.png">
     <style>
         :root {
-            --primary: #0D47A1;
-            --primary-light: #E3F2FD;
-            --accent: #1976D2;
-            --danger: #C62828;
-            --danger-light: #FFEBEE;
-            --warning-bg: #FFF3E0;
-            --warning-text: #E65100;
-            --success: #2E7D32;
-            --success-light: #E8F5E9;
-            --bg: #F4F6F4;
-            --text: #333333;
-            --border: #D3D3D3;
+            --win-bg: #C8CFD6;
+            --win-surface: #FFFFFF;
+            --win-subtle: #E9EDF1;
+            --win-header: #DCE1E7;
+            --win-border: #8C96A2;
+            --win-border-strong: #5E6873;
+            --win-titlebar: #1F2937;
+            --primary: #0A58CA;
+            --primary-dark: #084298;
+            --primary-light: #DCE8F9;
+            --accent: #0A58CA;
+            --danger: #B42318;
+            --danger-light: #FEE4E2;
+            --warning-bg: #FEF0C7;
+            --warning-text: #93370D;
+            --success: #1E4620;
+            --success-light: #E6F0E6;
+            --text: #111827;
+            --muted: #374151;
+            --radius-win: 3px;
+            --radius-ctrl: 2px;
         }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--win-bg);
             color: var(--text);
             margin: 0;
-            padding: 10px;
+            padding: 6px;
+            font-size: 13px;
+            min-height: 100vh;
         }
+
+        @media (min-width: 900px) {
+            html, body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            body {
+                padding: 6px;
+            }
+            .container {
+                height: calc(100vh - 12px);
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            .tab-content.active {
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
+                padding-right: 4px;
+            }
+        }
+
         .container {
-            max-width: 1100px;
+            width: 100%;
+            max-width: 100%;
             margin: 0 auto;
-            background: #ffffff;
-            padding: 15px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background: var(--win-subtle);
+            padding: 0 10px 8px 10px;
+            border-radius: var(--radius-win);
+            border: 1px solid var(--win-border-strong);
+            box-shadow: inset 1px 1px 0 #FFFFFF, 0 2px 8px rgba(17, 24, 39, 0.2);
+            position: relative;
         }
-        h2, h3 {
-            color: var(--primary);
-            text-align: center;
-            margin-top: 5px;
-        }
-        .tabs {
+
+        .win-topbar {
             display: flex;
-            background: #e0e0e0;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            overflow: hidden;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: #232D3B;
+            color: #F9FAFB;
+            margin: 0 -10px 8px -10px;
+            padding: 6px 12px;
+            border-radius: var(--radius-win) var(--radius-win) 0 0;
+            border-bottom: 1px solid #111827;
+            flex-wrap: wrap;
+            flex-shrink: 0;
         }
-        .tab-btn {
-            flex: 1;
-            padding: 9px 2px;
-            text-align: center;
-            background: none;
-            border: none;
-            font-weight: bold;
+
+        .win-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .btn-hamburguesa {
+            width: 32px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #374151;
+            color: #FFFFFF;
+            border: 1px solid #6B7280;
+            border-radius: var(--radius-ctrl);
+            font-size: 1rem;
+            font-weight: 700;
             cursor: pointer;
-            color: #555;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+        }
+
+        .btn-hamburguesa:hover {
+            background: #4B5563;
+        }
+
+        .win-topbar-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        .win-vista-actual-pill {
+            background: #111827;
+            color: #DCE8F9;
+            border: 1px solid #4B5563;
+            padding: 2px 8px;
+            border-radius: 2px;
             font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
         }
-        .tab-btn.active {
-            background-color: var(--primary);
-            color: white;
+
+        .win-topbar-controls {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
         }
+
+        .win-top-btn {
+            border: 1px solid #6B7280;
+            background: #374151;
+            color: #F9FAFB;
+            padding: 4px 10px;
+            border-radius: var(--radius-ctrl);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+        }
+
+        .win-top-btn:hover {
+            background: #4B5563;
+        }
+
+        .win-top-btn-primary {
+            background: var(--primary);
+            border-color: var(--primary-dark);
+            color: #FFFFFF;
+        }
+
+        .win-top-btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .win-top-btn-danger {
+            background: #991B1B;
+            border-color: #7F1D1D;
+            color: #FFFFFF;
+        }
+
+        .win-top-btn-danger:hover {
+            background: #7F1D1D;
+        }
+
+        /* Menú hamburguesa deslizable */
+        #drawerBackdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.55);
+            z-index: 9990;
+            display: none;
+        }
+
+        #drawerBackdrop.abierto {
+            display: block;
+        }
+
+        #drawerMenu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 275px;
+            max-width: 86vw;
+            height: 100vh;
+            background: var(--win-subtle);
+            border-right: 2px solid var(--win-border-strong);
+            box-shadow: 6px 0 24px rgba(17, 24, 39, 0.35);
+            z-index: 9995;
+            transform: translateX(-100%);
+            transition: transform 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #drawerMenu.abierto {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            background: #232D3B;
+            color: #F9FAFB;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #111827;
+        }
+
+        .drawer-header-titulo {
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .drawer-close-btn {
+            background: #374151;
+            color: #FFFFFF;
+            border: 1px solid #6B7280;
+            border-radius: var(--radius-ctrl);
+            padding: 3px 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drawer-grupo-titulo {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            padding: 2px 4px;
+        }
+
+        .drawer-nav-btn {
+            width: 100%;
+            text-align: left;
+            padding: 8px 10px;
+            background: var(--win-surface);
+            color: var(--text);
+            border: 1px solid var(--win-border);
+            border-radius: var(--radius-ctrl);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: inset 0 1px 0 #FFFFFF;
+        }
+
+        .drawer-nav-btn:hover {
+            background: #F3F4F6;
+            border-color: var(--win-border-strong);
+        }
+
+        .drawer-nav-btn.active {
+            background: var(--primary);
+            color: #FFFFFF;
+            border-color: var(--primary-dark);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+        }
+
+        .drawer-shortcuts {
+            background: var(--win-surface);
+            border: 1px solid var(--win-border);
+            border-radius: var(--radius-ctrl);
+            padding: 8px 10px;
+            font-size: 0.73rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .drawer-footer {
+            padding: 8px 10px;
+            border-top: 1px solid var(--win-border);
+            background: var(--win-header);
+            font-size: 0.71rem;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        h2, h3 {
+            color: var(--text);
+            text-align: center;
+            margin-top: 4px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 0.92rem;
+        }
+
         .tab-content {
             display: none;
         }
+
         .tab-content.active {
             display: block;
         }
+
         .form-section {
-            background: #fafafa;
-            border: 1px solid var(--border);
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
+            background: var(--win-surface);
+            border: 1px solid var(--win-border);
+            padding: 9px 11px;
+            border-radius: var(--radius-ctrl);
+            margin-bottom: 9px;
+            box-shadow: inset 0 1px 0 #FFFFFF;
         }
+
+        /* Caja destacada para buscar productos de venta */
+        .caja-buscar-venta-destacada {
+            background: #DCE8F9;
+            border: 2px solid var(--primary-dark);
+            border-radius: var(--radius-ctrl);
+            padding: 9px 11px;
+            margin: 8px 0;
+            box-shadow: inset 0 1px 0 #FFFFFF;
+        }
+
+        .caja-buscar-venta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .caja-buscar-venta-titulo {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .atajo-pill {
+            background: var(--win-titlebar);
+            color: #FFFFFF;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        #buscadorVentas {
+            background: #FFFFFF;
+            border: 2px solid var(--primary-dark);
+            padding: 10px 12px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: #0F172A;
+            border-radius: var(--radius-ctrl);
+        }
+
+        #buscadorVentas::placeholder {
+            color: #4B5563;
+            font-weight: 500;
+        }
+
+        #buscadorVentas:focus {
+            outline: none;
+            background: #FFFFFF;
+            border-color: #111827;
+            box-shadow: 0 0 0 2px rgba(10, 88, 202, 0.32);
+        }
+
+        tr.fila-venta-seleccionada {
+            background-color: #DCE8F9 !important;
+            outline: 1px solid var(--primary);
+        }
+
+        .billetes-rapidos {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .btn-billete {
+            background: var(--win-header);
+            color: var(--text);
+            border: 1px solid var(--win-border-strong);
+            border-radius: var(--radius-ctrl);
+            padding: 4px 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-billete:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
         .form-group {
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
+
         label {
             display: block;
-            font-weight: bold;
-            font-size: 0.85rem;
-            margin-bottom: 4px;
-            color: #555;
+            font-weight: 600;
+            font-size: 0.78rem;
+            margin-bottom: 3px;
+            color: var(--muted);
         }
+
         input, select {
             width: 100%;
-            padding: 9px;
+            padding: 6px 8px;
             box-sizing: border-box;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95rem;
+            border: 1px solid var(--win-border-strong);
+            border-radius: var(--radius-ctrl);
+            font-size: 0.86rem;
+            background: var(--win-surface);
+            color: var(--text);
+            font-family: inherit;
         }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(10, 88, 202, 0.2);
+        }
+
         .row {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
+
         .col {
             flex: 1;
+            min-width: 0;
         }
+
         .btn {
             background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 12px 10px;
+            color: #FFFFFF;
+            border: 1px solid var(--primary-dark);
+            padding: 7px 11px;
             width: 100%;
-            font-size: 0.85rem;
-            font-weight: bold;
-            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: var(--radius-ctrl);
             cursor: pointer;
-            margin-top: 5px;
+            margin-top: 4px;
             box-sizing: border-box;
             text-align: center;
             display: inline-flex;
             justify-content: center;
             align-items: center;
+            gap: 5px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
         }
+
+        .btn:hover {
+            filter: brightness(0.95);
+        }
+
         .btn:disabled {
-            background-color: #9e9e9e !important;
+            background-color: #9CA3AF !important;
+            border-color: #6B7280 !important;
             cursor: not-allowed;
         }
+
         .btn-camera {
-            background-color: #2E7D32;
-            margin-bottom: 8px;
+            background-color: #374151;
+            border-color: #1F2937;
+            margin-bottom: 6px;
         }
+
         .btn-sell {
-            background-color: var(--success);
-            color: white;
-            border: none;
-            padding: 6px 8px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.78rem;
-            font-weight: bold;
-            width: 100%;
-            margin-bottom: 4px;
-        }
-        .btn-sell-box {
             background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 6px 8px;
-            border-radius: 6px;
+            color: #FFFFFF;
+            border: 1px solid var(--primary-dark);
+            padding: 5px 8px;
+            border-radius: var(--radius-ctrl);
             cursor: pointer;
-            font-size: 0.78rem;
-            font-weight: bold;
+            font-size: 0.75rem;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 3px;
+        }
+
+        .btn-sell-box {
+            background-color: #374151;
+            color: #FFFFFF;
+            border: 1px solid #1F2937;
+            padding: 5px 8px;
+            border-radius: var(--radius-ctrl);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
             width: 100%;
         }
+
         .btn-edit {
-            background-color: #EF6C00;
-            color: white;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 6px;
+            background-color: #4B5563;
+            color: #FFFFFF;
+            border: 1px solid #374151;
+            padding: 5px 8px;
+            border-radius: var(--radius-ctrl);
             cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: bold;
+            font-size: 0.75rem;
+            font-weight: 600;
             width: 100%;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
+
         .btn-danger {
             background-color: var(--danger);
-            color: white;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 6px;
+            color: #FFFFFF;
+            border: 1px solid #7F1D1D;
+            padding: 5px 8px;
+            border-radius: var(--radius-ctrl);
             cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: bold;
+            font-size: 0.75rem;
+            font-weight: 600;
             width: 100%;
         }
+
         #interactive.viewport, #interactiveVentas.viewport {
             position: relative;
             width: 100%;
-            height: 240px;
+            height: 220px;
             overflow: hidden;
-            border-radius: 8px;
-            margin-bottom: 10px;
+            border-radius: var(--radius-ctrl);
+            margin-bottom: 8px;
             display: none;
-            background: black;
+            background: #000000;
+            border: 1px solid var(--win-border-strong);
         }
+
         #interactive.viewport canvas,
         #interactive.viewport video,
         #interactiveVentas.viewport canvas,
@@ -195,117 +581,155 @@
             height: 100%;
             object-fit: cover;
         }
+
         .tabla-scroll {
-            max-height: 250px;
+            max-height: 240px;
             overflow-y: auto;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            margin-top: 8px;
-            background: white;
+            border: 1px solid var(--win-border);
+            border-radius: var(--radius-ctrl);
+            margin-top: 6px;
+            background: var(--win-surface);
         }
+
+        .tabla-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .tabla-scroll::-webkit-scrollbar-thumb {
+            background: #8C96A2;
+            border-radius: 2px;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.8rem;
+            font-size: 0.79rem;
             margin-top: 0;
         }
+
         th, td {
-            padding: 8px;
+            padding: 5px 7px;
             text-align: left;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid #D1D5DB;
         }
+
         th {
-            background-color: var(--primary);
-            color: white;
+            background-color: #2B3648;
+            color: #FFFFFF;
             position: sticky;
             top: 0;
             z-index: 1;
+            font-weight: 600;
+            font-size: 0.77rem;
         }
+
+        tbody tr:hover {
+            background-color: #EBF3FF;
+        }
+
         .badge-ok {
             background-color: var(--success-light);
             color: var(--success);
-            padding: 3px 6px;
-            border-radius: 4px;
-            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-weight: 600;
+            border: 1px solid #9CB89C;
         }
+
         .badge-warning {
             background-color: var(--warning-bg);
             color: var(--warning-text);
-            padding: 3px 6px;
-            border-radius: 4px;
-            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-weight: 600;
+            border: 1px solid #D9A441;
         }
+
         .badge-danger {
             background-color: var(--danger-light);
             color: var(--danger);
-            padding: 3px 6px;
-            border-radius: 4px;
-            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-weight: 600;
+            border: 1px solid #E59892;
         }
+
         .corte-caja {
-            background: var(--primary-light);
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 15px;
+            background: var(--win-surface);
+            border: 1px solid var(--win-border-strong);
+            padding: 10px 12px;
+            border-radius: var(--radius-ctrl);
+            margin-top: 10px;
         }
+
         .resumen-inventario {
-            background: #E8F5E9;
-            border: 1px solid #C8E6C9;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            font-size: 0.85rem;
-        }
-        #syncStatus {
-            text-align: center;
+            background: #F3F4F6;
+            border: 1px solid var(--win-border);
+            padding: 8px 10px;
+            border-radius: var(--radius-ctrl);
+            margin-bottom: 8px;
             font-size: 0.8rem;
-            font-weight: bold;
-            padding: 6px 10px;
-            border-radius: 6px;
-            margin-bottom: 6px;
-            background: #FFF3E0;
-            color: #E65100;
+        }
+
+        #syncStatus {
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: var(--radius-ctrl);
+            margin-bottom: 4px;
+            background: var(--win-header);
+            color: var(--text);
+            border: 1px solid var(--win-border);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            flex-shrink: 0;
         }
+
         #barraPendientesOffline {
             display: none;
-            background: #FFF8E1;
-            border: 1px solid #FFB300;
-            color: #5D4037;
-            padding: 8px 12px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            font-size: 0.82rem;
+            background: var(--warning-bg);
+            border: 1px solid #D9A441;
+            color: var(--warning-text);
+            padding: 6px 10px;
+            border-radius: var(--radius-ctrl);
+            margin-bottom: 8px;
+            font-size: 0.78rem;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
+            flex-shrink: 0;
         }
+
         .footer-propiedad {
             text-align: center;
-            font-size: 0.75rem;
-            color: #666666;
-            padding: 10px 8px 4px 8px;
-            margin-top: 14px;
-            border-top: 1px dashed #d3d3d3;
+            font-size: 0.71rem;
+            color: var(--muted);
+            padding: 5px 8px 2px 8px;
+            margin-top: 6px;
+            border-top: 1px solid var(--win-border);
+            flex-shrink: 0;
         }
+
         #modalPin {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(17, 24, 39, 0.88);
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 99999;
             box-sizing: border-box;
-            padding: 20px;
+            padding: 16px;
             overflow-y: auto;
         }
+
         .pasti-login-stack {
             display: flex;
             flex-direction: column;
@@ -313,35 +737,36 @@
             justify-content: center;
             width: 100%;
             max-width: 360px;
-            gap: 10px;
+            gap: 8px;
         }
+
         @keyframes flotarPasti {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-6px);
-            }
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
         }
+
         @keyframes pulsoPasti {
             0%, 100% {
                 transform: scale(1.9) translateY(2px);
-                filter: drop-shadow(0 4px 8px rgba(13, 71, 161, 0.22));
+                filter: drop-shadow(0 4px 8px rgba(10, 88, 202, 0.22));
             }
             50% {
                 transform: scale(2.02) translateY(0px);
-                filter: drop-shadow(0 6px 14px rgba(25, 118, 210, 0.38));
+                filter: drop-shadow(0 6px 14px rgba(10, 88, 202, 0.36));
             }
         }
+
         .pasti-card {
-            background: #ffffff;
+            background: #FFFFFF;
             padding: 8px 12px;
-            border-radius: 14px;
+            border-radius: var(--radius-win);
+            border: 1px solid var(--win-border-strong);
             text-align: center;
             overflow: hidden;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
             animation: flotarPasti 2.4s ease-in-out infinite;
         }
+
         #imgPastiMascota,
         #svgPastiRespaldo {
             width: 110px !important;
@@ -350,54 +775,65 @@
             animation: pulsoPasti 2.8s ease-in-out infinite;
             transition: transform 0.25s ease, filter 0.25s ease;
         }
+
         #imgPastiMascota:hover,
         #svgPastiRespaldo:hover {
             animation-play-state: paused;
             transform: scale(2.12) translateY(0px);
-            filter: drop-shadow(0 8px 16px rgba(13, 71, 161, 0.45));
+            filter: drop-shadow(0 8px 16px rgba(10, 88, 202, 0.45));
         }
+
         .pasti-badge {
             display: inline-block;
-            background: #E3F2FD;
-            color: #0D47A1;
-            font-size: 0.8rem;
-            font-weight: bold;
-            padding: 3px 10px;
-            border-radius: 999px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 3px;
             margin-top: 2px;
         }
+
         .pin-box {
-            background: white;
-            padding: 22px;
-            border-radius: 14px;
+            background: var(--win-subtle);
+            padding: 16px 18px;
+            border-radius: var(--radius-win);
+            border: 1px solid var(--win-border-strong);
             width: 100%;
-            max-width: 330px;
+            max-width: 340px;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
         }
+
         .auth-box-separador {
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px dashed #d0d7de;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--win-border);
             text-align: left;
         }
+
         .auth-badge-estado {
-            font-size: 0.75rem;
-            padding: 5px 8px;
-            border-radius: 6px;
-            margin-bottom: 8px;
+            font-size: 0.74rem;
+            padding: 4px 8px;
+            border-radius: var(--radius-ctrl);
+            margin-bottom: 6px;
             text-align: center;
-            font-weight: bold;
+            font-weight: 600;
         }
+
         #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion {
             display: none;
         }
+
         @page {
             size: 21.5cm 27.9cm portrait;
             margin: 0.8cm;
         }
+
         @media print {
             #modalPin,
+            #drawerBackdrop,
+            #drawerMenu,
             .container,
             #ticketImpresion,
             #facturaCartaImpresion,
@@ -470,10 +906,9 @@
 </head>
 <body>
 
-<!-- TICKET TÉRMICO (80mm) -->
 <div id="ticketImpresion">
-    <div style="text-align: center; font-weight: bold; font-size: 15px;">FARMACIA FARMAPP POS</div>
-    <div style="text-align: center; font-size: 11px;" id="ticketSucursalNombre">Farmacia FarmApp POS - Principal</div>
+    <div style="text-align: center; font-weight: bold; font-size: 15px;">FARMAPP POS PRO</div>
+    <div style="text-align: center; font-size: 11px;" id="ticketSucursalNombre">FarmApp POS Pro - Principal</div>
     <div style="text-align: center; font-size: 11px;">NIT: 53050290</div>
     <div style="text-align: center; font-size: 11px;">Calle 15 de Septiembre, frente al triángulo</div>
     <div style="text-align: center; font-size: 11px;">Los Amates, Izabal</div>
@@ -494,17 +929,16 @@
     <div style="text-align: center; font-size: 10px;">¡Su salud en buenas manos! 💊</div>
 </div>
 
-<!-- COMPROBANTE TAMAÑO CARTA (21.5 cm x 27.9 cm) -->
 <div id="facturaCartaImpresion">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid #0D47A1; padding-bottom: 8px; margin-bottom: 12px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid #0A58CA; padding-bottom: 8px; margin-bottom: 12px;">
         <div style="flex: 1; min-width: 0;">
-            <h2 style="color: #0D47A1; margin: 0 0 4px 0; font-size: 16px; text-align: left;">FARMACIA FARMAPP POS</h2>
-            <p style="margin: 2px 0; font-size: 11px;" id="cartaSucursalNombre">Sucursal: Farmacia FarmApp POS - Principal</p>
+            <h2 style="color: #0A58CA; margin: 0 0 4px 0; font-size: 16px; text-align: left;">FARMAPP POS PRO</h2>
+            <p style="margin: 2px 0; font-size: 11px;" id="cartaSucursalNombre">Sucursal: FarmApp POS Pro - Principal</p>
             <p style="margin: 2px 0; font-size: 11px;">Calle 15 de Septiembre, frente al triángulo, Los Amates, Izabal</p>
             <p style="margin: 2px 0; font-size: 11px;">WhatsApp: 3565 0881 | NIT: 53050290</p>
         </div>
         <div style="text-align: right; flex-shrink: 0; max-width: 45%;">
-            <h3 style="color: #0D47A1; margin: 0 0 4px 0; font-size: 13px; text-align: right;">COMPROBANTE DE VENTA</h3>
+            <h3 style="color: #0A58CA; margin: 0 0 4px 0; font-size: 13px; text-align: right;">COMPROBANTE DE VENTA</h3>
             <p style="margin: 2px 0; font-size: 11px;" id="cartaFechaHora"></p>
         </div>
     </div>
@@ -520,7 +954,7 @@
 
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
         <thead>
-            <tr style="background-color: #0D47A1; color: white;">
+            <tr style="background-color: #2B3648; color: white;">
                 <th style="padding: 6px; border: 1px solid #ddd; width: 46%; text-align: left;">Descripción del Producto</th>
                 <th style="padding: 6px; border: 1px solid #ddd; width: 16%; text-align: center;">Cantidad</th>
                 <th style="padding: 6px; border: 1px solid #ddd; width: 19%; text-align: right;">Precio Unitario</th>
@@ -540,7 +974,7 @@
                 <span>Efectivo Recibido:</span>
                 <span id="cartaEfectivoTexto" style="white-space: nowrap;">Q0.00</span>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 4px 0; font-weight: bold; color: #0D47A1;">
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; font-weight: bold; color: #0A58CA;">
                 <span>Su Vuelto:</span>
                 <span id="cartaVueltoTexto" style="white-space: nowrap;">Q0.00</span>
             </div>
@@ -548,14 +982,14 @@
     </div>
 
     <div style="text-align: center; margin-top: 20px; font-size: 11px; color: #555;">
-        <p style="margin: 0;">¡Gracias por su compra en Farmacia FarmApp POS Los Amates! Conserve este comprobante para cualquier cambio o garantía.</p>
+        <p style="margin: 0;">¡Gracias por su compra en FarmApp POS Pro Los Amates! Conserve este comprobante para cualquier cambio o garantía.</p>
     </div>
 </div>
 
 <div id="reportePdfImpresion">
-    <h2 id="pdfTituloReporte" style="text-align: center; color: #0D47A1;">REPORTE DE VENTAS</h2>
+    <h2 id="pdfTituloReporte" style="text-align: center; color: #0A58CA;">REPORTE DE VENTAS</h2>
     <p style="text-align: center; font-size: 11px; color: #555;" id="pdfSubtituloFecha"></p>
-    <hr style="border: 0; border-top: 2px solid #0D47A1; margin: 10px 0;">
+    <hr style="border: 0; border-top: 2px solid #0A58CA; margin: 10px 0;">
     <div id="pdfContenidoCuerpo"></div>
 </div>
 
@@ -564,95 +998,143 @@
         <div class="pasti-card">
             <img id="imgPastiMascota" src="pasti.png" alt="Pasti" style="width: 110px; height: 110px; object-fit: contain; display: block; margin: 0 auto 4px auto;" onerror="this.style.display='none'; document.getElementById('svgPastiRespaldo').style.display='block';">
             <svg id="svgPastiRespaldo" viewBox="0 0 180 180" width="110" height="110" style="display:none; margin: 0 auto 4px auto;" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="90" cy="90" r="82" fill="#E3F2FD"/>
-                <path d="M54 96 Q32 82 28 66" fill="none" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
-                <circle cx="28" cy="64" r="6" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
-                <path d="M126 96 Q146 108 150 122" fill="none" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
-                <circle cx="150" cy="124" r="6" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
-                <path d="M76 138 L72 160 M104 138 L108 160" stroke="#0D47A1" stroke-width="7" stroke-linecap="round"/>
-                <ellipse cx="68" cy="162" rx="10" ry="5" fill="#1976D2"/>
-                <ellipse cx="112" cy="162" rx="10" ry="5" fill="#1976D2"/>
-                <path d="M56 76 L56 64 A34 34 0 0 1 124 64 L124 76 Z" fill="#1976D2" stroke="#0D47A1" stroke-width="3"/>
-                <path d="M56 76 L124 76 L124 108 A34 34 0 0 1 56 108 Z" fill="#FFFFFF" stroke="#0D47A1" stroke-width="3"/>
+                <circle cx="90" cy="90" r="82" fill="#DCE8F9"/>
+                <path d="M54 96 Q32 82 28 66" fill="none" stroke="#0A58CA" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="28" cy="64" r="6" fill="#FFFFFF" stroke="#0A58CA" stroke-width="3"/>
+                <path d="M126 96 Q146 108 150 122" fill="none" stroke="#0A58CA" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="150" cy="124" r="6" fill="#FFFFFF" stroke="#0A58CA" stroke-width="3"/>
+                <path d="M76 138 L72 160 M104 138 L108 160" stroke="#0A58CA" stroke-width="7" stroke-linecap="round"/>
+                <ellipse cx="68" cy="162" rx="10" ry="5" fill="#0A58CA"/>
+                <ellipse cx="112" cy="162" rx="10" ry="5" fill="#0A58CA"/>
+                <path d="M56 76 L56 64 A34 34 0 0 1 124 64 L124 76 Z" fill="#0A58CA" stroke="#084298" stroke-width="3"/>
+                <path d="M56 76 L124 76 L124 108 A34 34 0 0 1 56 108 Z" fill="#FFFFFF" stroke="#084298" stroke-width="3"/>
                 <circle cx="77" cy="62" r="5" fill="#FFFFFF"/>
                 <circle cx="103" cy="62" r="5" fill="#FFFFFF"/>
-                <circle cx="78" cy="62" r="2.2" fill="#0D47A1"/>
-                <circle cx="104" cy="62" r="2.2" fill="#0D47A1"/>
+                <circle cx="78" cy="62" r="2.2" fill="#084298"/>
+                <circle cx="104" cy="62" r="2.2" fill="#084298"/>
                 <path d="M78 71 Q90 80 102 71" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
-                <rect x="86" y="90" width="8" height="22" rx="2" fill="#2E7D32"/>
-                <rect x="79" y="97" width="22" height="8" rx="2" fill="#2E7D32"/>
+                <rect x="86" y="90" width="8" height="22" rx="2" fill="#1E4620"/>
+                <rect x="79" y="97" width="22" height="8" rx="2" fill="#1E4620"/>
             </svg>
             <div class="pasti-badge">💊 ¡Hola! Soy Pasti</div>
         </div>
 
         <div class="pin-box">
-            <h3>🔐 Seguridad Admin</h3>
-            <div id="estadoAuthModal" class="auth-badge-estado" style="background:#FFF3E0; color:#E65100;">🔒 Sesión Firebase Auth: No iniciada</div>
+            <h3>🔐 Acceso del Sistema</h3>
+            <div id="estadoAuthModal" class="auth-badge-estado" style="background:#FEF0C7; color:#93370D;">🔒 Sesión Firebase Auth: No iniciada</div>
 
             <div class="auth-box-separador" style="margin-top: 6px; padding-top: 8px; border-top: none;">
-                <label for="inputCorreoAuth" style="font-size: 0.78rem;">Correo Electrónico:</label>
-                <input type="email" id="inputCorreoAuth" placeholder="usuario@correo.com" onkeydown="manejarEnterAuth(event)" style="padding: 8px; font-size: 0.88rem; margin-bottom: 6px;">
-                <label for="inputPasswordAuth" style="font-size: 0.78rem;">Contraseña:</label>
-                <input type="password" id="inputPasswordAuth" placeholder="••••••••" onkeydown="manejarEnterAuth(event)" style="padding: 8px; font-size: 0.88rem; margin-bottom: 8px;">
-                <button type="button" class="btn" id="btnLoginAuth" style="background-color: var(--success); margin-top: 0;" onclick="iniciarSesionFirebaseAuth()">🔑 Iniciar Sesión</button>
+                <label for="inputCorreoAuth" style="font-size: 0.76rem;">Correo Electrónico:</label>
+                <input type="email" id="inputCorreoAuth" placeholder="usuario@correo.com" onkeydown="manejarEnterAuth(event)" style="padding: 7px; font-size: 0.85rem; margin-bottom: 6px;">
+                <label for="inputPasswordAuth" style="font-size: 0.76rem;">Contraseña:</label>
+                <input type="password" id="inputPasswordAuth" placeholder="••••••••" onkeydown="manejarEnterAuth(event)" style="padding: 7px; font-size: 0.85rem; margin-bottom: 6px;">
+                <button type="button" class="btn" id="btnLoginAuth" style="background-color: #1F2937; border-color:#111827; margin-top: 0;" onclick="iniciarSesionFirebaseAuth()">🔑 Iniciar Sesión</button>
             </div>
 
             <div class="auth-box-separador">
-                <p style="font-size: 0.76rem; color: #666; margin: 0 0 8px 0; text-align: center;">Clave Administrador</p>
-                <input type="password" id="inputPinAdmin" placeholder="****" onkeydown="manejarEnterPin(event)" style="text-align:center; font-size: 1.2rem; margin-bottom: 8px; letter-spacing: 4px; padding: 8px;">
+                <p style="font-size: 0.74rem; color: var(--muted); margin: 0 0 6px 0; text-align: center;">Clave Administrador</p>
+                <input type="password" id="inputPinAdmin" placeholder="****" onkeydown="manejarEnterPin(event)" style="text-align:center; font-size: 1.1rem; margin-bottom: 6px; letter-spacing: 4px; padding: 7px;">
                 <button type="button" class="btn" onclick="verificarPinAdmin()">Administrador</button>
-                <button type="button" class="btn" style="background-color: #757575; margin-top: 6px;" onclick="entrarComoCajero()">Modo Cajero (Solo Ventas)</button>
+                <button type="button" class="btn" style="background-color: #4B5563; border-color:#374151; margin-top: 5px;" onclick="entrarComoCajero()">Modo Cajero (Solo Ventas)</button>
             </div>
             <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
     </div>
 </div>
 
-<div class="container">
-    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;">
-        <h2 style="margin: 0; text-align: left;">💊 Farmacia FarmApp POS</h2>
-        <div style="display: flex; gap: 6px; align-items: center; margin-left: auto;">
-            <span id="indicadorUsuarioAuth" style="font-size: 0.74rem; color: #555; font-weight: bold;"></span>
-            <button type="button" id="btnCerrarSesionAuth" onclick="cerrarSesionFirebaseAuth()" style="display:none; background: #455A64; color: white; border: none; padding: 8px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">Salir Auth</button>
-            <button type="button" id="btnInicioRecargar" onclick="window.location.reload(true);" style="background: #d9534f; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">🏠 Inicio</button>
+<div id="drawerBackdrop" onclick="cerrarMenuHamburguesa()"></div>
+
+<aside id="drawerMenu" aria-label="Menú principal">
+    <div class="drawer-header">
+        <span class="drawer-header-titulo">☰ Módulos FarmApp POS Pro</span>
+        <button type="button" class="drawer-close-btn" onclick="cerrarMenuHamburguesa()">✕</button>
+    </div>
+    <div class="drawer-body">
+        <div>
+            <div class="drawer-grupo-titulo">Operación de Mostrador</div>
+            <button type="button" class="drawer-nav-btn active" id="btnTabVentas" onclick="seleccionarModuloDesdeMenu('ventas')">
+                <span>🛒 Caja / Ventas</span>
+                <small>F2</small>
+            </button>
+            <button type="button" class="drawer-nav-btn" id="btnTabInv" onclick="seleccionarModuloDesdeMenu('inventario')">
+                <span>📦 Inventario</span>
+                <small>Stock</small>
+            </button>
+            <button type="button" class="drawer-nav-btn" id="btnTabClientes" onclick="seleccionarModuloDesdeMenu('clientes')">
+                <span>👥 Clientes</span>
+                <small>NIT</small>
+            </button>
+        </div>
+
+        <div id="grupoAdminMenu">
+            <div class="drawer-grupo-titulo">Administración y Control</div>
+            <button type="button" class="drawer-nav-btn" id="btnTabRep" onclick="seleccionarModuloDesdeMenu('reportes')">
+                <span>📊 Reportes y Corte</span>
+                <small>Caja</small>
+            </button>
+            <button type="button" class="drawer-nav-btn" id="btnTabConf" onclick="seleccionarModuloDesdeMenu('configuracion')">
+                <span>⚙️ Sucursales y Ajustes</span>
+                <small>PIN</small>
+            </button>
+        </div>
+
+        <div class="drawer-shortcuts">
+            <div style="font-weight:700; color:var(--text); margin-bottom:3px;">⌨️ Atajos Rápidos</div>
+            <div>• <strong>F2:</strong> Enfocar buscador de ventas</div>
+            <div>• <strong>↑ / ↓ + Enter:</strong> Elegir y agregar producto</div>
+            <div>• <strong>F9:</strong> Cobrar e imprimir térmica 80 mm</div>
+            <div>• <strong>F10:</strong> Cobrar e imprimir carta</div>
         </div>
     </div>
-    <div id="syncStatus">🔄 Conectando en línea con los servidores...</div>
+    <div class="drawer-footer">
+        OSMOTEC · Los Amates, Izabal
+    </div>
+</aside>
+
+<div class="container">
+    <div class="win-topbar">
+        <div class="win-topbar-left">
+            <button type="button" class="btn-hamburguesa" id="btnAbrirMenu" onclick="alternarMenuHamburguesa()" title="Abrir menú de módulos">☰</button>
+            <div class="win-topbar-title">
+                <span>💊</span>
+                <span>FarmApp POS Pro</span>
+            </div>
+            <span class="win-vista-actual-pill" id="indicadorVistaActual">🛒 Caja / Ventas</span>
+        </div>
+        <div class="win-topbar-controls">
+            <button type="button" class="win-top-btn win-top-btn-primary" id="btnIrRapidoVentas" onclick="cambiarPestaña('ventas')">🛒 Ventas</button>
+            <span id="indicadorUsuarioAuth" style="font-size: 0.74rem; color: #E5E7EB; font-weight: 600;"></span>
+            <button type="button" id="btnCerrarSesionAuth" class="win-top-btn" onclick="cerrarSesionFirebaseAuth()" style="display:none;">Salir Auth</button>
+            <button type="button" id="btnInicioRecargar" class="win-top-btn win-top-btn-danger" onclick="window.location.reload(true);">🏠 Inicio</button>
+        </div>
+    </div>
+
     <div id="barraPendientesOffline">
         <span id="textoPendientesOffline">⏳ Ventas guardadas sin conexión pendientes de subir: <strong>0</strong></span>
-        <button type="button" id="btnSincronizarPendientes" onclick="sincronizarVentasPendientes(true)" style="background-color: #0D47A1; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer;">
+        <button type="button" id="btnSincronizarPendientes" onclick="sincronizarVentasPendientes(true)" style="background-color: #0A58CA; color: white; border: 1px solid #084298; padding: 5px 10px; border-radius: 2px; font-size: 0.76rem; font-weight: 600; cursor: pointer;">
             ☁️ Sincronizar Ahora
         </button>
     </div>
 
-    <div class="form-section" style="padding: 8px 12px; margin-bottom: 12px; background: #E3F2FD; border-color: #90CAF9;">
+    <div class="form-section" style="padding: 6px 10px; margin-bottom: 7px; background: var(--win-header); flex-shrink: 0;">
         <div class="row" style="align-items: center;">
             <div class="col" style="flex: 0 0 auto;">
-                <label for="selectorSucursalActiva" style="margin:0; color: var(--primary);">🏪 Sucursal Activa:</label>
+                <label for="selectorSucursalActiva" style="margin:0; color: var(--text);">🏪 Sucursal Activa:</label>
             </div>
             <div class="col">
-                <select id="selectorSucursalActiva" onchange="cambiarSucursalActiva(this.value)" style="padding: 6px; font-weight: bold; background: white;">
-                    <option value="Farmacia FarmApp POS - Principal">Farmacia FarmApp POS - Principal</option>
+                <select id="selectorSucursalActiva" onchange="cambiarSucursalActiva(this.value)" style="padding: 5px 8px; font-weight: 600; background: #FFFFFF;">
+                    <option value="FarmApp POS Pro - Principal">FarmApp POS Pro - Principal</option>
                 </select>
             </div>
         </div>
     </div>
 
-    <div class="tabs">
-        <button class="tab-btn active" id="btnTabInv" onclick="cambiarPestaña('inventario')">📦 Inventario</button>
-        <button class="tab-btn" id="btnTabVentas" onclick="cambiarPestaña('ventas')">🛒 Ventas</button>
-        <button class="tab-btn" id="btnTabClientes" onclick="cambiarPestaña('clientes')">👥 Clientes</button>
-        <button class="tab-btn" id="btnTabRep" onclick="cambiarPestaña('reportes')">📊 Reportes</button>
-        <button class="tab-btn" id="btnTabConf" onclick="cambiarPestaña('configuracion')">⚙️ Ajustes</button>
-    </div>
-
-    <!-- PESTAÑA 1: INVENTARIO -->
-    <div id="tab-inventario" class="tab-content active">
+    <div id="tab-inventario" class="tab-content">
         <div class="form-section">
             <h3 id="tituloFormulario">Registrar / Escanear Producto</h3>
             <button class="btn btn-camera" onclick="iniciarEscanerCamera('inventario')">📷 Activar Cámara</button>
             <div id="interactive" class="viewport"></div>
-            <button id="btnDetener" class="btn btn-danger" style="display:none; margin-bottom:10px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
+            <button id="btnDetener" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
 
             <input type="hidden" id="editandoId" value="">
 
@@ -667,7 +1149,7 @@
             <div class="form-group">
                 <label for="usosClinicosProducto">Usos Clínicos / Indicaciones (para mejorar Sugerir):</label>
                 <input type="text" id="usosClinicosProducto" placeholder="Ej. neuropatía diabética, dolor articular, infección urinaria, tos...">
-                <small style="color:#555; font-size:0.74rem; display:block; margin-top:3px;">Separa enfermedades, síntomas o principios activos con comas. Solo se usa para sugerencias y búsquedas (no satura el ticket).</small>
+                <small style="color:var(--muted); font-size:0.72rem; display:block; margin-top:2px;">Separa enfermedades, síntomas o principios activos con comas. Solo se usa para sugerencias y búsquedas (no satura el ticket).</small>
             </div>
             <div class="row">
                 <div class="form-group col">
@@ -710,7 +1192,7 @@
                 <div class="form-group col">
                     <label for="cantidadProducto" id="labelCantidad">Cantidad en Stock:</label>
                     <input type="number" id="cantidadProducto" placeholder="Ej. 25" min="0">
-                    <small id="ayudaCantidadCaja" style="display:none; color:#0D47A1; font-size:0.75rem;">Al crear producto nuevo en Caja, se convierte a unidades (Cajas × Unidades por caja).</small>
+                    <small id="ayudaCantidadCaja" style="display:none; color:var(--primary-dark); font-size:0.72rem;">Al crear producto nuevo en Caja, se convierte a unidades (Cajas × Unidades por caja).</small>
                 </div>
                 <div class="form-group col">
                     <label for="vencimientoProducto">Fecha de Vencimiento:</label>
@@ -718,25 +1200,25 @@
                 </div>
             </div>
             <button class="btn" id="btnGuardar" onclick="guardarProductoEnNube()">Guardar en la Nube</button>
-            <button class="btn" id="btnCancelarEdicion" style="background-color: #757575; display:none; margin-top:5px;" onclick="cancelarEdicion()">Cancelar Edición</button>
+            <button class="btn" id="btnCancelarEdicion" style="background-color: #4B5563; border-color:#374151; display:none; margin-top:4px;" onclick="cancelarEdicion()">Cancelar Edición</button>
         </div>
 
         <div class="form-section">
-            <h3>Inventario en Tiempo Real (<span id="etiquetaSucursalInventario">Farmacia FarmApp POS - Principal</span>)</h3>
+            <h3>Inventario en Tiempo Real (<span id="etiquetaSucursalInventario">FarmApp POS Pro - Principal</span>)</h3>
 
             <div class="resumen-inventario">
-                <div style="font-weight: bold; color: var(--success); margin-bottom: 4px;">📈 Resumen Financiero del Inventario:</div>
+                <div style="font-weight: 600; color: var(--text); margin-bottom: 3px;">📈 Resumen Financiero del Inventario:</div>
                 <div>• Cantidad total de productos: <strong id="resumenCantTotal">0</strong></div>
-                <div>• Costo total (Inversión): <strong id="resumenCostoTotal" style="color: #333;">Q0.00</strong></div>
-                <div>• Valor total (Precio Venta): <strong id="resumenVentaTotal" style="color: var(--success);">Q0.00</strong></div>
+                <div>• Costo total (Inversión): <strong id="resumenCostoTotal">Q0.00</strong></div>
+                <div>• Valor total (Precio Venta): <strong id="resumenVentaTotal" style="color: var(--primary-dark);">Q0.00</strong></div>
             </div>
 
             <div class="search-box">
                 <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, uso clínico, código, estante o proveedor... (Presione Enter para limpiar)" oninput="filtrarProductosConDebounce()" onkeydown="chequearEnterBuscadorInventario(event)">
             </div>
 
-            <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-                <button type="button" id="btnExportarExcel" onclick="exportarInventarioExcel()" style="background-color: #16a34a; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; cursor: pointer;">
+            <div style="display: flex; justify-content: flex-end; margin-top: 6px;">
+                <button type="button" id="btnExportarExcel" onclick="exportarInventarioExcel()" style="background-color: #374151; color: white; border: 1px solid #1F2937; padding: 6px 12px; border-radius: 2px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">
                     📊 Exportar a Excel
                 </button>
             </div>
@@ -760,51 +1242,26 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 2: VENTAS / CARRITO POS -->
-    <div id="tab-ventas" class="tab-content">
-        <div class="form-section" style="border-left: 4px solid var(--success);">
-            <h3 style="color: var(--success);">🛒 Caja Rápida y Carrito de Venta (<span id="etiquetaSucursalVentas">Farmacia FarmApp POS - Principal</span>)</h3>
+    <div id="tab-ventas" class="tab-content active">
+        <div class="form-section">
+            <h3>🛒 Caja Rápida y Carrito de Venta (<span id="etiquetaSucursalVentas">FarmApp POS Pro - Principal</span>)</h3>
 
-            <div id="bannerSucursalVentas" style="background: #E8F5E9; border: 1px solid #A5D6A7; color: #1B5E20; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span>🏪 Vendiendo en: <span id="badgeSucursalVentas">Farmacia FarmApp POS - Principal</span></span>
-                <span style="font-size: 0.75rem; font-weight: normal; color: #2E7D32;">Stock y ticket de esta sucursal</span>
+            <div id="bannerSucursalVentas" style="background: var(--win-header); border: 1px solid var(--win-border); color: var(--text); padding: 5px 10px; border-radius: 2px; margin-bottom: 7px; font-size: 0.82rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span>🏪 Vendiendo en: <span id="badgeSucursalVentas">FarmApp POS Pro - Principal</span></span>
+                <span style="font-size: 0.73rem; font-weight: 400; color: var(--muted);">Stock y ticket de esta sucursal</span>
             </div>
 
-            <div class="form-section" style="border-left: 4px solid var(--primary); background: #F8FBFF; margin-bottom: 12px;">
-                <h3 style="color: var(--primary); margin-top: 0;">🩺 Asistente de Enfermedades y Síntomas (Control de Mostrador)</h3>
-                <p style="font-size: 0.78rem; color: #555; margin: 0 0 8px 0;">
-                    Sugiere productos vigentes con stock en <strong id="etiquetaSucursalAsistente">esta sucursal</strong> según enfermedad, síntoma o uso clínico, priorizando vencimiento más próximo (FEFO) y alertando sobre receta o poblaciones sensibles.
-                </p>
-                <div class="row" style="gap: 8px; align-items: center;">
-                    <div class="col">
-                        <input type="text" id="inputSintomaAsistente" placeholder="Ej. neuropatía diabética, infección urinaria, presión alta, gastritis..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarSugerenciasSintomas(true);}">
-                    </div>
-                    <div style="flex: 0 0 auto;">
-                        <button type="button" class="btn" id="btnBuscarSintomas" style="margin-top: 0; width: auto; padding: 10px 14px;" onclick="buscarSugerenciasSintomas(false)">
-                            🔍 Sugerir
-                        </button>
-                    </div>
+            <div class="caja-buscar-venta-destacada">
+                <div class="caja-buscar-venta-header">
+                    <span class="caja-buscar-venta-titulo">🔎 BUSCAR PRODUCTO PARA VENTA <span class="atajo-pill">F2 / ↑↓ / ENTER</span></span>
+                    <span id="contadorResultadosVenta" style="font-size: 0.72rem; font-weight: 700; color: var(--primary-dark);"></span>
                 </div>
-                <div id="estadoAsistenteSintomas" style="font-size: 0.78rem; color: #555; margin-top: 6px;"></div>
-                <div id="alertaPoblacionSensible" style="display: none; background: #FFEBEE; border: 1px solid #EF9A9A; color: #B71C1C; padding: 7px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; margin-top: 6px;"></div>
-                <div id="barraControlesAsistente" style="display: none; justify-content: flex-end; gap: 6px; margin-top: 8px;">
-                    <button type="button" id="btnToggleResultadosSintomas" onclick="toggleResultadosAsistente()" style="background: #e3f2fd; color: #0D47A1; border: 1px solid #90caf9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
-                        ▲ Ocultar
-                    </button>
-                    <button type="button" onclick="limpiarResultadosAsistente()" style="background: #ffebee; color: #C62828; border: 1px solid #ef9a9a; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer;">
-                        ✕ Limpiar
-                    </button>
-                </div>
-                <div id="resultadosAsistenteSintomas" style="margin-top: 8px;"></div>
+                <input type="text" id="buscadorVentas" placeholder="Escriba o escanee el medicamento para agregar al ticket..." oninput="filtrarProductosVentasConDebounce()" onkeydown="chequearEnterBuscadorVentas(event)">
             </div>
 
             <button class="btn btn-camera" onclick="iniciarEscanerCamera('ventas')">📷 Escanear con Cámara para Vender</button>
             <div id="interactiveVentas" class="viewport"></div>
-            <button id="btnDetenerVentas" class="btn btn-danger" style="display:none; margin-bottom:10px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
-
-            <div class="search-box">
-                <input type="text" id="buscadorVentas" placeholder="🔍 Buscar medicamento o uso clínico para agregar... (Presione Enter para limpiar)" oninput="filtrarProductosVentasConDebounce()" onkeydown="chequearEnterBuscadorVentas(event)">
-            </div>
+            <button id="btnDetenerVentas" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
 
             <div class="tabla-scroll">
                 <table id="tablaVentas">
@@ -818,14 +1275,42 @@
                     <tbody id="listaVentas"></tbody>
                 </table>
             </div>
+
+            <div class="form-section" style="background: var(--win-subtle); margin-top: 8px; margin-bottom: 0;">
+                <h3 style="margin-top: 0;">🩺 Asistente de Enfermedades y Síntomas (Control de Mostrador)</h3>
+                <p style="font-size: 0.75rem; color: var(--muted); margin: 0 0 6px 0;">
+                    Sugiere productos vigentes con stock en <strong id="etiquetaSucursalAsistente">esta sucursal</strong> según enfermedad, síntoma o uso clínico, priorizando vencimiento más próximo (FEFO) y alertando sobre receta o poblaciones sensibles.
+                </p>
+                <div class="row" style="gap: 6px; align-items: center;">
+                    <div class="col">
+                        <input type="text" id="inputSintomaAsistente" placeholder="Ej. neuropatía diabética, infección urinaria, presión alta, gastritis..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarSugerenciasSintomas(true);}">
+                    </div>
+                    <div style="flex: 0 0 auto;">
+                        <button type="button" class="btn" id="btnBuscarSintomas" style="margin-top: 0; width: auto; padding: 7px 12px;" onclick="buscarSugerenciasSintomas(false)">
+                            🔍 Sugerir
+                        </button>
+                    </div>
+                </div>
+                <div id="estadoAsistenteSintomas" style="font-size: 0.76rem; color: var(--muted); margin-top: 4px;"></div>
+                <div id="alertaPoblacionSensible" style="display: none; background: var(--danger-light); border: 1px solid #E59892; color: var(--danger); padding: 6px 8px; border-radius: 2px; font-size: 0.76rem; font-weight: 600; margin-top: 6px;"></div>
+                <div id="barraControlesAsistente" style="display: none; justify-content: flex-end; gap: 6px; margin-top: 6px;">
+                    <button type="button" id="btnToggleResultadosSintomas" onclick="toggleResultadosAsistente()" style="background: #E5E7EB; color: var(--text); border: 1px solid #9CA3AF; padding: 3px 8px; border-radius: 2px; font-size: 0.74rem; font-weight: 600; cursor: pointer;">
+                        ▲ Ocultar
+                    </button>
+                    <button type="button" onclick="limpiarResultadosAsistente()" style="background: #FEE4E2; color: var(--danger); border: 1px solid #E59892; padding: 3px 8px; border-radius: 2px; font-size: 0.74rem; font-weight: 600; cursor: pointer;">
+                        ✕ Limpiar
+                    </button>
+                </div>
+                <div id="resultadosAsistenteSintomas" style="margin-top: 6px;"></div>
+            </div>
         </div>
 
-        <div class="form-section" style="background: #e8f5e9; border: 1px solid #c8e6c9;">
-            <h3 style="color: var(--success); margin-top:0;">🧾 Ticket de Venta Actual (<span id="etiquetaSucursalTicket">Farmacia FarmApp POS - Principal</span>)</h3>
+        <div class="form-section" style="background: var(--win-surface); border: 1px solid var(--win-border-strong);">
+            <h3 style="margin-top:0;">🧾 Ticket de Venta Actual (<span id="etiquetaSucursalTicket">FarmApp POS Pro - Principal</span>)</h3>
 
-            <div class="form-group" style="background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #a5d6a7;">
-                <label for="selectorClienteVenta" style="color: var(--primary);">🧾 Cliente para Facturación / Comprobante:</label>
-                <select id="selectorClienteVenta" onchange="seleccionarClienteEnVenta(this.value)" style="background: #f8fbff; font-weight: bold; margin-bottom: 8px;">
+            <div class="form-group" style="background: var(--win-subtle); padding: 8px; border-radius: 2px; border: 1px solid var(--win-border);">
+                <label for="selectorClienteVenta" style="color: var(--text);">🧾 Cliente para Facturación / Comprobante:</label>
+                <select id="selectorClienteVenta" onchange="seleccionarClienteEnVenta(this.value)" style="background: #FFFFFF; font-weight: 600; margin-bottom: 6px;">
                     <option value="">Consumidor Final (CF)</option>
                 </select>
                 <div class="row">
@@ -848,31 +1333,38 @@
                     </tr>
                 </thead>
                 <tbody id="listaCarrito">
-                    <tr><td colspan="4" style="text-align:center; color:#777;">El carrito está vacío</td></tr>
+                    <tr><td colspan="4" style="text-align:center; color:var(--muted);">El carrito está vacío</td></tr>
                 </tbody>
             </table>
 
-            <div style="margin-top: 10px; font-size: 1.1rem; font-weight: bold; text-align: right;">
-                Total a Pagar: <span id="totalCarrito" style="color: var(--success);">Q0.00</span>
+            <div style="margin-top: 8px; font-size: 1.05rem; font-weight: 700; text-align: right;">
+                Total a Pagar: <span id="totalCarrito" style="color: var(--primary-dark);">Q0.00</span>
             </div>
 
-            <div class="row" style="margin-top: 10px;">
+            <div class="row" style="margin-top: 8px;">
                 <div class="form-group col">
                     <label for="montoEfectivo">Efectivo Recibido (Q):</label>
                     <input type="number" id="montoEfectivo" placeholder="0.00" step="0.01" oninput="calcularVuelto()" onkeydown="manejarEnterEfectivo(event)">
+                    <div class="billetes-rapidos">
+                        <button type="button" class="btn-billete" onclick="asignarEfectivoRapido('exacto')">Exacto</button>
+                        <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(20)">Q20</button>
+                        <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(50)">Q50</button>
+                        <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(100)">Q100</button>
+                        <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(200)">Q200</button>
+                    </div>
                 </div>
                 <div class="form-group col">
                     <label>Su Vuelto (Cambio):</label>
-                    <div id="textoVuelto" style="font-size: 1.1rem; font-weight: bold; color: var(--primary); padding-top: 8px;">Q0.00</div>
+                    <div id="textoVuelto" style="font-size: 1.05rem; font-weight: 700; color: var(--primary-dark); padding-top: 6px;">Q0.00</div>
                 </div>
             </div>
 
-            <div class="row" style="margin-top: 10px;">
+            <div class="row" style="margin-top: 8px;">
                 <div class="col">
-                    <button class="btn" id="btnCobrarTermica" style="background-color: var(--success); height: 100%;" onclick="cobrarEImprimir('termica')">🖨️ Cobrar (Térmica 80mm)</button>
+                    <button class="btn" id="btnCobrarTermica" style="background-color: #1F2937; border-color:#111827; height: 100%;" onclick="cobrarEImprimir('termica')">🖨️ Cobrar (Térmica 80mm) [F9]</button>
                 </div>
                 <div class="col">
-                    <button class="btn" id="btnCobrarCarta" style="background-color: var(--primary); height: 100%;" onclick="cobrarEImprimir('carta')">📄 Cobrar (Carta)</button>
+                    <button class="btn" id="btnCobrarCarta" style="background-color: var(--primary); border-color:var(--primary-dark); height: 100%;" onclick="cobrarEImprimir('carta')">📄 Cobrar (Carta) [F10]</button>
                 </div>
             </div>
         </div>
@@ -880,10 +1372,9 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 3: CLIENTES (DATOS DE FACTURACIÓN) -->
     <div id="tab-clientes" class="tab-content">
-        <div class="form-section" style="border-left: 4px solid var(--primary);">
-            <h3 id="tituloFormularioCliente" style="color: var(--primary);">🧾 Registrar / Editar Cliente de Facturación</h3>
+        <div class="form-section">
+            <h3 id="tituloFormularioCliente">🧾 Registrar / Editar Cliente de Facturación</h3>
             <input type="hidden" id="editandoClienteId" value="">
 
             <div class="row">
@@ -914,11 +1405,11 @@
             </div>
 
             <button class="btn" id="btnGuardarCliente" onclick="guardarClienteEnNube()">💾 Guardar Cliente en la Nube</button>
-            <button class="btn" id="btnCancelarEdicionCliente" style="background-color: #757575; display:none; margin-top:5px;" onclick="cancelarEdicionCliente()">Cancelar Edición</button>
+            <button class="btn" id="btnCancelarEdicionCliente" style="background-color: #4B5563; border-color:#374151; display:none; margin-top:4px;" onclick="cancelarEdicionCliente()">Cancelar Edición</button>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--success);">
-            <h3 style="color: var(--success);">📋 Directorio de Clientes (<span id="totalClientesBadge">0</span>)</h3>
+        <div class="form-section">
+            <h3>📋 Directorio de Clientes (<span id="totalClientesBadge">0</span>)</h3>
             <div class="search-box">
                 <input type="text" id="buscadorClientes" placeholder="🔍 Buscar cliente por nombre, NIT, teléfono, correo o dirección..." oninput="renderizarDirectorioClientes()">
             </div>
@@ -932,7 +1423,7 @@
                         </tr>
                     </thead>
                     <tbody id="listaClientes">
-                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay clientes registrados aún.</td></tr>
+                        <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay clientes registrados aún.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -941,87 +1432,86 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 4: REPORTES Y CUADRE DE CAJA -->
     <div id="tab-reportes" class="tab-content">
-        <div class="form-section" style="border-left: 4px solid var(--primary); background: #F8FBFF;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-                <h3 style="color: var(--primary); margin:0; text-align:left;">📊 Reportes — <span id="etiquetaSucursalCorte">Farmacia FarmApp POS - Principal</span></h3>
+        <div class="form-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                <h3 style="margin:0; text-align:left;">📊 Reportes — <span id="etiquetaSucursalCorte">FarmApp POS Pro - Principal</span></h3>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="exportarPdfDias()">📄 PDF Diario</button>
-                    <button class="btn" style="background-color: var(--success); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="exportarPdfMeses()">📄 PDF Mensual</button>
+                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfDias()">📄 PDF Diario</button>
+                    <button class="btn" style="background-color: #374151; border-color:#1F2937; width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfMeses()">📄 PDF Mensual</button>
                 </div>
             </div>
 
             <div class="row" style="align-items: center; margin-bottom: 8px;">
                 <div class="col">
                     <label for="filtroSucursalReporte">Sucursal:</label>
-                    <select id="filtroSucursalReporte" onchange="cambiarSucursalReporte(this.value)" style="background: white; font-weight: bold;">
-                        <option value="Farmacia FarmApp POS - Principal">Farmacia FarmApp POS - Principal</option>
+                    <select id="filtroSucursalReporte" onchange="cambiarSucursalReporte(this.value)" style="background: #FFFFFF; font-weight: 600;">
+                        <option value="FarmApp POS Pro - Principal">FarmApp POS Pro - Principal</option>
                     </select>
                 </div>
                 <div class="col">
                     <label for="buscadorSucursalReporte">Buscar sucursal:</label>
-                    <input type="text" id="buscadorSucursalReporte" placeholder="Filtrar por nombre de sucursal..." oninput="filtrarSelectorSucursalesReporte()" style="background: white;">
+                    <input type="text" id="buscadorSucursalReporte" placeholder="Filtrar por nombre de sucursal..." oninput="filtrarSelectorSucursalesReporte()" style="background: #FFFFFF;">
                 </div>
             </div>
 
             <div class="row" style="align-items: flex-end;">
                 <div class="form-group col" style="margin-bottom: 0;">
                     <label for="filtroFechaDesde">Desde:</label>
-                    <input type="date" id="filtroFechaDesde" style="background: white;">
+                    <input type="date" id="filtroFechaDesde" style="background: #FFFFFF;">
                 </div>
                 <div class="form-group col" style="margin-bottom: 0;">
                     <label for="filtroFechaHasta">Hasta:</label>
-                    <input type="date" id="filtroFechaHasta" style="background: white;">
+                    <input type="date" id="filtroFechaHasta" style="background: #FFFFFF;">
                 </div>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto;">
-                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 9px 12px; font-size: 0.8rem; margin-top:0;" onclick="aplicarFiltroFechas()">🔍 Filtrar</button>
-                    <button class="btn" style="background-color: #757575; width: auto; padding: 9px 12px; font-size: 0.8rem; margin-top:0;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
+                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="aplicarFiltroFechas()">🔍 Filtrar</button>
+                    <button class="btn" style="background-color: #4B5563; border-color:#374151; width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
                 </div>
             </div>
 
-            <div id="resultadoFiltroContainer" style="margin-top: 10px; background: white; padding: 10px; border-radius: 6px; display: none; border: 1px solid #BBDEFB;">
+            <div id="resultadoFiltroContainer" style="margin-top: 8px; background: var(--win-subtle); padding: 8px 10px; border-radius: 2px; display: none; border: 1px solid var(--win-border);">
                 <strong>Resultado del Rango Seleccionado:</strong>
-                <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; font-size: 0.9rem;">
-                    <span>• Total Ventas: <strong id="filtroTotalVenta" style="color: var(--success);">Q0.00</strong></span>
-                    <span>• Ganancia Neta: <strong id="filtroTotalGanancia" style="color: var(--primary);">Q0.00</strong></span>
+                <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; font-size: 0.86rem;">
+                    <span>• Total Ventas: <strong id="filtroTotalVenta" style="color: var(--primary-dark);">Q0.00</strong></span>
+                    <span>• Ganancia Neta: <strong id="filtroTotalGanancia" style="color: var(--text);">Q0.00</strong></span>
                 </div>
             </div>
         </div>
 
-        <div class="corte-caja" style="margin-top: 0; margin-bottom: 15px;">
-            <h3 style="color: var(--primary); margin:0 0 8px 0;">💵 Corte y Cuadre de Caja del Día</h3>
+        <div class="corte-caja" style="margin-top: 0; margin-bottom: 10px;">
+            <h3 style="margin:0 0 8px 0;">💵 Corte y Cuadre de Caja del Día</h3>
 
             <div class="row" style="align-items: flex-end;">
                 <div class="form-group col" style="margin-bottom: 6px;">
                     <label for="dineroApertura">Fondo de Apertura (Q):</label>
                     <div class="row" style="gap: 6px;">
-                        <input type="number" id="dineroApertura" placeholder="0.00" step="0.01" value="0.00" style="background: white;">
-                        <button class="btn" style="margin-top:0; width: auto; padding: 9px 12px; font-size: 0.8rem;" onclick="actualizarCuadreCaja()">Aplicar</button>
+                        <input type="number" id="dineroApertura" placeholder="0.00" step="0.01" value="0.00" style="background: #FFFFFF;">
+                        <button class="btn" style="margin-top:0; width: auto; padding: 7px 11px; font-size: 0.78rem;" onclick="actualizarCuadreCaja()">Aplicar</button>
                     </div>
                 </div>
-                <div class="form-group col" style="margin-bottom: 6px; background: #fff; padding: 8px 10px; border-radius: 6px;">
-                    <label for="efectivoRealCierre" style="margin-bottom: 3px;">Efectivo Real Contado al Cierre (Q):</label>
+                <div class="form-group col" style="margin-bottom: 6px; background: var(--win-subtle); padding: 6px 8px; border-radius: 2px; border: 1px solid var(--win-border);">
+                    <label for="efectivoRealCierre" style="margin-bottom: 2px;">Efectivo Real Contado al Cierre (Q):</label>
                     <input type="number" id="efectivoRealCierre" placeholder="0.00" step="0.01" oninput="calcularDiferenciaCaja()">
                 </div>
             </div>
 
-            <div style="background: rgba(255,255,255,0.75); border-radius: 8px; padding: 10px; margin-top: 6px;">
-                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 0.9rem;">
+            <div style="background: var(--win-subtle); border: 1px solid var(--win-border); border-radius: 2px; padding: 8px 10px; margin-top: 4px;">
+                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 0.86rem;">
                     <div class="col">Transacciones hoy: <strong id="corteTotalVentas">0</strong></div>
-                    <div class="col">Ventas hoy: <strong id="corteIngresos" style="color: var(--success);">Q0.00</strong></div>
-                    <div class="col">Efectivo teórico: <strong id="corteTeorico" style="color: var(--primary);">Q0.00</strong></div>
+                    <div class="col">Ventas hoy: <strong id="corteIngresos" style="color: var(--primary-dark);">Q0.00</strong></div>
+                    <div class="col">Efectivo teórico: <strong id="corteTeorico" style="color: var(--text);">Q0.00</strong></div>
                 </div>
-                <hr style="border: 0; border-top: 1px solid #b0bec5; margin: 8px 0;">
-                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 1rem;">
-                    <div class="col">Diferencia: <strong id="corteDiferencia" style="color: var(--success);">Q0.00 (Exacto)</strong></div>
-                    <div class="col" style="text-align: right;">Ganancia Neta Hoy: <strong id="corteGanancia" style="color: var(--success);">Q0.00</strong></div>
+                <hr style="border: 0; border-top: 1px solid var(--win-border); margin: 6px 0;">
+                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 0.92rem;">
+                    <div class="col">Diferencia: <strong id="corteDiferencia" style="color: var(--text);">Q0.00 (Exacto)</strong></div>
+                    <div class="col" style="text-align: right;">Ganancia Neta Hoy: <strong id="corteGanancia" style="color: var(--primary-dark);">Q0.00</strong></div>
                 </div>
             </div>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--primary);">
-            <h3 style="color: var(--primary); margin-top:0;">🧾 Resumen de Ventas de Hoy</h3>
+        <div class="form-section">
+            <h3 style="margin-top:0;">🧾 Resumen de Ventas de Hoy</h3>
             <div class="tabla-scroll">
                 <table id="tablaResumenVentas">
                     <thead>
@@ -1033,15 +1523,15 @@
                         </tr>
                     </thead>
                     <tbody id="listaResumenVentas">
-                        <tr><td colspan="4" style="text-align:center; color:#777;">Aún no hay ventas registradas hoy.</td></tr>
+                        <tr><td colspan="4" style="text-align:center; color:var(--muted);">Aún no hay ventas registradas hoy.</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
-            <div class="form-section col" style="border-left: 4px solid var(--primary); margin-bottom: 0; min-width: 280px;">
-                <h3 style="color: var(--primary); margin-top:0;">📅 Ventas y Ganancias por Día</h3>
+        <div class="row" style="gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+            <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                <h3 style="margin-top:0;">📅 Ventas y Ganancias por Día</h3>
                 <div class="tabla-scroll">
                     <table id="tablaVentasPorDia">
                         <thead>
@@ -1052,14 +1542,14 @@
                             </tr>
                         </thead>
                         <tbody id="listaVentasPorDia">
-                            <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos de días anteriores.</td></tr>
+                            <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos de días anteriores.</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <div class="form-section col" style="border-left: 4px solid var(--success); margin-bottom: 0; min-width: 280px;">
-                <h3 style="color: var(--success); margin-top:0;">📆 Ventas y Ganancias por Mes</h3>
+            <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                <h3 style="margin-top:0;">📆 Ventas y Ganancias por Mes</h3>
                 <div class="tabla-scroll">
                     <table id="tablaVentasPorMes">
                         <thead>
@@ -1070,15 +1560,15 @@
                             </tr>
                         </thead>
                         <tbody id="listaVentasPorMes">
-                            <tr><td colspan="3" style="text-align:center; color:#777;">No hay registros históricos mensuales.</td></tr>
+                            <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos mensuales.</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--warning-text);">
-            <h3 style="color: var(--warning-text); margin-top:0;">⚠️ Próximos a Vencer (&le; 90 días)</h3>
+        <div class="form-section">
+            <h3 style="margin-top:0;">⚠️ Próximos a Vencer (&le; 90 días)</h3>
             <div class="tabla-scroll">
                 <table id="tablaProximosVencer">
                     <thead>
@@ -1089,17 +1579,17 @@
                         </tr>
                     </thead>
                     <tbody id="listaProximosVencer">
-                        <tr><td colspan="3" style="text-align:center; color:#777;">No hay productos próximos a vencer. 🎉</td></tr>
+                        <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay productos próximos a vencer. 🎉</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
-            <div class="form-section col" style="border-left: 4px solid var(--danger); margin-bottom: 0; min-width: 280px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
-                    <h3 style="color: var(--danger); margin:0; font-size: 1rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
-                    <button class="btn" style="background-color: var(--success); width: auto; padding: 6px 10px; font-size: 0.75rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
+        <div class="row" style="gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+            <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+                    <h3 style="margin:0; font-size: 0.9rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
+                    <button class="btn" style="background-color: #374151; border-color:#1F2937; width: auto; padding: 5px 9px; font-size: 0.74rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
                 </div>
                 <div class="tabla-scroll">
                     <table id="tablaAgotados">
@@ -1115,8 +1605,8 @@
                 </div>
             </div>
 
-            <div class="form-section col" style="border-left: 4px solid var(--success); margin-bottom: 0; min-width: 280px;">
-                <h3 style="color: var(--success); margin-top:0; font-size: 1rem;">🔥 Productos Más Vendidos</h3>
+            <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                <h3 style="margin-top:0; font-size: 0.9rem;">🔥 Productos Más Vendidos</h3>
                 <div class="tabla-scroll">
                     <table id="tablaMasVendidos">
                         <thead>
@@ -1132,30 +1622,30 @@
             </div>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--warning-text); background: #FFF8E1;">
+        <div class="form-section" style="background: var(--win-subtle);">
             <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
-                <h3 style="color: var(--warning-text); margin:0; font-size: 1rem;">🏷️ Campañas: Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.85rem;">▼</span></h3>
-                <button class="btn" style="background-color: var(--warning-text); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
+                <h3 style="margin:0; font-size: 0.9rem;">🏷️ Campañas: Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.8rem;">▼</span></h3>
+                <button class="btn" style="background-color: #4B5563; border-color:#374151; width: auto; padding: 5px 10px; font-size: 0.76rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
             </div>
 
-            <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 10px; border-top: 1px dashed #d08800; padding-top: 10px;">
-                <p style="font-size: 0.82rem; color: #555; margin-top: 0;">Sugiere precios de recuperación para productos próximos a vencer y prepara el mensaje de WhatsApp.</p>
-                <div id="resultadoOfertasContainer" style="margin-top: 8px; background: white; padding: 12px; border-radius: 6px; display: none; border: 1px solid var(--border);">
+            <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 8px; border-top: 1px dashed var(--win-border-strong); padding-top: 8px;">
+                <p style="font-size: 0.78rem; color: var(--muted); margin-top: 0;">Sugiere precios de recuperación para productos próximos a vencer y prepara el mensaje de WhatsApp.</p>
+                <div id="resultadoOfertasContainer" style="margin-top: 6px; background: #FFFFFF; padding: 10px; border-radius: 2px; display: none; border: 1px solid var(--win-border);">
                     <div id="contenidoOfertasTexto"></div>
-                    <button class="btn" style="background-color: #25D366; margin-top: 10px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
+                    <button class="btn" style="background-color: #1F2937; border-color:#111827; margin-top: 8px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
                 </div>
             </div>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid #546E7A; background: #F5F7F8;">
+        <div class="form-section" style="background: var(--win-subtle);">
             <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionGananciaUnitaria()">
-                <h3 style="color: #37474F; margin:0; font-size: 1rem;">💰 Consulta Secundaria: Ganancia Unitaria por Producto <span id="iconoFlechaGananciaUnit" style="font-size: 0.85rem;">▼</span></h3>
-                <span style="font-size: 0.75rem; color: #607D8B; font-weight: bold;">Expandir</span>
+                <h3 style="margin:0; font-size: 0.9rem;">💰 Consulta Secundaria: Ganancia Unitaria por Producto <span id="iconoFlechaGananciaUnit" style="font-size: 0.8rem;">▼</span></h3>
+                <span style="font-size: 0.74rem; color: var(--muted); font-weight: 600;">Expandir</span>
             </div>
 
-            <div id="cuerpoGananciaUnitaria" style="display: none; margin-top: 10px; border-top: 1px dashed #B0BEC5; padding-top: 10px;">
+            <div id="cuerpoGananciaUnitaria" style="display: none; margin-top: 8px; border-top: 1px dashed var(--win-border-strong); padding-top: 8px;">
                 <div class="search-box">
-                    <input type="text" id="buscadorGananciaProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="filtrarGananciaPorProducto()" style="background: white;">
+                    <input type="text" id="buscadorGananciaProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="filtrarGananciaPorProducto()" style="background: #FFFFFF;">
                 </div>
                 <div class="tabla-scroll">
                     <table id="tablaGananciaProductos">
@@ -1175,82 +1665,82 @@
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
 
-    <!-- PESTAÑA 5: AJUSTES (SUCURSALES, PIN Y RESPALDO) -->
     <div id="tab-configuracion" class="tab-content">
-        <div class="form-section" style="border-left: 4px solid var(--accent);">
-            <h3 style="color: var(--primary);">🏪 Administrar Sucursales de la Farmacia</h3>
-            <p style="font-size: 0.85rem; color: #666; text-align: center;">Agrega o elimina sucursales para organizar inventario, ventas y reportes por local. Al eliminar una sucursal de prueba, puedes vaciar también sus datos en Firebase (requiere PIN de administrador).</p>
-            <div class="form-group" style="margin-top: 12px;">
+        <div class="form-section">
+            <h3>🏪 Administrar Sucursales</h3>
+            <p style="font-size: 0.8rem; color: var(--muted); text-align: center;">Agrega o elimina sucursales para organizar inventario, ventas y reportes por local. Al eliminar una sucursal de prueba, puedes vaciar también sus datos en Firebase (requiere PIN de administrador).</p>
+            <div class="form-group" style="margin-top: 10px;">
                 <label for="nuevaNombreSucursal">Nombre de la Nueva Sucursal:</label>
                 <input type="text" id="nuevaNombreSucursal" placeholder="Ej. PRUEBA - Temporal">
             </div>
             <button class="btn" style="background-color: var(--primary);" onclick="agregarNuevaSucursal()">➕ Agregar y Activar Sucursal</button>
 
-            <div style="margin-top: 16px; padding-top: 12px; border-top: 1px dashed #ccc;">
+            <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--win-border-strong);">
                 <label for="selectorEliminarSucursal" style="color: var(--danger);">🗑️ Eliminar Sucursal Existente (requiere PIN Admin):</label>
-                <select id="selectorEliminarSucursal" style="background: white; margin-bottom: 8px;">
-                    <option value="Farmacia FarmApp POS - Principal">Farmacia FarmApp POS - Principal</option>
+                <select id="selectorEliminarSucursal" style="background: #FFFFFF; margin-bottom: 6px;">
+                    <option value="FarmApp POS Pro - Principal">FarmApp POS Pro - Principal</option>
                 </select>
-                <button class="btn" style="background-color: var(--danger);" onclick="eliminarSucursal()">🗑️ Eliminar Sucursal Seleccionada</button>
+                <button class="btn" style="background-color: var(--danger); border-color:#7F1D1D;" onclick="eliminarSucursal()">🗑️ Eliminar Sucursal Seleccionada</button>
             </div>
         </div>
 
-        <!-- NUEVA SECCIÓN: LIMPIEZA ANUAL DE REPORTES PARA AHORRAR LECTURAS EN FIREBASE -->
-        <div class="form-section" style="border-left: 4px solid var(--danger); background: #FFF9F9; margin-top: 15px;">
-            <h3 style="color: var(--danger);">🧹 Eliminar Historial de Reportes Anual (Ahorro de Lecturas Firebase)</h3>
-            <p style="font-size: 0.85rem; color: #555; text-align: center;">
+        <div class="form-section" style="background: var(--win-subtle); margin-top: 10px;">
+            <h3>🧹 Eliminar Historial de Reportes Anual (Ahorro de Lecturas Firebase)</h3>
+            <p style="font-size: 0.8rem; color: var(--muted); text-align: center;">
                 Elimina los registros de ventas de un año cerrado en la colección <strong>ventas_farmacia</strong> (campo <strong>fecha</strong>) para reducir el consumo de lecturas diarias en Firestore. Se descargará un respaldo en Excel antes de borrar.
             </p>
 
-            <div class="row" style="margin-top: 12px;">
+            <div class="row" style="margin-top: 10px;">
                 <div class="form-group col">
                     <label for="selectorAnioLimpieza">Año a eliminar (YYYY):</label>
-                    <input type="number" id="selectorAnioLimpieza" min="2020" max="2099" placeholder="Ej. 2025" style="background: white; font-weight: bold;">
+                    <input type="number" id="selectorAnioLimpieza" min="2020" max="2099" placeholder="Ej. 2025" style="background: #FFFFFF; font-weight: 600;">
                 </div>
                 <div class="form-group col">
                     <label for="alcanceLimpiezaAnual">Sucursal a limpiar:</label>
-                    <select id="alcanceLimpiezaAnual" style="background: white; font-weight: bold;">
+                    <select id="alcanceLimpiezaAnual" style="background: #FFFFFF; font-weight: 600;">
                         <option value="ACTUAL">Solo la sucursal activa</option>
                         <option value="TODAS">Todas las sucursales</option>
                     </select>
                 </div>
             </div>
 
-            <div id="resumenPrevioLimpiezaAnual" style="font-size: 0.82rem; color: #444; background: #fff; border: 1px solid #f5c6cb; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px;">
+            <div id="resumenPrevioLimpiezaAnual" style="font-size: 0.78rem; color: var(--text); background: #FFFFFF; border: 1px solid var(--win-border); padding: 6px 8px; border-radius: 2px; margin-bottom: 6px;">
                 📊 Selecciona un año para ver cuántos registros de ventas existen en memoria.
             </div>
 
-            <button type="button" class="btn" id="btnEliminarHistorialAnual" style="background-color: var(--danger);" onclick="eliminarHistorialReportesAnual()">
+            <button type="button" class="btn" id="btnEliminarHistorialAnual" style="background-color: var(--danger); border-color:#7F1D1D;" onclick="eliminarHistorialReportesAnual()">
                 🗑️ Respaldar en Excel y Eliminar Historial Anual
             </button>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--primary);">
-            <h3 style="color: var(--primary);">🔑 Cambiar Contraseña / PIN de Administrador</h3>
-            <p style="font-size: 0.85rem; color: #666; text-align: center;">Actualiza el código PIN necesario para acceder al panel de inventario, reportes y eliminar sucursales.</p>
+        <div class="form-section">
+            <h3>🔑 Cambiar Contraseña / PIN de Administrador</h3>
+            <p style="font-size: 0.8rem; color: var(--muted); text-align: center;">Actualiza el código PIN necesario para acceder al panel de inventario, reportes y eliminar sucursales.</p>
 
-            <div class="form-group" style="margin-top: 15px;">
+            <div class="form-group" style="margin-top: 10px;">
                 <label for="nuevoPinAdmin">Nuevo PIN de Administrador:</label>
-                <input type="password" id="nuevoPinAdmin" placeholder="Ej. 5678" style="text-align: center; font-size: 1.2rem;">
+                <input type="password" id="nuevoPinAdmin" placeholder="Ej. 5678" style="text-align: center; font-size: 1.1rem;">
             </div>
 
             <button class="btn" style="background-color: var(--primary);" onclick="actualizarPinAdmin()">💾 Guardar Nuevo PIN en la Nube</button>
         </div>
 
-        <div class="form-section" style="border-left: 4px solid var(--success); margin-top: 15px;">
-            <h3 style="color: var(--success);">💾 Respaldo de Inventario</h3>
-            <p style="font-size: 0.85rem; color: #666; text-align: center;">Descarga o carga una copia de seguridad en formato JSON de tus productos.</p>
-            <button class="btn" style="background-color: var(--success);" onclick="descargarRespaldoInventario()">📥 Descargar Respaldo de Productos</button>
+        <div class="form-section" style="margin-top: 10px;">
+            <h3>💾 Respaldo de Inventario</h3>
+            <p style="font-size: 0.8rem; color: var(--muted); text-align: center;">Descarga o carga una copia de seguridad en formato JSON de tus productos.</p>
+            <button class="btn" style="background-color: #1F2937; border-color:#111827;" onclick="descargarRespaldoInventario()">📥 Descargar Respaldo de Productos</button>
 
-            <div style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
-                <label for="archivoRespaldo" style="font-size: 0.85rem; color: #333;">Subir archivo de respaldo (.json):</label>
-                <input type="file" id="archivoRespaldo" accept=".json" style="margin-top: 5px; font-size: 0.8rem;">
-                <button class="btn" id="btnCargarRespaldo" style="background-color: #EF6C00; margin-top: 8px;" onclick="cargarRespaldoInventario()">📤 Restaurar / Cargar Respaldo</button>
+            <div style="margin-top: 10px; border-top: 1px dashed var(--win-border-strong); padding-top: 8px;">
+                <label for="archivoRespaldo" style="font-size: 0.8rem; color: var(--text);">Subir archivo de respaldo (.json):</label>
+                <input type="file" id="archivoRespaldo" accept=".json" style="margin-top: 4px; font-size: 0.78rem;">
+                <button class="btn" id="btnCargarRespaldo" style="background-color: #4B5563; border-color:#374151; margin-top: 6px;" onclick="cargarRespaldoInventario()">📤 Restaurar / Cargar Respaldo</button>
             </div>
         </div>
 
         <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
     </div>
+
+    <div id="syncStatus">🔄 Conectando en línea con los servidores...</div>
 </div>
 
 <script type="module">
@@ -1303,11 +1793,11 @@
     } catch (err) {
         console.error("Error al inicializar Firebase:", err);
         document.getElementById('syncStatus').innerHTML = "❌ Sin conexión en línea";
-        document.getElementById('syncStatus').style.background = "#FFEBEE";
-        document.getElementById('syncStatus').style.color = "#C62828";
+        document.getElementById('syncStatus').style.background = "#FEE4E2";
+        document.getElementById('syncStatus').style.color = "#B42318";
     }
 
-    const SUCURSAL_DEFAULT = "Farmacia FarmApp POS - Principal";
+    const SUCURSAL_DEFAULT = "FarmApp POS Pro - Principal";
     const CLAVE_VENTAS_PENDIENTES = "farmapp_ventas_pendientes_v1";
     const CLAVE_SUCURSALES_CACHE = "farmapp_sucursales_cache_v1";
     const CLAVE_CLIENTES_CACHE = "farmapp_clientes_cache_v1";
@@ -1331,6 +1821,8 @@
     const LIMITE_FILAS_TABLA = 200;
     let limiteActualInventario = LIMITE_FILAS_TABLA;
     let limiteActualVentas = LIMITE_FILAS_TABLA;
+    let listaVentasActualMostrada = [];
+    let indiceSeleccionVenta = 0;
 
     let clientesGlobal = [];
     let clienteSeleccionadoVenta = {
@@ -1365,6 +1857,53 @@
     let timeoutEnfriamiento = null;
     let audioCtxBeep = null;
 
+    window.abrirMenuHamburguesa = function() {
+        const drawer = document.getElementById('drawerMenu');
+        const backdrop = document.getElementById('drawerBackdrop');
+        if (drawer) drawer.classList.add('abierto');
+        if (backdrop) backdrop.classList.add('abierto');
+    };
+
+    window.cerrarMenuHamburguesa = function() {
+        const drawer = document.getElementById('drawerMenu');
+        const backdrop = document.getElementById('drawerBackdrop');
+        if (drawer) drawer.classList.remove('abierto');
+        if (backdrop) backdrop.classList.remove('abierto');
+    };
+
+    window.alternarMenuHamburguesa = function() {
+        const drawer = document.getElementById('drawerMenu');
+        if (!drawer) return;
+        if (drawer.classList.contains('abierto')) {
+            window.cerrarMenuHamburguesa();
+        } else {
+            window.abrirMenuHamburguesa();
+        }
+    };
+
+    window.seleccionarModuloDesdeMenu = function(pestaña) {
+        window.cerrarMenuHamburguesa();
+        window.cambiarPestaña(pestaña);
+    };
+
+    function actualizarIndicadorModulo(pestaña) {
+        const mapaEtiquetas = {
+            ventas: "🛒 Caja / Ventas",
+            inventario: "📦 Inventario",
+            clientes: "👥 Clientes",
+            reportes: "📊 Reportes y Corte",
+            configuracion: "⚙️ Sucursales y Ajustes"
+        };
+        const pill = document.getElementById('indicadorVistaActual');
+        if (pill) {
+            pill.innerText = mapaEtiquetas[pestaña] || "🛒 Caja / Ventas";
+        }
+        const btnRapidoVentas = document.getElementById('btnIrRapidoVentas');
+        if (btnRapidoVentas) {
+            btnRapidoVentas.style.display = pestaña === 'ventas' ? 'none' : 'inline-block';
+        }
+    }
+
     function actualizarEstadoAuthUI(user) {
         const estadoModal = document.getElementById('estadoAuthModal');
         const indicadorCabecera = document.getElementById('indicadorUsuarioAuth');
@@ -1373,8 +1912,8 @@
         if (user && user.email) {
             if (estadoModal) {
                 estadoModal.innerText = `✅ Sesión activa: ${user.email}`;
-                estadoModal.style.background = "#E8F5E9";
-                estadoModal.style.color = "#2E7D32";
+                estadoModal.style.background = "#E6F0E6";
+                estadoModal.style.color = "#1E4620";
             }
             if (indicadorCabecera) {
                 indicadorCabecera.innerText = `👤 ${user.email}`;
@@ -1385,8 +1924,8 @@
         } else {
             if (estadoModal) {
                 estadoModal.innerText = "🔒 Sesión Firebase Auth: No iniciada";
-                estadoModal.style.background = "#FFF3E0";
-                estadoModal.style.color = "#E65100";
+                estadoModal.style.background = "#FEF0C7";
+                estadoModal.style.color = "#93370D";
             }
             if (indicadorCabecera) {
                 indicadorCabecera.innerText = "";
@@ -1451,6 +1990,7 @@
             if (unsubscribeVentas) { unsubscribeVentas(); unsubscribeVentas = null; }
             if (unsubscribeClientes) { unsubscribeClientes(); unsubscribeClientes = null; }
             listenersIniciados = false;
+            window.cerrarMenuHamburguesa();
             const modal = document.getElementById('modalPin');
             if (modal) modal.style.display = 'flex';
         } catch (err) {
@@ -1471,6 +2011,10 @@
         if (pin === pinActualSistema) {
             const modal = document.getElementById('modalPin');
             if (modal) modal.style.display = 'none';
+            const grupoAdmin = document.getElementById('grupoAdminMenu');
+            const btnInv = document.getElementById('btnTabInv');
+            if (grupoAdmin) grupoAdmin.style.display = 'block';
+            if (btnInv) btnInv.style.display = 'flex';
         } else {
             alert("PIN incorrecto.");
         }
@@ -1479,13 +2023,12 @@
     window.entrarComoCajero = function() {
         const modal = document.getElementById('modalPin');
         if (modal) modal.style.display = 'none';
+        window.cerrarMenuHamburguesa();
         const btnInv = document.getElementById('btnTabInv');
-        const btnRep = document.getElementById('btnTabRep');
-        const btnConf = document.getElementById('btnTabConf');
+        const grupoAdmin = document.getElementById('grupoAdminMenu');
         const btnSalirAuth = document.getElementById('btnCerrarSesionAuth');
         if (btnInv) btnInv.style.display = 'none';
-        if (btnRep) btnRep.style.display = 'none';
-        if (btnConf) btnConf.style.display = 'none';
+        if (grupoAdmin) grupoAdmin.style.display = 'none';
         if (btnSalirAuth) btnSalirAuth.style.display = 'none';
         window.cambiarPestaña('ventas');
     };
@@ -1788,7 +2331,7 @@
             : clientesGlobal;
 
         if (listaFiltrada.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">No se encontraron clientes.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No se encontraron clientes.</td></tr>`;
             return;
         }
 
@@ -1883,8 +2426,8 @@
 
         if (!navigator.onLine) {
             statusDiv.innerHTML = `📴 Sin conexión · ${sucursalActual}: ${cantSucursal} prod. | Nube: ${cantNube} prod.${sufijoPend}`;
-            statusDiv.style.background = "#FFF3E0";
-            statusDiv.style.color = "#E65100";
+            statusDiv.style.background = "#FEF0C7";
+            statusDiv.style.color = "#93370D";
         } else if (mensajeExtra) {
             statusDiv.innerHTML = `${mensajeExtra}${sufijoPend}`;
         }
@@ -1952,8 +2495,8 @@
         const statusDiv = document.getElementById('syncStatus');
         if (statusDiv && navigator.onLine) {
             statusDiv.innerHTML = `✅ En línea · ${sucursalActual}: ${inventarioGlobal.length.toLocaleString()} prod. | Total nube: ${inventarioCompletoNube.length.toLocaleString()} prod.${sufijoPend}`;
-            statusDiv.style.background = "#E8F5E9";
-            statusDiv.style.color = "#2E7D32";
+            statusDiv.style.background = "#E6F0E6";
+            statusDiv.style.color = "#1E4620";
         }
     }
 
@@ -2273,8 +2816,8 @@
             if (!cargarInventarioDesdeCacheLocal(sucursalActual)) {
                 const statusDiv = document.getElementById('syncStatus');
                 statusDiv.innerHTML = `⚠️ Sin conexión en línea · ${sucursalActual}: 0 prod. | Total nube: 0 prod.`;
-                statusDiv.style.background = "#FFEBEE";
-                statusDiv.style.color = "#C62828";
+                statusDiv.style.background = "#FEE4E2";
+                statusDiv.style.color = "#B42318";
             }
         });
     }
@@ -2348,7 +2891,7 @@
             inventarioReporteFiltrado = filtrarInventarioPorSucursalDesdeCompleta(sucursalReporteFiltro);
         } else if (sucursalReporteFiltro === sucursalActual) {
             inventarioReporteFiltrado = inventarioGlobal;
-        } else {
+        } else if (!inventarioReporteFiltrado || inventarioReporteFiltrado.length === 0) {
             const cachedRep = leerCacheInventarioLocal(sucursalReporteFiltro);
             inventarioReporteFiltrado = cachedRep.map(raw => {
                 const sucursalNorm = normalizarSucursalDoc(raw);
@@ -2607,9 +3150,6 @@
         }
     }
 
-    // =========================================================================
-    // ELIMINAR HISTORIAL DE REPORTES ANUAL (PARA AHORRAR LECTURAS EN FIREBASE)
-    // =========================================================================
     function inicializarControlesLimpiezaAnual() {
         const inputAnio = document.getElementById('selectorAnioLimpieza');
         const selAlcance = document.getElementById('alcanceLimpiezaAnual');
@@ -2824,6 +3364,23 @@
             total += (Number(carrito[i].precio) || 0) * (Number(carrito[i].cantidadReq) || 0);
         }
         return total;
+    }
+
+    window.asignarEfectivoRapido = function(valor) {
+        const inputEf = document.getElementById('montoEfectivo');
+        if (!inputEf) return;
+        const total = calcularTotalCarritoNumerico();
+        if (total <= 0) {
+            alert("Agrega al menos un producto al ticket primero.");
+            return;
+        }
+        if (valor === 'exacto') {
+            inputEf.value = total.toFixed(2);
+        } else {
+            inputEf.value = Number(valor).toFixed(2);
+        }
+        calcularVuelto();
+        inputEf.focus();
     }
 
     window.manejarEnterEfectivo = function(event) {
@@ -3269,7 +3826,7 @@
         }));
 
         const prompt = [
-            `Consulta clínica o síntoma en mostrador de farmacia: "${consultaClinica}".`,
+            `Consulta clínica o síntoma en mostrador: "${consultaClinica}".`,
             `A continuación tienes productos vigentes (no vencidos) y con stock > 0, incluyendo su campo "usosClinicos":`,
             JSON.stringify(catalogoReducido),
             `Selecciona hasta 8 productos del catálogo adecuados para "${consultaClinica}", dando prioridad a "usosClinicos" y "nombre".`,
@@ -3372,7 +3929,7 @@
 
         if (!items || items.length === 0) {
             if (barra) barra.style.display = "none";
-            cont.innerHTML = `<div style="font-size:0.82rem; color:#777; padding:6px;">No se encontraron productos vigentes con stock relacionados con esa enfermedad o síntoma en ${sucursalActual}.</div>`;
+            cont.innerHTML = `<div style="font-size:0.8rem; color:var(--muted); padding:6px;">No se encontraron productos vigentes con stock relacionados con esa enfermedad o síntoma en ${sucursalActual}.</div>`;
             return;
         }
 
@@ -3381,7 +3938,7 @@
         const fragment = document.createDocumentFragment();
         items.slice(0, 8).forEach(({ prod, diasRestantes, precioUnidad, stockTexto, motivoBreve, alertaMostrador }) => {
             const card = document.createElement("div");
-            card.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff; border:1px solid #d0d7de; border-radius:8px; padding:8px 10px; margin-bottom:6px;";
+            card.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px; background:#FFFFFF; border:1px solid #8C96A2; border-radius:2px; padding:7px 9px; margin-bottom:5px;";
 
             const badgeDias = diasRestantes <= 90
                 ? `<span class="badge-warning">Vence en ${diasRestantes}d (${prod.vencimiento})</span>`
@@ -3389,26 +3946,26 @@
 
             const alertaFinal = alertaMostrador || evaluarAlertaControlMostrador(prod);
             const alertaHtml = alertaFinal
-                ? `<div style="margin-top:3px;"><span class="badge-danger" style="font-size:0.72rem;">🛡️ ${alertaFinal}</span></div>`
+                ? `<div style="margin-top:3px;"><span class="badge-danger" style="font-size:0.7rem;">🛡️ ${alertaFinal}</span></div>`
                 : "";
 
             const motivoHtml = motivoBreve
-                ? `<div style="font-size:0.76rem; color:#444; margin-top:2px;">💡 ${motivoBreve}</div>`
+                ? `<div style="font-size:0.74rem; color:#374151; margin-top:2px;">💡 ${motivoBreve}</div>`
                 : "";
 
             const alertaEscapada = escaparJsString(alertaFinal);
 
             card.innerHTML = `
                 <div style="flex:1; min-width:0;">
-                    <div><strong>${prod.nombre}</strong> — <strong style="color:var(--success);">Q${precioUnidad.toFixed(2)}</strong></div>
-                    <div style="font-size:0.76rem; color:#555; margin-top:2px;">
+                    <div><strong>${prod.nombre}</strong> — <strong style="color:var(--primary-dark);">Q${precioUnidad.toFixed(2)}</strong></div>
+                    <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">
                         Stock: <strong>${stockTexto}</strong> | 📍 ${prod.estante || "General"} ${badgeDias}
                     </div>
                     ${alertaHtml}
                     ${motivoHtml}
                 </div>
                 <div style="flex:0 0 auto;">
-                    <button type="button" class="btn-sell" style="padding:7px 10px; width:auto;" onclick="agregarSugerenciaConControl('${prod.id}', 'Unidad', '${alertaEscapada}')">+ Agregar</button>
+                    <button type="button" class="btn-sell" style="padding:6px 10px; width:auto;" onclick="agregarSugerenciaConControl('${prod.id}', 'Unidad', '${alertaEscapada}')">+ Agregar</button>
                 </div>
             `;
             fragment.appendChild(card);
@@ -3531,7 +4088,7 @@
             lblDiferencia.style.color = "var(--success)";
         } else if (diferencia > 0) {
             lblDiferencia.innerText = `+Q${diferencia.toFixed(2)} (Sobrante en caja)`;
-            lblDiferencia.style.color = "var(--primary)";
+            lblDiferencia.style.color = "var(--primary-dark)";
         } else {
             lblDiferencia.innerText = `-Q${Math.abs(diferencia).toFixed(2)} (Faltante en caja ⚠️)`;
             lblDiferencia.style.color = "var(--danger)";
@@ -3717,26 +4274,27 @@
     }
 
     window.cambiarPestaña = async function(pestaña) {
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.drawer-nav-btn').forEach(btn => btn.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
         actualizarEtiquetasSucursal();
+        actualizarIndicadorModulo(pestaña);
 
         if (pestaña === 'inventario') {
-            document.getElementById('btnTabInv').classList.add('active');
-            document.getElementById('tab-inventario').classList.add('active');
+            document.getElementById('btnTabInv')?.classList.add('active');
+            document.getElementById('tab-inventario')?.classList.add('active');
             renderizarInventario(inventarioGlobal);
             actualizarResumenInventario(inventarioGlobal);
         } else if (pestaña === 'ventas') {
-            document.getElementById('btnTabVentas').classList.add('active');
-            document.getElementById('tab-ventas').classList.add('active');
+            document.getElementById('btnTabVentas')?.classList.add('active');
+            document.getElementById('tab-ventas')?.classList.add('active');
             renderizarVentas(inventarioGlobal);
         } else if (pestaña === 'clientes') {
-            document.getElementById('btnTabClientes').classList.add('active');
-            document.getElementById('tab-clientes').classList.add('active');
+            document.getElementById('btnTabClientes')?.classList.add('active');
+            document.getElementById('tab-clientes')?.classList.add('active');
             renderizarDirectorioClientes();
         } else if (pestaña === 'reportes') {
-            document.getElementById('btnTabRep').classList.add('active');
-            document.getElementById('tab-reportes').classList.add('active');
+            document.getElementById('btnTabRep')?.classList.add('active');
+            document.getElementById('tab-reportes')?.classList.add('active');
             if (inventarioCompletoNube.length > 0) {
                 inventarioReporteFiltrado = filtrarInventarioPorSucursalDesdeCompleta(sucursalReporteFiltro);
             } else if (sucursalReporteFiltro === sucursalActual) {
@@ -3766,8 +4324,8 @@
             renderizarReportesDiariosYMensuales(ventasHistoricasGlobal);
             reportesDesactualizados = false;
         } else if (pestaña === 'configuracion') {
-            document.getElementById('btnTabConf').classList.add('active');
-            document.getElementById('tab-configuracion').classList.add('active');
+            document.getElementById('btnTabConf')?.classList.add('active');
+            document.getElementById('tab-configuracion')?.classList.add('active');
             inicializarControlesLimpiezaAnual();
         }
     }
@@ -4027,7 +4585,7 @@
         let total = 0;
 
         if (carrito.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#777;">El carrito está vacío</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">El carrito está vacío</td></tr>`;
             document.getElementById('totalCarrito').innerText = "Q0.00";
             document.getElementById('textoVuelto').innerText = "Q0.00";
             return;
@@ -4039,11 +4597,11 @@
             total += subtotal;
             const esCaja = item.presentacionVenta === 'Caja';
             const unidadTexto = esCaja ? ' caja(s)' : ' u.';
-            const detalleFraccion = esCaja ? ` <small style="color:#0D47A1;">(${item.cantidadReq * item.factorUnidades} u.)</small>` : '';
+            const detalleFraccion = esCaja ? ` <small style="color:var(--primary-dark);">(${item.cantidadReq * item.factorUnidades} u.)</small>` : '';
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${item.nombre}</strong> <span style="font-size:0.72rem; color:${esCaja ? '#0D47A1' : '#2E7D32'};">[${item.presentacionVenta}]</span><br><small>Q${item.precio.toFixed(2)} c/${esCaja ? 'caja' : 'u.'}</small></td>
+                <td><strong>${item.nombre}</strong> <span style="font-size:0.72rem; color:${esCaja ? 'var(--primary-dark)' : 'var(--text)'};">[${item.presentacionVenta}]</span><br><small>Q${item.precio.toFixed(2)} c/${esCaja ? 'caja' : 'u.'}</small></td>
                 <td>
                     <button onclick="cambiarCantidadCarrito(${index}, -1)">-</button>
                     <strong>${item.cantidadReq}${unidadTexto}</strong>${detalleFraccion}
@@ -4069,7 +4627,7 @@
         const textoVuelto = document.getElementById('textoVuelto');
         if (efectivo >= total) {
             textoVuelto.innerText = `Q${vuelto.toFixed(2)}`;
-            textoVuelto.style.color = "var(--success)";
+            textoVuelto.style.color = "var(--primary-dark)";
         } else {
             textoVuelto.innerText = "Falta efectivo";
             textoVuelto.style.color = "var(--danger)";
@@ -4234,6 +4792,10 @@
                 } catch (printErr) {
                     console.warn("Error al abrir impresión:", printErr);
                 }
+                const busqVentas = document.getElementById('buscadorVentas');
+                if (busqVentas && document.getElementById('tab-ventas')?.classList.contains('active')) {
+                    busqVentas.focus();
+                }
             }, 100);
         }
 
@@ -4381,7 +4943,7 @@
             htmlSalida += `<div style="margin-bottom: 8px; border-bottom: 1px dashed #ccc; padding-bottom: 5px;">`;
             htmlSalida += `<strong>${p.nombre}</strong> (Stock: ${formatearStockDetallado(p)})<br>`;
             htmlSalida += `<small>Vence: ${p.vencimiento} (${dias} días) | Precio normal u.: Q${precioOriginal.toFixed(2)}</small><br>`;
-            htmlSalida += `<span style="color: var(--success); font-weight: bold;">👉 Precio de Oferta Sugerido (u.): Q${precioSugeridoOferta}</span>`;
+            htmlSalida += `<span style="color: var(--primary-dark); font-weight: 600;">👉 Precio de Oferta Sugerido (u.): Q${precioSugeridoOferta}</span>`;
             htmlSalida += `</div>`;
 
             textoWhatsApp += `💊 *${p.nombre}*\n• Stock disponible: ${formatearStockDetallado(p)}\n• Vence el: ${p.vencimiento}\n• 💥 *¡Precio de Oferta (u.): Q${precioSugeridoOferta}!* (Antes Q${precioOriginal.toFixed(2)})\n\n`;
@@ -4484,7 +5046,7 @@
         let htmlTabla = `
             <table style="width:100%; border-collapse: collapse; font-size: 11px;">
                 <thead>
-                    <tr style="background-color: #0D47A1; color: white;">
+                    <tr style="background-color: #2B3648; color: white;">
                         <th style="padding: 6px; border: 1px solid #ddd;">Fecha</th>
                         <th style="padding: 6px; border: 1px solid #ddd;">Productos Vendidos</th>
                         <th style="padding: 6px; border: 1px solid #ddd;">Venta Total</th>
@@ -4507,7 +5069,7 @@
                     <td style="padding: 6px; border: 1px solid #ddd; font-weight: bold;">${dia}</td>
                     <td style="padding: 6px; border: 1px solid #ddd;">${listaProdTexto.join('<br>')}</td>
                     <td style="padding: 6px; border: 1px solid #ddd;">Q${data.totalVenta.toFixed(2)}</td>
-                    <td style="padding: 6px; border: 1px solid #ddd; color: #2E7D32; font-weight: bold;">Q${data.totalGanancia.toFixed(2)}</td>
+                    <td style="padding: 6px; border: 1px solid #ddd; color: #084298; font-weight: bold;">Q${data.totalGanancia.toFixed(2)}</td>
                 </tr>
             `;
         });
@@ -4551,7 +5113,7 @@
         let htmlTabla = `
             <table style="width:100%; border-collapse: collapse; font-size: 11px;">
                 <thead>
-                    <tr style="background-color: #2E7D32; color: white;">
+                    <tr style="background-color: #1F2937; color: white;">
                         <th style="padding: 6px; border: 1px solid #ddd;">Mes / Año</th>
                         <th style="padding: 6px; border: 1px solid #ddd;">Productos Vendidos</th>
                         <th style="padding: 6px; border: 1px solid #ddd;">Venta Total</th>
@@ -4574,7 +5136,7 @@
                     <td style="padding: 6px; border: 1px solid #ddd; font-weight: bold;">${mes}</td>
                     <td style="padding: 6px; border: 1px solid #ddd;">${listaProdTexto.join('<br>')}</td>
                     <td style="padding: 6px; border: 1px solid #ddd;">Q${data.totalVenta.toFixed(2)}</td>
-                    <td style="padding: 6px; border: 1px solid #ddd; color: #2E7D32; font-weight: bold;">Q${data.totalGanancia.toFixed(2)}</td>
+                    <td style="padding: 6px; border: 1px solid #ddd; color: #084298; font-weight: bold;">Q${data.totalGanancia.toFixed(2)}</td>
                 </tr>
             `;
         });
@@ -4695,7 +5257,7 @@
     function renderizarInventario(lista) {
         const tbody = document.getElementById('listaInventario');
         if (lista.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#777;">No hay productos registrados en ${sucursalActual}.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No hay productos registrados en ${sucursalActual}.</td></tr>`;
             return;
         }
 
@@ -4706,11 +5268,11 @@
             const estado = calcularEstado(p.vencimiento, p.cantidad);
             const info = obtenerPreciosYFactorProducto(p);
             const infoEmpaque = info.tieneVentaPorCaja
-                ? `${formatearStockDetallado(p)} <br><small style="color:#555;">Caja de ${info.unidPorCaja} u.</small>`
+                ? `${formatearStockDetallado(p)} <br><small style="color:var(--muted);">Caja de ${info.unidPorCaja} u.</small>`
                 : `Unid: ${p.cantidad}`;
             const provTexto = p.proveedor ? ` | 🏢 ${p.proveedor}` : '';
             const usosBadge = p.usosClinicos
-                ? `<br><small style="color:#2E7D32;">🩺 ${p.usosClinicos}</small>`
+                ? `<br><small style="color:var(--primary-dark);">🩺 ${p.usosClinicos}</small>`
                 : '';
             const unidCaja = info.unidPorCaja;
             const provSeguro = escaparJsString(p.proveedor || '');
@@ -4718,13 +5280,13 @@
             const usosSeguro = escaparJsString(p.usosClinicos || '');
 
             const preciosHtml = info.tieneVentaPorCaja
-                ? `Caja: <strong>Q${info.precioCaja.toFixed(2)}</strong><br><small style="color:#0D47A1;">Unid: Q${info.precioUnidad.toFixed(2)}</small>`
+                ? `Caja: <strong>Q${info.precioCaja.toFixed(2)}</strong><br><small style="color:var(--primary-dark);">Unid: Q${info.precioUnidad.toFixed(2)}</small>`
                 : `V: <strong>Q${info.precioUnidad.toFixed(2)}</strong> <small>(u.)</small>`;
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small>${usosBadge}</td>
-                <td>${infoEmpaque}<br><small style="color:#0D47A1; font-weight:bold;">📍 ${p.estante}${provTexto}</small></td>
+                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Cód: ${p.codigo}</small>${usosBadge}</td>
+                <td>${infoEmpaque}<br><small style="color:var(--primary-dark); font-weight:600;">📍 ${p.estante}${provTexto}</small></td>
                 <td>${preciosHtml}</td>
                 <td><span class="${estado.clase}">${estado.texto}</span></td>
                 <td>
@@ -4745,40 +5307,74 @@
         tbody.appendChild(fragment);
     }
 
+    function actualizarResaltadoFilaVenta() {
+        const tbody = document.getElementById('listaVentas');
+        if (!tbody) return;
+        const filas = tbody.querySelectorAll('tr[data-idx-venta]');
+        filas.forEach((tr) => {
+            const idx = Number(tr.getAttribute('data-idx-venta'));
+            if (idx === indiceSeleccionVenta) {
+                tr.classList.add('fila-venta-seleccionada');
+                tr.scrollIntoView({ block: 'nearest' });
+            } else {
+                tr.classList.remove('fila-venta-seleccionada');
+            }
+        });
+    }
+
+    window.seleccionarFilaVenta = function(idx) {
+        if (idx < 0 || idx >= listaVentasActualMostrada.length) return;
+        indiceSeleccionVenta = idx;
+        actualizarResaltadoFilaVenta();
+    }
+
     function renderizarVentas(lista) {
         const tbody = document.getElementById('listaVentas');
-        if (lista.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">No hay productos disponibles en ${sucursalActual}.</td></tr>`;
+        const lblCont = document.getElementById('contadorResultadosVenta');
+        listaVentasActualMostrada = Array.isArray(lista) ? lista : [];
+        indiceSeleccionVenta = 0;
+
+        if (lblCont) {
+            lblCont.innerText = listaVentasActualMostrada.length > 0
+                ? `${listaVentasActualMostrada.length.toLocaleString()} disp.`
+                : "";
+        }
+
+        if (listaVentasActualMostrada.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay productos disponibles en ${sucursalActual}.</td></tr>`;
             return;
         }
 
-        const visible = lista.slice(0, limiteActualVentas);
+        const visible = listaVentasActualMostrada.slice(0, limiteActualVentas);
         const fragment = document.createDocumentFragment();
 
-        visible.forEach((p) => {
+        visible.forEach((p, idx) => {
             const info = obtenerPreciosYFactorProducto(p);
             const stockTexto = formatearStockDetallado(p);
 
             const precioTexto = info.tieneVentaPorCaja
-                ? `<strong style="color:var(--success);">Q${info.precioUnidad.toFixed(2)} <small>(u.)</small></strong><br><strong style="color:var(--primary);">Q${info.precioCaja.toFixed(2)} <small>(caja x${info.unidPorCaja})</small></strong>`
-                : `<strong style="color:var(--success);">Q${info.precioUnidad.toFixed(2)} <small>(u.)</small></strong>`;
+                ? `<strong style="color:var(--primary-dark);">Q${info.precioUnidad.toFixed(2)} <small>(u.)</small></strong><br><strong style="color:var(--text);">Q${info.precioCaja.toFixed(2)} <small>(caja x${info.unidPorCaja})</small></strong>`
+                : `<strong style="color:var(--primary-dark);">Q${info.precioUnidad.toFixed(2)} <small>(u.)</small></strong>`;
 
             const accionesHtml = info.tieneVentaPorCaja
                 ? `<button class="btn-sell" onclick="agregarAlCarrito('${p.id}', 'Unidad')">+ 1 Unid.</button><button class="btn-sell-box" onclick="agregarAlCarrito('${p.id}', 'Caja')">+ 1 Caja</button>`
                 : `<button class="btn-sell" onclick="agregarAlCarrito('${p.id}', 'Unidad')">Agregar</button>`;
 
             const tr = document.createElement('tr');
+            tr.setAttribute('data-idx-venta', String(idx));
+            if (idx === 0) tr.classList.add('fila-venta-seleccionada');
+            tr.onclick = () => window.seleccionarFilaVenta(idx);
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo} | 📍 ${p.estante}</small></td>
+                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Cód: ${p.codigo} | 📍 ${p.estante}</small></td>
                 <td>Stock: <strong>${stockTexto}</strong><br>${precioTexto}</td>
                 <td>${accionesHtml}</td>
             `;
             fragment.appendChild(tr);
         });
 
-        if (lista.length > visible.length) {
+        if (listaVentasActualMostrada.length > visible.length) {
             const trMas = document.createElement('tr');
-            trMas.innerHTML = `<td colspan="3" style="text-align:center;"><button class="btn" onclick="verMasVentas()">Mostrar más resultados (${(lista.length - visible.length).toLocaleString()} restantes)</button></td>`;
+            trMas.innerHTML = `<td colspan="3" style="text-align:center;"><button class="btn" onclick="verMasVentas()">Mostrar más resultados (${(listaVentasActualMostrada.length - visible.length).toLocaleString()} restantes)</button></td>`;
             fragment.appendChild(trMas);
         }
 
@@ -4807,7 +5403,7 @@
     function renderizarGananciaProductos(lista) {
         const tbody = document.getElementById('listaGananciaProductos');
         if (lista.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">No se encontraron productos en ${sucursalReporteFiltro}.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No se encontraron productos en ${sucursalReporteFiltro}.</td></tr>`;
             return;
         }
         const fragment = document.createDocumentFragment();
@@ -4816,49 +5412,14 @@
             const costo = info.costoUnidad;
             const venta = info.precioUnidad;
             const ganancia = venta - costo;
-            const margen = costo > 0 ? ((ganancia / costo) * 100).toFixed(0) : 0;
-
-            const extraCaja = info.tieneVentaPorCaja
-                ? `<br><small style="color:#0D47A1;">Caja: Q${(info.precioCaja - info.costoCaja).toFixed(2)}</small>`
-                : '';
+            const margen = costo > 0 ? ((ganancia / costo) * 100).toFixed(0) : "0";
+            const badgeColor = ganancia >= 0 ? "badge-ok" : "badge-danger";
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small></td>
-                <td>C/u: Q${costo.toFixed(2)} | V/u: Q${venta.toFixed(2)}</td>
-                <td><strong style="color:var(--success);">Q${ganancia.toFixed(2)}</strong> <small>(${margen}%)</small><br><small style="color:#666;">por u.</small>${extraCaja}</td>
-            `;
-            fragment.appendChild(tr);
-        });
-        tbody.innerHTML = '';
-        tbody.appendChild(fragment);
-    }
-
-    function renderizarProximosVencer(lista) {
-        const tbody = document.getElementById('listaProximosVencer');
-        const hoy = new Date();
-
-        const proximos = lista.filter(p => {
-            if (!p.vencimiento) return false;
-            const venc = new Date(p.vencimiento + "T00:00:00");
-            const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
-            return dias >= 0 && dias <= 90;
-        });
-
-        if (proximos.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">No hay productos próximos a vencer (<= 90 días). 🎉</td></tr>`;
-            return;
-        }
-
-        const fragment = document.createDocumentFragment();
-        proximos.slice(0, 100).forEach((p) => {
-            const venc = new Date(p.vencimiento + "T00:00:00");
-            const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small></td>
-                <td>Lote: ${p.lote || 'N/D'}<br><small>Vence: ${p.vencimiento}</small></td>
-                <td><span class="badge-warning">Quedan ${dias} días</span></td>
+                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Cód: ${p.codigo} (u.)</small></td>
+                <td>Costo: Q${costo.toFixed(2)}<br>Venta: Q${venta.toFixed(2)}</td>
+                <td><span class="${badgeColor}">+Q${ganancia.toFixed(2)} (${margen}%)</span></td>
             `;
             fragment.appendChild(tr);
         });
@@ -4869,63 +5430,63 @@
     function renderizarResumenVentasHoy() {
         const tbody = document.getElementById('listaResumenVentas');
         if (!tbody) return;
-        if (historialVentasDia.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#777;">Aún no hay ventas registradas hoy en ${sucursalReporteFiltro}.</td></tr>`;
+
+        if (!historialVentasDia || historialVentasDia.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Aún no hay ventas registradas hoy.</td></tr>`;
             return;
         }
+
         const fragment = document.createDocumentFragment();
         historialVentasDia.forEach((v) => {
-            const esAnulada = v.estado === 'anulada';
-            const tachado = esAnulada ? 'text-decoration: line-through; color:#999;' : '';
-
-            const celdaTotales = esAnulada
-                ? `<span class="badge-danger">ANULADA</span><br><small style="color:#666;">Era Q${Number(v.total || 0).toFixed(2)}</small>`
-                : `Total: <strong>Q${Number(v.total || 0).toFixed(2)}</strong><br><strong style="color:var(--success);">Ganancia: Q${Number(v.ganancia || 0).toFixed(2)}</strong>`;
-
-            const celdaAccion = esAnulada
-                ? `<small style="color:#C62828; font-weight:bold;">Devuelta</small>`
-                : `<button class="btn-danger" style="padding:5px 8px; font-size:0.74rem;" onclick="anularVentaHoy('${v.id}', '${v.idLocal}')">↩️ Anular</button>`;
-
             const tr = document.createElement('tr');
-            if (esAnulada) {
-                tr.setAttribute('style', 'background:#fff5f5; opacity:0.85;');
-            }
+            const estaAnulada = v.estado === 'anulada';
+            const estadoBadge = estaAnulada
+                ? `<br><span class="badge-danger">ANULADA</span>`
+                : (v.idLocal && !v.id ? `<br><span class="badge-warning">PENDIENTE NUBE</span>` : "");
+
+            const estiloTexto = estaAnulada ? "text-decoration: line-through; color: var(--muted);" : "";
+            const btnAccion = estaAnulada
+                ? `<span style="font-size:0.74rem; color:var(--muted);">Anulada</span>`
+                : `<button class="btn-danger" style="padding:4px 7px; font-size:0.72rem; width:auto;" onclick="anularVentaHoy('${escaparJsString(v.id)}', '${escaparJsString(v.idLocal)}')">Anular</button>`;
+
             tr.innerHTML = `
-                <td><strong>#${v.numero}</strong><br><small style="color:#666;">🕒 ${v.hora}</small></td>
-                <td><small style="${tachado}">${v.productos}</small></td>
-                <td>${celdaTotales}</td>
-                <td>${celdaAccion}</td>
+                <td><strong>#${v.numero}</strong><br><small style="color:var(--muted);">${v.hora || ''}</small>${estadoBadge}</td>
+                <td style="${estiloTexto}">${v.productos || ''}</td>
+                <td style="${estiloTexto}">Venta: <strong>Q${Number(v.total || 0).toFixed(2)}</strong><br><span style="color:var(--primary-dark); font-weight:600;">Gan: +Q${Number(v.ganancia || 0).toFixed(2)}</span></td>
+                <td>${btnAccion}</td>
             `;
             fragment.appendChild(tr);
         });
+
         tbody.innerHTML = '';
         tbody.appendChild(fragment);
     }
 
-    function renderizarReportesDiariosYMensuales(ventas) {
+    function renderizarReportesDiariosYMensuales(listaVentas) {
         const tbodyDia = document.getElementById('listaVentasPorDia');
         const tbodyMes = document.getElementById('listaVentasPorMes');
 
-        const ventasActivas = (ventas || []).filter(v => v.estado !== 'anulada');
+        const ventasActivas = (listaVentas || []).filter(v => v.estado !== 'anulada');
 
-        if (ventasActivas.length === 0) {
-            tbodyDia.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">No hay registros activos en ${sucursalReporteFiltro} para este período.</td></tr>`;
-            tbodyMes.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">No hay registros activos en ${sucursalReporteFiltro} para este período.</td></tr>`;
+        if (!ventasActivas || ventasActivas.length === 0) {
+            tbodyDia.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos para este filtro.</td></tr>`;
+            tbodyMes.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos mensuales.</td></tr>`;
             return;
         }
 
-        let agrupadoDias = {};
-        let agrupadoMeses = {};
+        const agrupadoDias = {};
+        const agrupadoMeses = {};
 
         ventasActivas.forEach(v => {
             const dia = v.fecha || 'Fecha Desconocida';
+            const mes = v.mes || (dia && dia.length >= 7 ? dia.slice(0, 7) : 'Mes Desconocido');
+
             if (!agrupadoDias[dia]) {
                 agrupadoDias[dia] = { totalVenta: 0, totalGanancia: 0, productosMap: {} };
             }
             agrupadoDias[dia].totalVenta += Number(v.total) || 0;
             agrupadoDias[dia].totalGanancia += Number(v.ganancia) || 0;
 
-            const mes = v.mes || '2026-00';
             if (!agrupadoMeses[mes]) {
                 agrupadoMeses[mes] = { totalVenta: 0, totalGanancia: 0, productosMap: {} };
             }
@@ -4941,57 +5502,63 @@
             }
         });
 
-        const fragDia = document.createDocumentFragment();
+        const fragmentDia = document.createDocumentFragment();
         Object.keys(agrupadoDias).sort().reverse().forEach(dia => {
             const data = agrupadoDias[dia];
-            const listaProdTexto = Object.keys(data.productosMap).map(prod => `• ${prod} (${data.productosMap[prod]} u.)`);
+            const listaProd = [];
+            for (const prod in data.productosMap) {
+                listaProd.push(`${prod} (${data.productosMap[prod]} u.)`);
+            }
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>📅 ${dia}</strong></td>
-                <td><small>${listaProdTexto.join('<br>')}</small></td>
-                <td>Venta: <strong>Q${data.totalVenta.toFixed(2)}</strong><br><strong style="color:var(--success);">Ganancia: Q${data.totalGanancia.toFixed(2)}</strong></td>
+                <td><strong>${dia}</strong></td>
+                <td><small>${listaProd.join('<br>') || '-'}</small></td>
+                <td>V: <strong>Q${data.totalVenta.toFixed(2)}</strong><br><span style="color:var(--primary-dark); font-weight:600;">G: +Q${data.totalGanancia.toFixed(2)}</span></td>
             `;
-            fragDia.appendChild(tr);
+            fragmentDia.appendChild(tr);
         });
         tbodyDia.innerHTML = '';
-        tbodyDia.appendChild(fragDia);
+        tbodyDia.appendChild(fragmentDia);
 
-        const fragMes = document.createDocumentFragment();
+        const fragmentMes = document.createDocumentFragment();
         Object.keys(agrupadoMeses).sort().reverse().forEach(mes => {
             const data = agrupadoMeses[mes];
-            const listaProdTexto = Object.keys(data.productosMap).map(prod => `• ${prod} (${data.productosMap[prod]} u.)`);
+            const listaProd = [];
+            for (const prod in data.productosMap) {
+                listaProd.push(`${prod} (${data.productosMap[prod]} u.)`);
+            }
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>📆 ${mes}</strong></td>
-                <td><small>${listaProdTexto.join('<br>')}</small></td>
-                <td>Venta: <strong>Q${data.totalVenta.toFixed(2)}</strong><br><strong style="color:var(--success);">Ganancia: Q${data.totalGanancia.toFixed(2)}</strong></td>
+                <td><strong>${mes}</strong></td>
+                <td><small>${listaProd.join('<br>') || '-'}</small></td>
+                <td>V: <strong>Q${data.totalVenta.toFixed(2)}</strong><br><span style="color:var(--primary-dark); font-weight:600;">G: +Q${data.totalGanancia.toFixed(2)}</span></td>
             `;
-            fragMes.appendChild(tr);
+            fragmentMes.appendChild(tr);
         });
         tbodyMes.innerHTML = '';
-        tbodyMes.appendChild(fragMes);
+        tbodyMes.appendChild(fragmentMes);
     }
 
     function renderizarAgotados(lista) {
         const tbody = document.getElementById('listaAgotados');
-        const agotadosBS = lista.filter(p => p.cantidad <= 2);
+        const agotados = lista.filter(p => (p.cantidad || 0) <= 2);
 
-        if (agotadosBS.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">Inventario óptimo, sin productos agotados o bajos. 🎉</td></tr>`;
+        if (agotados.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">¡No hay productos agotados ni con stock bajo en ${sucursalReporteFiltro}! 👍</td></tr>`;
             return;
         }
 
         const fragment = document.createDocumentFragment();
-        agotadosBS.slice(0, 100).forEach((p) => {
-            const esAgotado = p.cantidad <= 0;
-            const estiloStock = esAgotado ? 'color: var(--danger); font-weight: bold;' : 'color: var(--warning-text); font-weight: bold;';
-            const textoEstado = esAgotado ? '🔴 AGOTADO (0)' : `⚠️ Stock bajo: ${formatearStockDetallado(p)}`;
-
+        agotados.forEach((p) => {
+            const stock = Number(p.cantidad) || 0;
+            const badge = stock <= 0
+                ? `<span class="badge-danger">AGOTADO</span>`
+                : `<span class="badge-warning">STOCK BAJO (${stock})</span>`;
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="${estiloStock}">${textoEstado}</small></td>
-                <td>Cód: ${p.codigo}<br>📍 ${p.estante} ${p.proveedor ? ' | 🏢 ' + p.proveedor : ''}</td>
-                <td><button class="btn-danger" onclick="eliminarProductoNube('${p.id}')">Eliminar</button></td>
+                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Cód: ${p.codigo}</small></td>
+                <td>${badge}<br><small style="color:var(--primary-dark);">📍 ${p.estante}</small></td>
+                <td><button class="btn-sell" onclick="enviarProductoWhatsApp('${escaparJsString(p.nombre)}', '${escaparJsString(p.codigo)}', ${stock})">WhatsApp</button></td>
             `;
             fragment.appendChild(tr);
         });
@@ -4999,47 +5566,94 @@
         tbody.appendChild(fragment);
     }
 
+    window.enviarProductoWhatsApp = function(nombre, codigo, stockActual = 0) {
+        const estadoStock = Number(stockActual) <= 0 ? "AGOTADO (Stock 0)" : `STOCK BAJO (${stockActual} u.)`;
+        const texto = `⚠️ *AVISO DE REPOSICIÓN — ${sucursalReporteFiltro}*\n\n• Producto: *${nombre}*\n• Código: ${codigo}\n• Estado actual: *${estadoStock}*\n\nFavor cotizar / programar reposición.`;
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, '_blank');
+    }
+
     window.enviarAgotadosWhatsApp = function() {
-        const agotadosReales = inventarioReporteFiltrado.filter(p => p.cantidad <= 0);
-        if (agotadosReales.length === 0) {
-            alert(`No hay productos agotados en "${sucursalReporteFiltro}" para reportar.`);
+        const agotados = inventarioReporteFiltrado.filter(p => (p.cantidad || 0) <= 2);
+        if (agotados.length === 0) {
+            alert(`No hay productos agotados ni con stock bajo en "${sucursalReporteFiltro}".`);
             return;
         }
 
-        let textoReporte = `🚨 *REPORTE DE AGOTADOS - ${sucursalReporteFiltro}* 🚨\n\n`;
-        agotadosReales.forEach(p => {
-            textoReporte += `- *${p.nombre}* (Cód: ${p.codigo}) -> *AGOTADO (0)* | Estante: ${p.estante} | Prov: ${p.proveedor || 'N/D'}\n`;
+        let mensaje = `📋 *LISTA DE AGOTADOS Y STOCK BAJO — ${sucursalReporteFiltro}*\n\n`;
+        agotados.forEach((p, i) => {
+            const stock = Number(p.cantidad) || 0;
+            const estado = stock <= 0 ? "AGOTADO (0 u.)" : `STOCK BAJO (${stock} u.)`;
+            mensaje += `${i + 1}. *${p.nombre}* (${estado}) — Cód: ${p.codigo}\n`;
         });
-        textoReporte += `\nFavor verificar disponibilidad para pedido de reposición. 📦`;
 
-        const urlWhatsApp = `https://api.whatsapp.com/send?text=${encodeURIComponent(textoReporte)}`;
-        window.open(urlWhatsApp, '_blank');
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(mensaje)}`, '_blank');
     }
 
     function renderizarMasVendidos(lista) {
         const tbody = document.getElementById('listaMasVendidos');
-        const ordenados = [...lista].sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0)).filter(p => (p.vendidos || 0) > 0).slice(0, 50);
+        const ordenados = [...lista].filter(p => (p.vendidos || 0) > 0).sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0));
 
         if (ordenados.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#777;">Aún no hay ventas registradas en ${sucursalReporteFiltro}.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">Aún no hay registros de ventas en ${sucursalReporteFiltro}.</td></tr>`;
             return;
         }
 
         const fragment = document.createDocumentFragment();
-        ordenados.forEach((p) => {
+        ordenados.slice(0, 10).forEach((p) => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:#666;">Cód: ${p.codigo}</small></td>
-                <td><strong style="color:var(--success); font-size: 1rem;">${p.vendidos} u.</strong></td>
-                <td>📍 ${p.estante}</td>
+                <td><strong>${p.nombre}</strong></td>
+                <td><strong style="color:var(--primary-dark);">${p.vendidos} u.</strong></td>
+                <td><small>${p.estante}</small></td>
             `;
             fragment.appendChild(tr);
         });
+        tbody.innerHTML = '';
+        tbody.appendChild(fragment);
+    }
+
+    function renderizarProximosVencer(lista) {
+        const tbody = document.getElementById('listaProximosVencer');
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+
+        const candidatos = lista
+            .filter(p => (p.cantidad || 0) > 0 && p.vencimiento)
+            .map(p => {
+                const venc = new Date(p.vencimiento + "T00:00:00");
+                const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
+                return { ...p, diasRestantes: dias };
+            })
+            .filter(p => p.diasRestantes <= 90)
+            .sort((a, b) => a.diasRestantes - b.diasRestantes);
+
+        if (candidatos.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay productos próximos a vencer en ${sucursalReporteFiltro}. 🎉</td></tr>`;
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        candidatos.forEach((p) => {
+            const esVencido = p.diasRestantes < 0;
+            const badge = esVencido
+                ? `<span class="badge-danger">VENCIDO (hace ${Math.abs(p.diasRestantes)}d)</span>`
+                : `<span class="badge-warning">Vence en ${p.diasRestantes} días</span>`;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Stock: ${formatearStockDetallado(p)}</small></td>
+                <td>Lote: <strong>${p.lote || 'N/D'}</strong><br><small>${p.vencimiento}</small></td>
+                <td>${badge}</td>
+            `;
+            fragment.appendChild(tr);
+        });
+
         tbody.innerHTML = '';
         tbody.appendChild(fragment);
     }
 
     window.filtrarProductosConDebounce = function() {
+        limiteActualInventario = LIMITE_FILAS_TABLA;
         clearTimeout(timeoutBusquedaInv);
         timeoutBusquedaInv = setTimeout(() => {
             const texto = document.getElementById('buscador').value.trim().toLowerCase();
@@ -5049,29 +5663,13 @@
             }
             const filtrados = inventarioGlobal.filter(p => (p._busqueda || "").includes(texto));
             renderizarInventario(filtrados);
-        }, 140);
-    }
-
-    window.filtrarProductosVentasConDebounce = function() {
-        clearTimeout(timeoutBusquedaVentas);
-        timeoutBusquedaVentas = setTimeout(() => {
-            const texto = document.getElementById('buscadorVentas').value.trim().toLowerCase();
-            if (!texto) {
-                renderizarVentas(inventarioGlobal);
-                return;
-            }
-            const porCodigoExacto = mapaPorCodigo.get(texto);
-            if (porCodigoExacto) {
-                renderizarVentas([porCodigoExacto]);
-                return;
-            }
-            const filtrados = inventarioGlobal.filter(p => (p._busqueda || "").includes(texto));
-            renderizarVentas(filtrados);
-        }, 140);
+        }, 120);
     }
 
     window.chequearEnterBuscadorInventario = function(event) {
         if (event.key === 'Enter') {
+            event.preventDefault();
+            clearTimeout(timeoutBusquedaInv);
             const input = document.getElementById('buscador');
             input.value = '';
             limiteActualInventario = LIMITE_FILAS_TABLA;
@@ -5079,255 +5677,312 @@
         }
     }
 
+    window.filtrarProductosVentasConDebounce = function() {
+        limiteActualVentas = LIMITE_FILAS_TABLA;
+        clearTimeout(timeoutBusquedaVentas);
+        timeoutBusquedaVentas = setTimeout(() => {
+            const texto = document.getElementById('buscadorVentas').value.trim().toLowerCase();
+            if (!texto) {
+                renderizarVentas(inventarioGlobal);
+                return;
+            }
+            const filtrados = inventarioGlobal.filter(p => (p._busqueda || "").includes(texto));
+            renderizarVentas(filtrados);
+        }, 80);
+    }
+
     window.chequearEnterBuscadorVentas = function(event) {
+        const totalMostrados = listaVentasActualMostrada.length;
+
+        if (event.key === 'ArrowDown') {
+            if (totalMostrados > 0) {
+                event.preventDefault();
+                indiceSeleccionVenta = (indiceSeleccionVenta + 1) % totalMostrados;
+                actualizarResaltadoFilaVenta();
+            }
+            return;
+        }
+
+        if (event.key === 'ArrowUp') {
+            if (totalMostrados > 0) {
+                event.preventDefault();
+                indiceSeleccionVenta = (indiceSeleccionVenta - 1 + totalMostrados) % totalMostrados;
+                actualizarResaltadoFilaVenta();
+            }
+            return;
+        }
+
         if (event.key === 'Enter') {
+            event.preventDefault();
+            clearTimeout(timeoutBusquedaVentas);
             const input = document.getElementById('buscadorVentas');
-            const valor = input.value.trim();
-            if (valor) {
-                const exacto = mapaPorCodigo.get(valor);
-                if (exacto) {
-                    agregarAlCarrito(exacto.id, 'Unidad');
-                    reproducirBeepCaja();
+            const texto = (input.value || '').trim();
+            const textoLower = texto.toLowerCase();
+
+            let filtrados = listaVentasActualMostrada;
+            if (textoLower) {
+                const candidatos = inventarioGlobal.filter(p => (p._busqueda || "").includes(textoLower));
+                if (candidatos.length > 0) {
+                    filtrados = candidatos;
+                    listaVentasActualMostrada = candidatos;
                 }
             }
-            input.value = '';
-            limiteActualVentas = LIMITE_FILAS_TABLA;
-            renderizarVentas(inventarioGlobal);
+
+            if (filtrados.length > 0) {
+                const idxElegido = (indiceSeleccionVenta >= 0 && indiceSeleccionVenta < filtrados.length)
+                    ? indiceSeleccionVenta
+                    : 0;
+                const elegido = filtrados[idxElegido];
+                agregarAlCarrito(elegido.id, 'Unidad');
+                input.value = '';
+                limiteActualVentas = LIMITE_FILAS_TABLA;
+                renderizarVentas(inventarioGlobal);
+                input.focus();
+            } else if (texto) {
+                alert(`No se encontró ningún producto en "${sucursalActual}" que coincida con "${texto}".`);
+            }
         }
     }
 
-    function reproducirBeepCaja() {
-        try {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContextClass) return;
+    document.addEventListener('keydown', function(event) {
+        const modalPin = document.getElementById('modalPin');
+        if (modalPin && modalPin.style.display !== 'none') return;
 
+        if (event.key === 'Escape') {
+            window.cerrarMenuHamburguesa();
+            return;
+        }
+
+        if (event.key === 'F2') {
+            event.preventDefault();
+            if (!document.getElementById('tab-ventas')?.classList.contains('active')) {
+                window.cambiarPestaña('ventas');
+            }
+            setTimeout(() => {
+                const busq = document.getElementById('buscadorVentas');
+                if (busq) {
+                    busq.focus();
+                    busq.select();
+                }
+            }, 30);
+            return;
+        }
+
+        if (event.key === 'F9') {
+            event.preventDefault();
+            if (!procesandoVenta) {
+                window.cobrarEImprimir('termica');
+            }
+            return;
+        }
+
+        if (event.key === 'F10') {
+            event.preventDefault();
+            if (!procesandoVenta) {
+                window.cobrarEImprimir('carta');
+            }
+            return;
+        }
+    });
+
+    function emitirBeepEscaneo() {
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
             if (!audioCtxBeep) {
-                audioCtxBeep = new AudioContextClass();
+                audioCtxBeep = new Ctx();
             }
             if (audioCtxBeep.state === 'suspended') {
                 audioCtxBeep.resume();
             }
-
-            const ahora = audioCtxBeep.currentTime;
             const osc = audioCtxBeep.createOscillator();
             const gain = audioCtxBeep.createGain();
-
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(1760, ahora);
-            osc.frequency.exponentialRampToValueAtTime(2200, ahora + 0.08);
-
-            gain.gain.setValueAtTime(0.001, ahora);
-            gain.gain.exponentialRampToValueAtTime(0.25, ahora + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.14);
-
+            osc.frequency.setValueAtTime(1450, audioCtxBeep.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtxBeep.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtxBeep.currentTime + 0.11);
             osc.connect(gain);
             gain.connect(audioCtxBeep.destination);
-
-            osc.start(ahora);
-            osc.stop(ahora + 0.15);
-        } catch (e) {
-            console.warn("No se pudo reproducir el beep:", e);
-        }
+            osc.start();
+            osc.stop(audioCtxBeep.currentTime + 0.12);
+        } catch (e) {}
     }
 
-    function mostrarAvisoEscaner(mensaje, esError = false) {
-        const viewportId = modoEscanerActual === 'inventario' ? 'interactive' : 'interactiveVentas';
-        const contenedor = document.getElementById(viewportId);
-        if (!contenedor) return;
-
-        let badge = document.getElementById('avisoEscanerContinuo');
-        if (!badge) {
-            badge = document.createElement('div');
-            badge.id = 'avisoEscanerContinuo';
-            badge.style.position = 'absolute';
-            badge.style.bottom = '8px';
-            badge.style.left = '8px';
-            badge.style.right = '8px';
-            badge.style.zIndex = '10';
-            badge.style.padding = '6px 10px';
-            badge.style.borderRadius = '6px';
-            badge.style.fontSize = '0.8rem';
-            badge.style.fontWeight = 'bold';
-            badge.style.textAlign = 'center';
-            badge.style.pointerEvents = 'none';
-            contenedor.appendChild(badge);
-        }
-
-        badge.style.background = esError ? 'rgba(198, 40, 40, 0.92)' : 'rgba(46, 125, 50, 0.92)';
-        badge.style.color = '#ffffff';
-        badge.innerText = mensaje;
-    }
-
-    function procesarCodigoDetectado(codigoCrudo) {
-        if (enfriamientoEscaneo) return;
-        const codigoLeido = String(codigoCrudo || "").trim();
-        if (!codigoLeido) return;
-
+    function activarEnfriamientoEscaneo() {
         enfriamientoEscaneo = true;
-        clearTimeout(timeoutEnfriamiento);
+        if (timeoutEnfriamiento) clearTimeout(timeoutEnfriamiento);
         timeoutEnfriamiento = setTimeout(() => {
             enfriamientoEscaneo = false;
-        }, 1200);
+        }, 700);
+    }
 
-        reproducirBeepCaja();
+    function procesarCodigoDetectado(codigoLeido) {
+        const codigoLimpio = String(codigoLeido || '').trim();
+        if (!codigoLimpio || enfriamientoEscaneo) return;
+        activarEnfriamientoEscaneo();
+        emitirBeepEscaneo();
 
         if (modoEscanerActual === 'inventario') {
-            document.getElementById('codigoBarras').value = codigoLeido;
-            document.getElementById('buscador').value = '';
-            renderizarInventario(inventarioGlobal);
-            mostrarAvisoEscaner(`📷 Código capturado: ${codigoLeido}`);
+            document.getElementById('codigoBarras').value = codigoLimpio;
+            detenerEscaneo();
+            document.getElementById('nombreProducto').focus();
+            return;
+        }
+
+        const productoEncontrado = mapaPorCodigo.get(codigoLimpio) ||
+            inventarioGlobal.find(p => String(p.codigo || '').trim() === codigoLimpio);
+
+        if (productoEncontrado) {
+            agregarAlCarrito(productoEncontrado.id, 'Unidad');
         } else {
-            document.getElementById('buscadorVentas').value = '';
-            const encontrado = mapaPorCodigo.get(codigoLeido) || inventarioGlobal.find(
-                p => String(p.codigo || "").trim() === codigoLeido
-            );
-            if (encontrado) {
-                agregarAlCarrito(encontrado.id, 'Unidad');
-                mostrarAvisoEscaner(`✅ Agregado: ${encontrado.nombre}`);
-            } else {
-                mostrarAvisoEscaner(`⚠️ Código (${codigoLeido}) no encontrado`, true);
-            }
-            renderizarVentas(inventarioGlobal);
+            alert(`Código "${codigoLimpio}" no encontrado en el inventario de "${sucursalActual}".`);
         }
     }
 
-    window.iniciarEscanerCamera = async function(modo) {
+    window.iniciarEscanerCamera = function(modo) {
+        modoEscanerActual = modo || 'inventario';
         detenerEscaneo();
         enfriamientoEscaneo = false;
-        modoEscanerActual = modo;
 
-        const targetId = modo === 'inventario' ? '#interactive' : '#interactiveVentas';
-        const viewportId = modo === 'inventario' ? 'interactive' : 'interactiveVentas';
-        const btnDetenerId = modo === 'inventario' ? 'btnDetener' : 'btnDetenerVentas';
+        const esVentas = modoEscanerActual === 'ventas';
+        const viewport = document.getElementById(esVentas ? 'interactiveVentas' : 'interactive');
+        const btnDetener = document.getElementById(esVentas ? 'btnDetenerVentas' : 'btnDetener');
 
-        const contenedor = document.getElementById(viewportId);
-        contenedor.style.position = 'relative';
-        contenedor.style.display = 'block';
-        contenedor.style.height = '240px';
-        document.getElementById(btnDetenerId).style.display = 'block';
+        if (!viewport) return;
+        viewport.style.display = 'block';
+        if (btnDetener) btnDetener.style.display = 'block';
 
-        if ('BarcodeDetector' in window) {
-            try {
-                const detector = new window.BarcodeDetector({
-                    formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code']
-                });
+        if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: { ideal: 'environment' },
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                },
+                audio: false
+            }).then((stream) => {
+                streamEscanerActivo = stream;
+                let videoEl = viewport.querySelector('video');
+                if (!videoEl) {
+                    videoEl = document.createElement('video');
+                    videoEl.setAttribute('playsinline', 'true');
+                    videoEl.muted = true;
+                    viewport.innerHTML = '';
+                    viewport.appendChild(videoEl);
+                }
+                videoEl.srcObject = stream;
+                videoEl.play();
 
-                streamEscanerActivo = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        facingMode: { ideal: "environment" },
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 },
-                        advanced: [{ focusMode: "continuous" }]
-                    },
-                    audio: false
-                });
-
-                contenedor.innerHTML = '';
-                const video = document.createElement('video');
-                video.setAttribute('playsinline', 'true');
-                video.muted = true;
-                video.srcObject = streamEscanerActivo;
-                video.style.width = '100%';
-                video.style.height = '100%';
-                video.style.objectFit = 'cover';
-                contenedor.appendChild(video);
-                await video.play();
-
-                mostrarAvisoEscaner("📷 Escáner continuo activo — Apunte al código...");
+                const formatos = ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'codabar', 'itf'];
+                const detector = new window.BarcodeDetector({ formats: formatos });
 
                 intervaloDetectorNativo = setInterval(async () => {
-                    if (!streamEscanerActivo || enfriamientoEscaneo || video.readyState < 2) return;
+                    if (!videoEl || videoEl.readyState < 2 || enfriamientoEscaneo) return;
                     try {
-                        const codigos = await detector.detect(video);
+                        const codigos = await detector.detect(videoEl);
                         if (codigos && codigos.length > 0 && codigos[0].rawValue) {
                             procesarCodigoDetectado(codigos[0].rawValue);
                         }
-                    } catch (errDetect) {}
+                    } catch (err) {}
                 }, 140);
+            }).catch(() => {
+                iniciarQuaggaRespaldo(viewport);
+            });
+            return;
+        }
 
-                return;
-            } catch (errNativo) {
-                console.warn("BarcodeDetector nativo no disponible, usando Quagga:", errNativo);
-                if (streamEscanerActivo) {
-                    streamEscanerActivo.getTracks().forEach(t => t.stop());
-                    streamEscanerActivo = null;
-                }
-            }
+        iniciarQuaggaRespaldo(viewport);
+    }
+
+    function iniciarQuaggaRespaldo(viewport) {
+        if (typeof Quagga === 'undefined') {
+            alert("No se pudo iniciar el escáner en este navegador.");
+            detenerEscaneo();
+            return;
         }
 
         Quagga.init({
             inputStream: {
                 name: "Live",
                 type: "LiveStream",
-                target: document.querySelector(targetId),
+                target: viewport,
                 constraints: {
                     facingMode: "environment",
-                    width: { min: 640, ideal: 1280 },
-                    height: { min: 480, ideal: 720 }
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
                 }
             },
+            locator: {
+                patchSize: "medium",
+                halfSample: true
+            },
+            numOfWorkers: navigator.hardwareConcurrency ? Math.min(4, navigator.hardwareConcurrency) : 2,
+            frequency: 10,
             decoder: {
-                readers: ["ean_reader", "ean_8_reader", "code_128_reader", "code_39_reader", "upc_reader"]
+                readers: ["ean_reader", "ean_8_reader", "code_128_reader", "code_39_reader", "upc_reader", "upc_e_reader", "codabar_reader", "i2of5_reader"]
             },
             locate: true
         }, function(err) {
             if (err) {
-                alert("Error al abrir cámara: " + err);
+                console.error("Error de cámara:", err);
+                alert("No se pudo acceder a la cámara. Revisa los permisos del navegador.");
                 detenerEscaneo();
                 return;
             }
             Quagga.start();
-            mostrarAvisoEscaner("📷 Escáner continuo activo — Apunte al código...");
         });
 
+        Quagga.offDetected();
         Quagga.onDetected(function(result) {
-            if (result && result.codeResult && result.codeResult.code) {
-                procesarCodigoDetectado(result.codeResult.code);
+            const code = result && result.codeResult && result.codeResult.code;
+            if (code) {
+                procesarCodigoDetectado(code);
             }
         });
     }
 
     window.detenerEscaneo = function() {
-        clearTimeout(timeoutEnfriamiento);
+        if (timeoutEnfriamiento) {
+            clearTimeout(timeoutEnfriamiento);
+            timeoutEnfriamiento = null;
+        }
         enfriamientoEscaneo = false;
 
         if (intervaloDetectorNativo) {
             clearInterval(intervaloDetectorNativo);
             intervaloDetectorNativo = null;
         }
+
         if (streamEscanerActivo) {
-            streamEscanerActivo.getTracks().forEach(track => track.stop());
+            streamEscanerActivo.getTracks().forEach(t => t.stop());
             streamEscanerActivo = null;
         }
-        try {
-            Quagga.offDetected();
-            Quagga.stop();
-        } catch (e) {}
 
-        const invCont = document.getElementById('interactive');
-        const venCont = document.getElementById('interactiveVentas');
-        if (invCont) {
-            invCont.innerHTML = '';
-            invCont.style.display = 'none';
+        if (typeof Quagga !== 'undefined') {
+            try {
+                Quagga.offDetected();
+                Quagga.stop();
+            } catch (e) {}
         }
-        if (venCont) {
-            venCont.innerHTML = '';
-            venCont.style.display = 'none';
-        }
-        document.getElementById('btnDetener').style.display = 'none';
-        document.getElementById('btnDetenerVentas').style.display = 'none';
+
+        ['interactive', 'interactiveVentas'].forEach((idVp) => {
+            const vp = document.getElementById(idVp);
+            if (vp) {
+                vp.innerHTML = '';
+                vp.style.display = 'none';
+            }
+        });
+        ['btnDetener', 'btnDetenerVentas'].forEach((idBtn) => {
+            const b = document.getElementById(idBtn);
+            if (b) b.style.display = 'none';
+        });
     }
-</script>
 
-<script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./service-worker.js').catch((err) => {
-                console.warn('No se pudo registrar el Service Worker:', err);
-            });
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
     }
 </script>
-
 </body>
-</html>
+    </html>
