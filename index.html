@@ -561,6 +561,24 @@
             width: 100%;
         }
 
+        .btn-qty {
+            background-color: var(--win-header);
+            color: var(--text);
+            border: 1px solid var(--win-border-strong);
+            border-radius: var(--radius-ctrl);
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-width: 24px;
+        }
+
+        .btn-qty:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
         #interactive.viewport, #interactiveVentas.viewport {
             position: relative;
             width: 100%;
@@ -1132,9 +1150,9 @@
     <div id="tab-inventario" class="tab-content">
         <div class="form-section">
             <h3 id="tituloFormulario">Registrar / Escanear Producto</h3>
-            <button class="btn btn-camera" onclick="iniciarEscanerCamera('inventario')">📷 Activar Cámara</button>
+            <button type="button" class="btn btn-camera" onclick="iniciarEscanerCamera('inventario')">📷 Activar Cámara</button>
             <div id="interactive" class="viewport"></div>
-            <button id="btnDetener" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
+            <button type="button" id="btnDetener" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
 
             <input type="hidden" id="editandoId" value="">
 
@@ -1199,8 +1217,8 @@
                     <input type="date" id="vencimientoProducto">
                 </div>
             </div>
-            <button class="btn" id="btnGuardar" onclick="guardarProductoEnNube()">Guardar en la Nube</button>
-            <button class="btn" id="btnCancelarEdicion" style="background-color: #4B5563; border-color:#374151; display:none; margin-top:4px;" onclick="cancelarEdicion()">Cancelar Edición</button>
+            <button type="button" class="btn" id="btnGuardar" onclick="guardarProductoEnNube()">Guardar en la Nube</button>
+            <button type="button" class="btn" id="btnCancelarEdicion" style="background-color: #4B5563; border-color:#374151; display:none; margin-top:4px;" onclick="cancelarEdicion()">Cancelar Edición</button>
         </div>
 
         <div class="form-section">
@@ -1259,9 +1277,9 @@
                 <input type="text" id="buscadorVentas" placeholder="Escriba o escanee el medicamento para agregar al ticket..." oninput="filtrarProductosVentasConDebounce()" onkeydown="chequearEnterBuscadorVentas(event)">
             </div>
 
-            <button class="btn btn-camera" onclick="iniciarEscanerCamera('ventas')">📷 Escanear con Cámara para Vender</button>
+            <button type="button" class="btn btn-camera" onclick="iniciarEscanerCamera('ventas')">📷 Escanear con Cámara para Vender</button>
             <div id="interactiveVentas" class="viewport"></div>
-            <button id="btnDetenerVentas" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
+            <button type="button" id="btnDetenerVentas" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
 
             <div class="tabla-scroll">
                 <table id="tablaVentas">
@@ -1361,10 +1379,10 @@
 
             <div class="row" style="margin-top: 8px;">
                 <div class="col">
-                    <button class="btn" id="btnCobrarTermica" style="background-color: #1F2937; border-color:#111827; height: 100%;" onclick="cobrarEImprimir('termica')">🖨️ Cobrar (Térmica 80mm) [F9]</button>
+                    <button type="button" class="btn" id="btnCobrarTermica" style="background-color: #1F2937; border-color:#111827; height: 100%;" onclick="cobrarEImprimir('termica')">🖨️ Cobrar (Térmica 80mm) [F9]</button>
                 </div>
                 <div class="col">
-                    <button class="btn" id="btnCobrarCarta" style="background-color: var(--primary); border-color:var(--primary-dark); height: 100%;" onclick="cobrarEImprimir('carta')">📄 Cobrar (Carta) [F10]</button>
+                    <button type="button" class="btn" id="btnCobrarCarta" style="background-color: var(--primary); border-color:var(--primary-dark); height: 100%;" onclick="cobrarEImprimir('carta')">📄 Cobrar (Carta) [F10]</button>
                 </div>
             </div>
         </div>
@@ -1404,8 +1422,8 @@
                 <input type="text" id="clienteDireccion" placeholder="Ej. Barrio El Centro, Los Amates, Izabal">
             </div>
 
-            <button class="btn" id="btnGuardarCliente" onclick="guardarClienteEnNube()">💾 Guardar Cliente en la Nube</button>
-            <button class="btn" id="btnCancelarEdicionCliente" style="background-color: #4B5563; border-color:#374151; display:none; margin-top:4px;" onclick="cancelarEdicionCliente()">Cancelar Edición</button>
+            <button type="button" class="btn" id="btnGuardarCliente" onclick="guardarClienteEnNube()">💾 Guardar Cliente en la Nube</button>
+            <button type="button" class="btn" id="btnCancelarEdicionCliente" style="background-color: #4B5563; border-color:#374151; display:none; margin-top:4px;" onclick="cancelarEdicionCliente()">Cancelar Edición</button>
         </div>
 
         <div class="form-section">
@@ -1437,8 +1455,8 @@
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
                 <h3 style="margin:0; text-align:left;">📊 Reportes — <span id="etiquetaSucursalCorte">FarmApp POS Pro - Principal</span></h3>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfDias()">📄 PDF Diario</button>
-                    <button class="btn" style="background-color: #374151; border-color:#1F2937; width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfMeses()">📄 PDF Mensual</button>
+                    <button type="button" class="btn" style="background-color: var(--primary); width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfDias()">📄 PDF Diario</button>
+                    <button type="button" class="btn" style="background-color: #374151; border-color:#1F2937; width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfMeses()">📄 PDF Mensual</button>
                 </div>
             </div>
 
@@ -1465,8 +1483,8 @@
                     <input type="date" id="filtroFechaHasta" style="background: #FFFFFF;">
                 </div>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto;">
-                    <button class="btn" style="background-color: var(--primary); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="aplicarFiltroFechas()">🔍 Filtrar</button>
-                    <button class="btn" style="background-color: #4B5563; border-color:#374151; width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
+                    <button type="button" class="btn" style="background-color: var(--primary); width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="aplicarFiltroFechas()">🔍 Filtrar</button>
+                    <button type="button" class="btn" style="background-color: #4B5563; border-color:#374151; width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
                 </div>
             </div>
 
@@ -1487,7 +1505,7 @@
                     <label for="dineroApertura">Fondo de Apertura (Q):</label>
                     <div class="row" style="gap: 6px;">
                         <input type="number" id="dineroApertura" placeholder="0.00" step="0.01" value="0.00" style="background: #FFFFFF;">
-                        <button class="btn" style="margin-top:0; width: auto; padding: 7px 11px; font-size: 0.78rem;" onclick="actualizarCuadreCaja()">Aplicar</button>
+                        <button type="button" class="btn" style="margin-top:0; width: auto; padding: 7px 11px; font-size: 0.78rem;" onclick="actualizarCuadreCaja()">Aplicar</button>
                     </div>
                 </div>
                 <div class="form-group col" style="margin-bottom: 6px; background: var(--win-subtle); padding: 6px 8px; border-radius: 2px; border: 1px solid var(--win-border);">
@@ -1589,7 +1607,7 @@
             <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
                     <h3 style="margin:0; font-size: 0.9rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
-                    <button class="btn" style="background-color: #374151; border-color:#1F2937; width: auto; padding: 5px 9px; font-size: 0.74rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
+                    <button type="button" class="btn" style="background-color: #374151; border-color:#1F2937; width: auto; padding: 5px 9px; font-size: 0.74rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
                 </div>
                 <div class="tabla-scroll">
                     <table id="tablaAgotados">
@@ -1625,14 +1643,14 @@
         <div class="form-section" style="background: var(--win-subtle);">
             <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
                 <h3 style="margin:0; font-size: 0.9rem;">🏷️ Campañas: Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.8rem;">▼</span></h3>
-                <button class="btn" style="background-color: #4B5563; border-color:#374151; width: auto; padding: 5px 10px; font-size: 0.76rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
+                <button type="button" class="btn" style="background-color: #4B5563; border-color:#374151; width: auto; padding: 5px 10px; font-size: 0.76rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
             </div>
 
             <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 8px; border-top: 1px dashed var(--win-border-strong); padding-top: 8px;">
                 <p style="font-size: 0.78rem; color: var(--muted); margin-top: 0;">Sugiere precios de recuperación para productos próximos a vencer y prepara el mensaje de WhatsApp.</p>
                 <div id="resultadoOfertasContainer" style="margin-top: 6px; background: #FFFFFF; padding: 10px; border-radius: 2px; display: none; border: 1px solid var(--win-border);">
                     <div id="contenidoOfertasTexto"></div>
-                    <button class="btn" style="background-color: #1F2937; border-color:#111827; margin-top: 8px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
+                    <button type="button" class="btn" style="background-color: #1F2937; border-color:#111827; margin-top: 8px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
                 </div>
             </div>
         </div>
@@ -1673,14 +1691,14 @@
                 <label for="nuevaNombreSucursal">Nombre de la Nueva Sucursal:</label>
                 <input type="text" id="nuevaNombreSucursal" placeholder="Ej. PRUEBA - Temporal">
             </div>
-            <button class="btn" style="background-color: var(--primary);" onclick="agregarNuevaSucursal()">➕ Agregar y Activar Sucursal</button>
+            <button type="button" class="btn" style="background-color: var(--primary);" onclick="agregarNuevaSucursal()">➕ Agregar y Activar Sucursal</button>
 
             <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--win-border-strong);">
                 <label for="selectorEliminarSucursal" style="color: var(--danger);">🗑️ Eliminar Sucursal Existente (requiere PIN Admin):</label>
                 <select id="selectorEliminarSucursal" style="background: #FFFFFF; margin-bottom: 6px;">
                     <option value="FarmApp POS Pro - Principal">FarmApp POS Pro - Principal</option>
                 </select>
-                <button class="btn" style="background-color: var(--danger); border-color:#7F1D1D;" onclick="eliminarSucursal()">🗑️ Eliminar Sucursal Seleccionada</button>
+                <button type="button" class="btn" style="background-color: var(--danger); border-color:#7F1D1D;" onclick="eliminarSucursal()">🗑️ Eliminar Sucursal Seleccionada</button>
             </div>
         </div>
 
@@ -1722,18 +1740,18 @@
                 <input type="password" id="nuevoPinAdmin" placeholder="Ej. 5678" style="text-align: center; font-size: 1.1rem;">
             </div>
 
-            <button class="btn" style="background-color: var(--primary);" onclick="actualizarPinAdmin()">💾 Guardar Nuevo PIN en la Nube</button>
+            <button type="button" class="btn" style="background-color: var(--primary);" onclick="actualizarPinAdmin()">💾 Guardar Nuevo PIN en la Nube</button>
         </div>
 
         <div class="form-section" style="margin-top: 10px;">
             <h3>💾 Respaldo de Inventario</h3>
             <p style="font-size: 0.8rem; color: var(--muted); text-align: center;">Descarga o carga una copia de seguridad en formato JSON de tus productos.</p>
-            <button class="btn" style="background-color: #1F2937; border-color:#111827;" onclick="descargarRespaldoInventario()">📥 Descargar Respaldo de Productos</button>
+            <button type="button" class="btn" style="background-color: #1F2937; border-color:#111827;" onclick="descargarRespaldoInventario()">📥 Descargar Respaldo de Productos</button>
 
             <div style="margin-top: 10px; border-top: 1px dashed var(--win-border-strong); padding-top: 8px;">
                 <label for="archivoRespaldo" style="font-size: 0.8rem; color: var(--text);">Subir archivo de respaldo (.json):</label>
                 <input type="file" id="archivoRespaldo" accept=".json" style="margin-top: 4px; font-size: 0.78rem;">
-                <button class="btn" id="btnCargarRespaldo" style="background-color: #4B5563; border-color:#374151; margin-top: 6px;" onclick="cargarRespaldoInventario()">📤 Restaurar / Cargar Respaldo</button>
+                <button type="button" class="btn" id="btnCargarRespaldo" style="background-color: #4B5563; border-color:#374151; margin-top: 6px;" onclick="cargarRespaldoInventario()">📤 Restaurar / Cargar Respaldo</button>
             </div>
         </div>
 
@@ -2348,9 +2366,9 @@
                 <td><strong>${c.nombre}</strong><br><span class="badge-ok">NIT: ${c.nit || 'CF'}</span></td>
                 <td><small>${contacto || 'Sin datos adicionales'}</small></td>
                 <td style="min-width:110px;">
-                    <button class="btn-sell" onclick="usarClienteEnVenta('${c.id}')">🧾 Usar en Venta</button>
-                    <button class="btn-edit" onclick="cargarClienteParaEditar('${c.id}')">Editar</button>
-                    <button class="btn-danger" onclick="eliminarCliente('${c.id}')">Eliminar</button>
+                    <button type="button" class="btn-sell" onclick="usarClienteEnVenta('${c.id}')">🧾 Usar en Venta</button>
+                    <button type="button" class="btn-edit" onclick="cargarClienteParaEditar('${c.id}')">Editar</button>
+                    <button type="button" class="btn-danger" onclick="eliminarCliente('${c.id}')">Eliminar</button>
                 </td>
             `;
             fragment.appendChild(tr);
@@ -4554,19 +4572,23 @@
         const item = carrito[index];
         if (!item) return;
 
-        const nuevaCant = item.cantidadReq + delta;
+        const nuevaCant = (Number(item.cantidadReq) || 0) + Number(delta);
         if (nuevaCant <= 0) {
             carrito.splice(index, 1);
             renderizarCarrito();
             return;
         }
 
+        const prodActual = mapaInventario.get(item.id) || inventarioGlobal.find(p => p.id === item.id);
+        const stockTope = prodActual ? (Number(prodActual.cantidad) || 0) : (Number(item.stockMax) || 0);
+        item.stockMax = stockTope;
+
         const otrasUnidadesMismoProd = carrito
             .filter((otro, idx) => idx !== index && otro.id === item.id)
             .reduce((acc, otro) => acc + (otro.cantidadReq * otro.factorUnidades), 0);
 
         const unidadesSolicitadas = nuevaCant * item.factorUnidades;
-        if (otrasUnidadesMismoProd + unidadesSolicitadas > item.stockMax) {
+        if (otrasUnidadesMismoProd + unidadesSolicitadas > stockTope) {
             alert("Alcanzaste el límite del stock disponible para este producto.");
             return;
         }
@@ -4602,13 +4624,13 @@
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><strong>${item.nombre}</strong> <span style="font-size:0.72rem; color:${esCaja ? 'var(--primary-dark)' : 'var(--text)'};">[${item.presentacionVenta}]</span><br><small>Q${item.precio.toFixed(2)} c/${esCaja ? 'caja' : 'u.'}</small></td>
-                <td>
-                    <button onclick="cambiarCantidadCarrito(${index}, -1)">-</button>
-                    <strong>${item.cantidadReq}${unidadTexto}</strong>${detalleFraccion}
-                    <button onclick="cambiarCantidadCarrito(${index}, 1)">+</button>
+                <td style="white-space: nowrap;">
+                    <button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${index}, -1)">-</button>
+                    <strong style="margin: 0 4px;">${item.cantidadReq}${unidadTexto}</strong>${detalleFraccion}
+                    <button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${index}, 1)">+</button>
                 </td>
                 <td>Q${subtotal.toFixed(2)}</td>
-                <td><button class="btn-danger" onclick="eliminarDelCarrito(${index})">X</button></td>
+                <td><button type="button" class="btn-danger" onclick="eliminarDelCarrito(${index})">X</button></td>
             `;
             fragment.appendChild(tr);
         });
@@ -5290,8 +5312,8 @@
                 <td>${preciosHtml}</td>
                 <td><span class="${estado.clase}">${estado.texto}</span></td>
                 <td>
-                    <button class="btn-edit" onclick="cargarParaEditar('${p.id}', '${escaparJsString(p.codigo)}', '${nombreSeguro}', '${usosSeguro}', '${escaparJsString(p.lote)}', '${escaparJsString(p.estante)}', '${provSeguro}', '${info.tipoEmpaque}', ${unidCaja}, ${p.cantidad}, ${p.precioCosto}, ${p.precioVenta}, '${p.vencimiento}')">Editar</button>
-                    <button class="btn-danger" onclick="eliminarProductoNube('${p.id}')">Eliminar</button>
+                    <button type="button" class="btn-edit" onclick="cargarParaEditar('${p.id}', '${escaparJsString(p.codigo)}', '${nombreSeguro}', '${usosSeguro}', '${escaparJsString(p.lote)}', '${escaparJsString(p.estante)}', '${provSeguro}', '${info.tipoEmpaque}', ${unidCaja}, ${p.cantidad}, ${p.precioCosto}, ${p.precioVenta}, '${p.vencimiento}')">Editar</button>
+                    <button type="button" class="btn-danger" onclick="eliminarProductoNube('${p.id}')">Eliminar</button>
                 </td>
             `;
             fragment.appendChild(tr);
@@ -5299,7 +5321,7 @@
 
         if (lista.length > visible.length) {
             const trMas = document.createElement('tr');
-            trMas.innerHTML = `<td colspan="5" style="text-align:center;"><button class="btn" onclick="verMasInventario()">Mostrar más resultados (${(lista.length - visible.length).toLocaleString()} restantes)</button></td>`;
+            trMas.innerHTML = `<td colspan="5" style="text-align:center;"><button type="button" class="btn" onclick="verMasInventario()">Mostrar más resultados (${(lista.length - visible.length).toLocaleString()} restantes)</button></td>`;
             fragment.appendChild(trMas);
         }
 
@@ -5357,8 +5379,8 @@
                 : `<strong style="color:var(--primary-dark);">Q${info.precioUnidad.toFixed(2)} <small>(u.)</small></strong>`;
 
             const accionesHtml = info.tieneVentaPorCaja
-                ? `<button class="btn-sell" onclick="agregarAlCarrito('${p.id}', 'Unidad')">+ 1 Unid.</button><button class="btn-sell-box" onclick="agregarAlCarrito('${p.id}', 'Caja')">+ 1 Caja</button>`
-                : `<button class="btn-sell" onclick="agregarAlCarrito('${p.id}', 'Unidad')">Agregar</button>`;
+                ? `<button type="button" class="btn-sell" onclick="agregarAlCarrito('${p.id}', 'Unidad')">+ 1 Unid.</button><button type="button" class="btn-sell-box" onclick="agregarAlCarrito('${p.id}', 'Caja')">+ 1 Caja</button>`
+                : `<button type="button" class="btn-sell" onclick="agregarAlCarrito('${p.id}', 'Unidad')">Agregar</button>`;
 
             const tr = document.createElement('tr');
             tr.setAttribute('data-idx-venta', String(idx));
@@ -5374,7 +5396,7 @@
 
         if (listaVentasActualMostrada.length > visible.length) {
             const trMas = document.createElement('tr');
-            trMas.innerHTML = `<td colspan="3" style="text-align:center;"><button class="btn" onclick="verMasVentas()">Mostrar más resultados (${(listaVentasActualMostrada.length - visible.length).toLocaleString()} restantes)</button></td>`;
+            trMas.innerHTML = `<td colspan="3" style="text-align:center;"><button type="button" class="btn" onclick="verMasVentas()">Mostrar más resultados (${(listaVentasActualMostrada.length - visible.length).toLocaleString()} restantes)</button></td>`;
             fragment.appendChild(trMas);
         }
 
@@ -5402,58 +5424,64 @@
 
     function renderizarGananciaProductos(lista) {
         const tbody = document.getElementById('listaGananciaProductos');
-        if (lista.length === 0) {
+        if (!tbody) return;
+
+        if (!lista || lista.length === 0) {
             tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No se encontraron productos en ${sucursalReporteFiltro}.</td></tr>`;
             return;
         }
+
         const fragment = document.createDocumentFragment();
-        lista.slice(0, 120).forEach((p) => {
+        lista.slice(0, 200).forEach(p => {
             const info = obtenerPreciosYFactorProducto(p);
             const costo = info.costoUnidad;
             const venta = info.precioUnidad;
             const ganancia = venta - costo;
-            const margen = costo > 0 ? ((ganancia / costo) * 100).toFixed(0) : "0";
-            const badgeColor = ganancia >= 0 ? "badge-ok" : "badge-danger";
+            const claseGan = ganancia >= 0 ? 'badge-ok' : 'badge-danger';
+            const signo = ganancia >= 0 ? '+' : '';
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Cód: ${p.codigo} (u.)</small></td>
-                <td>Costo: Q${costo.toFixed(2)}<br>Venta: Q${venta.toFixed(2)}</td>
-                <td><span class="${badgeColor}">+Q${ganancia.toFixed(2)} (${margen}%)</span></td>
+                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Cód: ${p.codigo} | 📍 ${p.estante || 'General'}</small></td>
+                <td>Costo u.: Q${costo.toFixed(2)}<br>Venta u.: <strong>Q${venta.toFixed(2)}</strong></td>
+                <td><span class="${claseGan}">${signo}Q${ganancia.toFixed(2)}</span></td>
             `;
             fragment.appendChild(tr);
         });
+
         tbody.innerHTML = '';
         tbody.appendChild(fragment);
     }
 
     function renderizarResumenVentasHoy() {
         const tbody = document.getElementById('listaResumenVentas');
-        if (!tbody) return;
-
-        if (!historialVentasDia || historialVentasDia.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Aún no hay ventas registradas hoy.</td></tr>`;
+        if (historialVentasDia.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Aún no hay ventas registradas hoy en ${sucursalReporteFiltro}.</td></tr>`;
             return;
         }
 
         const fragment = document.createDocumentFragment();
-        historialVentasDia.forEach((v) => {
+        historialVentasDia.forEach(venta => {
+            const esAnulada = venta.estado === 'anulada';
             const tr = document.createElement('tr');
-            const estaAnulada = v.estado === 'anulada';
-            const estadoBadge = estaAnulada
-                ? `<br><span class="badge-danger">ANULADA</span>`
-                : (v.idLocal && !v.id ? `<br><span class="badge-warning">PENDIENTE NUBE</span>` : "");
+            if (esAnulada) {
+                tr.style.backgroundColor = "#F3F4F6";
+                tr.style.opacity = "0.78";
+            }
 
-            const estiloTexto = estaAnulada ? "text-decoration: line-through; color: var(--muted);" : "";
-            const btnAccion = estaAnulada
-                ? `<span style="font-size:0.74rem; color:var(--muted);">Anulada</span>`
-                : `<button class="btn-danger" style="padding:4px 7px; font-size:0.72rem; width:auto;" onclick="anularVentaHoy('${escaparJsString(v.id)}', '${escaparJsString(v.idLocal)}')">Anular</button>`;
+            const badgeEstado = esAnulada
+                ? `<span class="badge-danger" style="display:inline-block; margin-top:3px;">ANULADA</span>`
+                : `<span class="badge-ok" style="display:inline-block; margin-top:3px;">ACTIVA</span>`;
+
+            const accionHtml = esAnulada
+                ? `<small style="color:var(--danger); font-weight:600;">Stock devuelto</small>`
+                : `<button type="button" class="btn-danger" style="padding:5px 7px; font-size:0.75rem;" onclick="anularVentaHoy('${venta.id}', '${venta.idLocal}')">Anular</button>`;
 
             tr.innerHTML = `
-                <td><strong>#${v.numero}</strong><br><small style="color:var(--muted);">${v.hora || ''}</small>${estadoBadge}</td>
-                <td style="${estiloTexto}">${v.productos || ''}</td>
-                <td style="${estiloTexto}">Venta: <strong>Q${Number(v.total || 0).toFixed(2)}</strong><br><span style="color:var(--primary-dark); font-weight:600;">Gan: +Q${Number(v.ganancia || 0).toFixed(2)}</span></td>
-                <td>${btnAccion}</td>
+                <td><strong>#${venta.numero}</strong><br><small style="color:var(--muted);">${venta.hora}</small><br>${badgeEstado}</td>
+                <td style="${esAnulada ? 'text-decoration: line-through; color: var(--muted);' : ''}">${venta.productos}</td>
+                <td style="${esAnulada ? 'text-decoration: line-through; color: var(--muted);' : ''}"><strong>Q${venta.total.toFixed(2)}</strong><br><small style="color:var(--primary-dark);">+Q${venta.ganancia.toFixed(2)}</small></td>
+                <td>${accionHtml}</td>
             `;
             fragment.appendChild(tr);
         });
@@ -5462,24 +5490,24 @@
         tbody.appendChild(fragment);
     }
 
-    function renderizarReportesDiariosYMensuales(listaVentas) {
+    function renderizarReportesDiariosYMensuales(ventasLista) {
+        const ventasValidas = (ventasLista || []).filter(v => v.estado !== 'anulada');
+
         const tbodyDia = document.getElementById('listaVentasPorDia');
         const tbodyMes = document.getElementById('listaVentasPorMes');
 
-        const ventasActivas = (listaVentas || []).filter(v => v.estado !== 'anulada');
-
-        if (!ventasActivas || ventasActivas.length === 0) {
-            tbodyDia.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos para este filtro.</td></tr>`;
-            tbodyMes.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos mensuales.</td></tr>`;
+        if (ventasValidas.length === 0) {
+            tbodyDia.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros de ventas activas en ${sucursalReporteFiltro}.</td></tr>`;
+            tbodyMes.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros mensuales activos en ${sucursalReporteFiltro}.</td></tr>`;
             return;
         }
 
-        const agrupadoDias = {};
-        const agrupadoMeses = {};
+        let agrupadoDias = {};
+        let agrupadoMeses = {};
 
-        ventasActivas.forEach(v => {
+        ventasValidas.forEach(v => {
             const dia = v.fecha || 'Fecha Desconocida';
-            const mes = v.mes || (dia && dia.length >= 7 ? dia.slice(0, 7) : 'Mes Desconocido');
+            const mes = v.mes || '2026-00';
 
             if (!agrupadoDias[dia]) {
                 agrupadoDias[dia] = { totalVenta: 0, totalGanancia: 0, productosMap: {} };
@@ -5502,148 +5530,151 @@
             }
         });
 
-        const fragmentDia = document.createDocumentFragment();
-        Object.keys(agrupadoDias).sort().reverse().forEach(dia => {
+        const fragDias = document.createDocumentFragment();
+        const diasKeys = Object.keys(agrupadoDias).sort().reverse();
+        diasKeys.forEach(dia => {
             const data = agrupadoDias[dia];
-            const listaProd = [];
-            for (const prod in data.productosMap) {
-                listaProd.push(`${prod} (${data.productosMap[prod]} u.)`);
+            let listaProdTexto = [];
+            for (let prod in data.productosMap) {
+                listaProdTexto.push(`• ${prod}: <strong>${data.productosMap[prod]} u.</strong>`);
             }
+            const detalleFinal = listaProdTexto.length > 0 ? listaProdTexto.join('<br>') : '<small style="color:var(--muted);">Detalle no disponible</small>';
+
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><strong>${dia}</strong></td>
-                <td><small>${listaProd.join('<br>') || '-'}</small></td>
-                <td>V: <strong>Q${data.totalVenta.toFixed(2)}</strong><br><span style="color:var(--primary-dark); font-weight:600;">G: +Q${data.totalGanancia.toFixed(2)}</span></td>
+                <td><small>${detalleFinal}</small></td>
+                <td><strong>Q${data.totalVenta.toFixed(2)}</strong><br><small style="color:var(--primary-dark);">+Q${data.totalGanancia.toFixed(2)}</small></td>
             `;
-            fragmentDia.appendChild(tr);
+            fragDias.appendChild(tr);
         });
         tbodyDia.innerHTML = '';
-        tbodyDia.appendChild(fragmentDia);
+        tbodyDia.appendChild(fragDias);
 
-        const fragmentMes = document.createDocumentFragment();
-        Object.keys(agrupadoMeses).sort().reverse().forEach(mes => {
+        const fragMeses = document.createDocumentFragment();
+        const mesesKeys = Object.keys(agrupadoMeses).sort().reverse();
+        mesesKeys.forEach(mes => {
             const data = agrupadoMeses[mes];
-            const listaProd = [];
-            for (const prod in data.productosMap) {
-                listaProd.push(`${prod} (${data.productosMap[prod]} u.)`);
+            let listaProdTexto = [];
+            for (let prod in data.productosMap) {
+                listaProdTexto.push(`• ${prod}: <strong>${data.productosMap[prod]} u.</strong>`);
             }
+            const detalleFinal = listaProdTexto.length > 0 ? listaProdTexto.join('<br>') : '<small style="color:var(--muted);">Detalle no disponible</small>';
+
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><strong>${mes}</strong></td>
-                <td><small>${listaProd.join('<br>') || '-'}</small></td>
-                <td>V: <strong>Q${data.totalVenta.toFixed(2)}</strong><br><span style="color:var(--primary-dark); font-weight:600;">G: +Q${data.totalGanancia.toFixed(2)}</span></td>
+                <td><small>${detalleFinal}</small></td>
+                <td><strong>Q${data.totalVenta.toFixed(2)}</strong><br><small style="color:var(--primary-dark);">+Q${data.totalGanancia.toFixed(2)}</small></td>
             `;
-            fragmentMes.appendChild(tr);
+            fragMeses.appendChild(tr);
         });
         tbodyMes.innerHTML = '';
-        tbodyMes.appendChild(fragmentMes);
-    }
-
-    function renderizarAgotados(lista) {
-        const tbody = document.getElementById('listaAgotados');
-        const agotados = lista.filter(p => (p.cantidad || 0) <= 2);
-
-        if (agotados.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">¡No hay productos agotados ni con stock bajo en ${sucursalReporteFiltro}! 👍</td></tr>`;
-            return;
-        }
-
-        const fragment = document.createDocumentFragment();
-        agotados.forEach((p) => {
-            const stock = Number(p.cantidad) || 0;
-            const badge = stock <= 0
-                ? `<span class="badge-danger">AGOTADO</span>`
-                : `<span class="badge-warning">STOCK BAJO (${stock})</span>`;
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Cód: ${p.codigo}</small></td>
-                <td>${badge}<br><small style="color:var(--primary-dark);">📍 ${p.estante}</small></td>
-                <td><button class="btn-sell" onclick="enviarProductoWhatsApp('${escaparJsString(p.nombre)}', '${escaparJsString(p.codigo)}', ${stock})">WhatsApp</button></td>
-            `;
-            fragment.appendChild(tr);
-        });
-        tbody.innerHTML = '';
-        tbody.appendChild(fragment);
-    }
-
-    window.enviarProductoWhatsApp = function(nombre, codigo, stockActual = 0) {
-        const estadoStock = Number(stockActual) <= 0 ? "AGOTADO (Stock 0)" : `STOCK BAJO (${stockActual} u.)`;
-        const texto = `⚠️ *AVISO DE REPOSICIÓN — ${sucursalReporteFiltro}*\n\n• Producto: *${nombre}*\n• Código: ${codigo}\n• Estado actual: *${estadoStock}*\n\nFavor cotizar / programar reposición.`;
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, '_blank');
-    }
-
-    window.enviarAgotadosWhatsApp = function() {
-        const agotados = inventarioReporteFiltrado.filter(p => (p.cantidad || 0) <= 2);
-        if (agotados.length === 0) {
-            alert(`No hay productos agotados ni con stock bajo en "${sucursalReporteFiltro}".`);
-            return;
-        }
-
-        let mensaje = `📋 *LISTA DE AGOTADOS Y STOCK BAJO — ${sucursalReporteFiltro}*\n\n`;
-        agotados.forEach((p, i) => {
-            const stock = Number(p.cantidad) || 0;
-            const estado = stock <= 0 ? "AGOTADO (0 u.)" : `STOCK BAJO (${stock} u.)`;
-            mensaje += `${i + 1}. *${p.nombre}* (${estado}) — Cód: ${p.codigo}\n`;
-        });
-
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(mensaje)}`, '_blank');
-    }
-
-    function renderizarMasVendidos(lista) {
-        const tbody = document.getElementById('listaMasVendidos');
-        const ordenados = [...lista].filter(p => (p.vendidos || 0) > 0).sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0));
-
-        if (ordenados.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">Aún no hay registros de ventas en ${sucursalReporteFiltro}.</td></tr>`;
-            return;
-        }
-
-        const fragment = document.createDocumentFragment();
-        ordenados.slice(0, 10).forEach((p) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><strong>${p.nombre}</strong></td>
-                <td><strong style="color:var(--primary-dark);">${p.vendidos} u.</strong></td>
-                <td><small>${p.estante}</small></td>
-            `;
-            fragment.appendChild(tr);
-        });
-        tbody.innerHTML = '';
-        tbody.appendChild(fragment);
+        tbodyMes.appendChild(fragMeses);
     }
 
     function renderizarProximosVencer(lista) {
         const tbody = document.getElementById('listaProximosVencer');
         const hoy = new Date();
-        hoy.setHours(0, 0, 0, 0);
+        const proximos = lista.filter(p => {
+            if (!p.vencimiento) return false;
+            const venc = new Date(p.vencimiento + "T00:00:00");
+            const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
+            return dias <= 90;
+        }).sort((a, b) => new Date(a.vencimiento) - new Date(b.vencimiento));
 
-        const candidatos = lista
-            .filter(p => (p.cantidad || 0) > 0 && p.vencimiento)
-            .map(p => {
-                const venc = new Date(p.vencimiento + "T00:00:00");
-                const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
-                return { ...p, diasRestantes: dias };
-            })
-            .filter(p => p.diasRestantes <= 90)
-            .sort((a, b) => a.diasRestantes - b.diasRestantes);
-
-        if (candidatos.length === 0) {
+        if (proximos.length === 0) {
             tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay productos próximos a vencer en ${sucursalReporteFiltro}. 🎉</td></tr>`;
             return;
         }
 
         const fragment = document.createDocumentFragment();
-        candidatos.forEach((p) => {
-            const esVencido = p.diasRestantes < 0;
-            const badge = esVencido
-                ? `<span class="badge-danger">VENCIDO (hace ${Math.abs(p.diasRestantes)}d)</span>`
-                : `<span class="badge-warning">Vence en ${p.diasRestantes} días</span>`;
+        proximos.forEach(p => {
+            const venc = new Date(p.vencimiento + "T00:00:00");
+            const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
+            const claseBadge = dias < 0 ? 'badge-danger' : 'badge-warning';
+            const textoDias = dias < 0 ? `VENCIDO (${Math.abs(dias)}d)` : `En ${dias} días`;
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Stock: ${formatearStockDetallado(p)}</small></td>
-                <td>Lote: <strong>${p.lote || 'N/D'}</strong><br><small>${p.vencimiento}</small></td>
-                <td>${badge}</td>
+                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">📍 ${p.estante}</small></td>
+                <td>Lote: ${p.lote}<br><small>${p.vencimiento}</small></td>
+                <td><span class="${claseBadge}">${textoDias}</span></td>
+            `;
+            fragment.appendChild(tr);
+        });
+
+        tbody.innerHTML = '';
+        tbody.appendChild(fragment);
+    }
+
+    function renderizarAgotados(lista) {
+        const tbody = document.getElementById('listaAgotados');
+        const bajos = lista.filter(p => p.cantidad <= 2);
+
+        if (bajos.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">Todo el inventario tiene buen stock en ${sucursalReporteFiltro}.</td></tr>`;
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        bajos.forEach(p => {
+            const provTexto = p.proveedor ? ` | 🏢 ${p.proveedor}` : '';
+            const textoWsp = encodeURIComponent(`Hola, necesito realizar un pedido urgente para ${sucursalReporteFiltro}:\n• Producto: ${p.nombre}\n• Código: ${p.codigo}\n• Lote anterior: ${p.lote}`);
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${p.nombre}</strong><br><small style="color:var(--muted);">Cód: ${p.codigo}</small></td>
+                <td><span class="badge-danger">Quedan: ${p.cantidad} u.</span><br><small>📍 ${p.estante}${provTexto}</small></td>
+                <td><a href="https://api.whatsapp.com/send?text=${textoWsp}" target="_blank" style="background-color: #1F2937; color: white; padding: 5px 8px; text-decoration: none; border-radius: 2px; font-size: 0.74rem; display: inline-block; font-weight: 600;">📱 Pedir</a></td>
+            `;
+            fragment.appendChild(tr);
+        });
+
+        tbody.innerHTML = '';
+        tbody.appendChild(fragment);
+    }
+
+    window.enviarAgotadosWhatsApp = function() {
+        const bajos = inventarioReporteFiltrado.filter(p => p.cantidad <= 2);
+
+        if (bajos.length === 0) {
+            alert(`¡Excelente! No hay productos agotados o con stock bajo en "${sucursalReporteFiltro}" para pedir.`);
+            return;
+        }
+
+        let mensaje = `🚨 *PEDIDO DE REPOSICIÓN DE INVENTARIO (${sucursalReporteFiltro})* 🚨\nProductos agotados o con stock bajo (<= 2):\n\n`;
+
+        bajos.forEach(p => {
+            const provTexto = p.proveedor ? ` | Prov: ${p.proveedor}` : '';
+            mensaje += `💊 *${p.nombre}*\n• Código: ${p.codigo}\n• Stock actual: ${p.cantidad} u. | 📍 ${p.estante}${provTexto}\n\n`;
+        });
+
+        mensaje += `Por favor confirmar disponibilidad y envío. ¡Gracias!`;
+
+        const urlWhatsApp = `https://api.whatsapp.com/send?text=${encodeURIComponent(mensaje)}`;
+        window.open(urlWhatsApp, '_blank');
+    }
+
+    function renderizarMasVendidos(lista) {
+        const tbody = document.getElementById('listaMasVendidos');
+        const ordenados = [...lista]
+            .filter(p => (p.vendidos || 0) > 0)
+            .sort((a, b) => (b.vendidos || 0) - (a.vendidos || 0))
+            .slice(0, 10);
+
+        if (ordenados.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">Aún no hay historial de ventas en ${sucursalReporteFiltro}.</td></tr>`;
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        ordenados.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${p.nombre}</strong></td>
+                <td><span class="badge-ok">${p.vendidos} unid.</span></td>
+                <td><small>📍 ${p.estante}</small></td>
             `;
             fragment.appendChild(tr);
         });
@@ -5653,15 +5684,15 @@
     }
 
     window.filtrarProductosConDebounce = function() {
-        limiteActualInventario = LIMITE_FILAS_TABLA;
         clearTimeout(timeoutBusquedaInv);
         timeoutBusquedaInv = setTimeout(() => {
-            const texto = document.getElementById('buscador').value.trim().toLowerCase();
+            const texto = document.getElementById('buscador').value.toLowerCase();
             if (!texto) {
+                limiteActualInventario = LIMITE_FILAS_TABLA;
                 renderizarInventario(inventarioGlobal);
                 return;
             }
-            const filtrados = inventarioGlobal.filter(p => (p._busqueda || "").includes(texto));
+            const filtrados = inventarioGlobal.filter(p => p._busqueda.includes(texto));
             renderizarInventario(filtrados);
         }, 120);
     }
@@ -5669,44 +5700,43 @@
     window.chequearEnterBuscadorInventario = function(event) {
         if (event.key === 'Enter') {
             event.preventDefault();
-            clearTimeout(timeoutBusquedaInv);
-            const input = document.getElementById('buscador');
-            input.value = '';
+            const inputBuscador = document.getElementById('buscador');
+            inputBuscador.value = '';
             limiteActualInventario = LIMITE_FILAS_TABLA;
             renderizarInventario(inventarioGlobal);
         }
     }
 
     window.filtrarProductosVentasConDebounce = function() {
-        limiteActualVentas = LIMITE_FILAS_TABLA;
         clearTimeout(timeoutBusquedaVentas);
         timeoutBusquedaVentas = setTimeout(() => {
-            const texto = document.getElementById('buscadorVentas').value.trim().toLowerCase();
+            const texto = document.getElementById('buscadorVentas').value.toLowerCase();
             if (!texto) {
+                limiteActualVentas = LIMITE_FILAS_TABLA;
                 renderizarVentas(inventarioGlobal);
                 return;
             }
-            const filtrados = inventarioGlobal.filter(p => (p._busqueda || "").includes(texto));
+            const filtrados = inventarioGlobal.filter(p => p._busqueda.includes(texto));
             renderizarVentas(filtrados);
-        }, 80);
+        }, 120);
     }
 
     window.chequearEnterBuscadorVentas = function(event) {
-        const totalMostrados = listaVentasActualMostrada.length;
-
         if (event.key === 'ArrowDown') {
-            if (totalMostrados > 0) {
-                event.preventDefault();
-                indiceSeleccionVenta = (indiceSeleccionVenta + 1) % totalMostrados;
+            event.preventDefault();
+            const maxIdx = Math.min(listaVentasActualMostrada.length, limiteActualVentas) - 1;
+            if (maxIdx >= 0) {
+                indiceSeleccionVenta = (indiceSeleccionVenta + 1) > maxIdx ? 0 : indiceSeleccionVenta + 1;
                 actualizarResaltadoFilaVenta();
             }
             return;
         }
 
         if (event.key === 'ArrowUp') {
-            if (totalMostrados > 0) {
-                event.preventDefault();
-                indiceSeleccionVenta = (indiceSeleccionVenta - 1 + totalMostrados) % totalMostrados;
+            event.preventDefault();
+            const maxIdx = Math.min(listaVentasActualMostrada.length, limiteActualVentas) - 1;
+            if (maxIdx >= 0) {
+                indiceSeleccionVenta = (indiceSeleccionVenta - 1) < 0 ? maxIdx : indiceSeleccionVenta - 1;
                 actualizarResaltadoFilaVenta();
             }
             return;
@@ -5714,83 +5744,36 @@
 
         if (event.key === 'Enter') {
             event.preventDefault();
-            clearTimeout(timeoutBusquedaVentas);
-            const input = document.getElementById('buscadorVentas');
-            const texto = (input.value || '').trim();
-            const textoLower = texto.toLowerCase();
+            const inputBuscador = document.getElementById('buscadorVentas');
+            const texto = inputBuscador.value.trim().toLowerCase();
 
-            let filtrados = listaVentasActualMostrada;
-            if (textoLower) {
-                const candidatos = inventarioGlobal.filter(p => (p._busqueda || "").includes(textoLower));
-                if (candidatos.length > 0) {
-                    filtrados = candidatos;
-                    listaVentasActualMostrada = candidatos;
-                }
+            if (texto === '') {
+                return;
             }
 
-            if (filtrados.length > 0) {
-                const idxElegido = (indiceSeleccionVenta >= 0 && indiceSeleccionVenta < filtrados.length)
-                    ? indiceSeleccionVenta
-                    : 0;
-                const elegido = filtrados[idxElegido];
-                agregarAlCarrito(elegido.id, 'Unidad');
-                input.value = '';
-                limiteActualVentas = LIMITE_FILAS_TABLA;
-                renderizarVentas(inventarioGlobal);
-                input.focus();
-            } else if (texto) {
-                alert(`No se encontró ningún producto en "${sucursalActual}" que coincida con "${texto}".`);
+            const prodExactoCodigo = mapaPorCodigo.get(inputBuscador.value.trim());
+            const filtrados = inventarioGlobal.filter(p => p._busqueda.includes(texto));
+            const productoElegido = prodExactoCodigo || filtrados[indiceSeleccionVenta] || filtrados[0];
+
+            if (productoElegido) {
+                agregarAlCarrito(productoElegido.id, 'Unidad');
+            } else {
+                alert(`No se encontró ningún producto con "${inputBuscador.value}" en ${sucursalActual}.`);
             }
+
+            inputBuscador.value = '';
+            limiteActualVentas = LIMITE_FILAS_TABLA;
+            renderizarVentas(inventarioGlobal);
+            inputBuscador.focus();
         }
     }
 
-    document.addEventListener('keydown', function(event) {
-        const modalPin = document.getElementById('modalPin');
-        if (modalPin && modalPin.style.display !== 'none') return;
-
-        if (event.key === 'Escape') {
-            window.cerrarMenuHamburguesa();
-            return;
-        }
-
-        if (event.key === 'F2') {
-            event.preventDefault();
-            if (!document.getElementById('tab-ventas')?.classList.contains('active')) {
-                window.cambiarPestaña('ventas');
-            }
-            setTimeout(() => {
-                const busq = document.getElementById('buscadorVentas');
-                if (busq) {
-                    busq.focus();
-                    busq.select();
-                }
-            }, 30);
-            return;
-        }
-
-        if (event.key === 'F9') {
-            event.preventDefault();
-            if (!procesandoVenta) {
-                window.cobrarEImprimir('termica');
-            }
-            return;
-        }
-
-        if (event.key === 'F10') {
-            event.preventDefault();
-            if (!procesandoVenta) {
-                window.cobrarEImprimir('carta');
-            }
-            return;
-        }
-    });
-
-    function emitirBeepEscaneo() {
+    function reproducirBeepEscaner() {
         try {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
             if (!audioCtxBeep) {
-                audioCtxBeep = new Ctx();
+                audioCtxBeep = new AudioContext();
             }
             if (audioCtxBeep.state === 'suspended') {
                 audioCtxBeep.resume();
@@ -5798,8 +5781,8 @@
             const osc = audioCtxBeep.createOscillator();
             const gain = audioCtxBeep.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(1450, audioCtxBeep.currentTime);
-            gain.gain.setValueAtTime(0.08, audioCtxBeep.currentTime);
+            osc.frequency.setValueAtTime(1046.5, audioCtxBeep.currentTime);
+            gain.gain.setValueAtTime(0.18, audioCtxBeep.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.001, audioCtxBeep.currentTime + 0.11);
             osc.connect(gain);
             gain.connect(audioCtxBeep.destination);
@@ -5808,93 +5791,130 @@
         } catch (e) {}
     }
 
-    function activarEnfriamientoEscaneo() {
+    function procesarCodigoDetectado(codigoCrudo) {
+        const codigo = String(codigoCrudo || "").trim();
+        if (!codigo || enfriamientoEscaneo) return;
+
         enfriamientoEscaneo = true;
-        if (timeoutEnfriamiento) clearTimeout(timeoutEnfriamiento);
+        clearTimeout(timeoutEnfriamiento);
         timeoutEnfriamiento = setTimeout(() => {
             enfriamientoEscaneo = false;
-        }, 700);
-    }
+        }, 1200);
 
-    function procesarCodigoDetectado(codigoLeido) {
-        const codigoLimpio = String(codigoLeido || '').trim();
-        if (!codigoLimpio || enfriamientoEscaneo) return;
-        activarEnfriamientoEscaneo();
-        emitirBeepEscaneo();
+        reproducirBeepEscaner();
+        if (navigator.vibrate) {
+            try { navigator.vibrate(100); } catch (e) {}
+        }
 
         if (modoEscanerActual === 'inventario') {
-            document.getElementById('codigoBarras').value = codigoLimpio;
+            document.getElementById('codigoBarras').value = codigo;
             detenerEscaneo();
-            document.getElementById('nombreProducto').focus();
-            return;
-        }
-
-        const productoEncontrado = mapaPorCodigo.get(codigoLimpio) ||
-            inventarioGlobal.find(p => String(p.codigo || '').trim() === codigoLimpio);
-
-        if (productoEncontrado) {
-            agregarAlCarrito(productoEncontrado.id, 'Unidad');
-        } else {
-            alert(`Código "${codigoLimpio}" no encontrado en el inventario de "${sucursalActual}".`);
+        } else if (modoEscanerActual === 'ventas') {
+            const prod = mapaPorCodigo.get(codigo) || inventarioGlobal.find(p => String(p.codigo || "").trim() === codigo);
+            if (prod) {
+                agregarAlCarrito(prod.id, 'Unidad');
+            } else {
+                alert(`Producto con código ${codigo} no encontrado en ${sucursalActual}.`);
+            }
+            detenerEscaneo();
         }
     }
 
-    window.iniciarEscanerCamera = function(modo) {
-        modoEscanerActual = modo || 'inventario';
+    function configurarViewportCamara(targetId, videoEl) {
+        const contenedor = document.getElementById(targetId);
+        if (!contenedor) return;
+        contenedor.innerHTML = '';
+        videoEl.style.width = '100%';
+        videoEl.style.height = '100%';
+        videoEl.style.objectFit = 'cover';
+        videoEl.setAttribute('playsinline', 'true');
+        videoEl.muted = true;
+        contenedor.appendChild(videoEl);
+    }
+
+    window.iniciarEscanerCamera = async function(modo) {
         detenerEscaneo();
+        modoEscanerActual = modo;
         enfriamientoEscaneo = false;
 
-        const esVentas = modoEscanerActual === 'ventas';
-        const viewport = document.getElementById(esVentas ? 'interactiveVentas' : 'interactive');
-        const btnDetener = document.getElementById(esVentas ? 'btnDetenerVentas' : 'btnDetener');
+        const targetId = modo === 'inventario' ? 'interactive' : 'interactiveVentas';
+        const btnDetenerId = modo === 'inventario' ? 'btnDetener' : 'btnDetenerVentas';
 
-        if (!viewport) return;
-        viewport.style.display = 'block';
+        const contenedor = document.getElementById(targetId);
+        const btnDetener = document.getElementById(btnDetenerId);
+        if (contenedor) contenedor.style.display = 'block';
         if (btnDetener) btnDetener.style.display = 'block';
 
         if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            navigator.mediaDevices.getUserMedia({
-                video: {
-                    facingMode: { ideal: 'environment' },
-                    width: { ideal: 1280 },
-                    height: { ideal: 720 }
-                },
-                audio: false
-            }).then((stream) => {
-                streamEscanerActivo = stream;
-                let videoEl = viewport.querySelector('video');
-                if (!videoEl) {
-                    videoEl = document.createElement('video');
-                    videoEl.setAttribute('playsinline', 'true');
-                    videoEl.muted = true;
-                    viewport.innerHTML = '';
-                    viewport.appendChild(videoEl);
+            try {
+                const formatosDeseados = [
+                    'ean_13',
+                    'ean_8',
+                    'upc_a',
+                    'upc_e',
+                    'code_128',
+                    'code_39',
+                    'codabar',
+                    'itf',
+                    'qr_code'
+                ];
+                let detector;
+                try {
+                    const soportados = await window.BarcodeDetector.getSupportedFormats();
+                    const formatosFiltrados = formatosDeseados.filter(f => soportados.includes(f));
+                    detector = formatosFiltrados.length > 0
+                        ? new window.BarcodeDetector({ formats: formatosFiltrados })
+                        : new window.BarcodeDetector();
+                } catch (e) {
+                    detector = new window.BarcodeDetector({ formats: formatosDeseados });
                 }
-                videoEl.srcObject = stream;
-                videoEl.play();
 
-                const formatos = ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'codabar', 'itf'];
-                const detector = new window.BarcodeDetector({ formats: formatos });
+                streamEscanerActivo = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: {
+                        facingMode: { ideal: "environment" },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                });
 
+                const track = streamEscanerActivo.getVideoTracks()[0];
+                if (track && typeof track.getCapabilities === 'function') {
+                    const caps = track.getCapabilities();
+                    if (caps.focusMode && caps.focusMode.includes('continuous')) {
+                        try {
+                            await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+                        } catch (e) {}
+                    }
+                }
+
+                const videoEl = document.createElement('video');
+                videoEl.srcObject = streamEscanerActivo;
+                configurarViewportCamara(targetId, videoEl);
+                await videoEl.play();
+
+                let detectandoFrame = false;
                 intervaloDetectorNativo = setInterval(async () => {
-                    if (!videoEl || videoEl.readyState < 2 || enfriamientoEscaneo) return;
+                    if (detectandoFrame || enfriamientoEscaneo || !videoEl || videoEl.readyState < 2) return;
+                    detectandoFrame = true;
                     try {
                         const codigos = await detector.detect(videoEl);
                         if (codigos && codigos.length > 0 && codigos[0].rawValue) {
                             procesarCodigoDetectado(codigos[0].rawValue);
                         }
-                    } catch (err) {}
+                    } catch (errDetect) {
+                    } finally {
+                        detectandoFrame = false;
+                    }
                 }, 140);
-            }).catch(() => {
-                iniciarQuaggaRespaldo(viewport);
-            });
-            return;
+
+                return;
+            } catch (errNativo) {
+                console.warn("BarcodeDetector nativo no disponible o sin permisos, usando respaldo QuaggaJS:", errNativo);
+                detenerSoloStreams();
+            }
         }
 
-        iniciarQuaggaRespaldo(viewport);
-    }
-
-    function iniciarQuaggaRespaldo(viewport) {
         if (typeof Quagga === 'undefined') {
             alert("No se pudo iniciar el escáner en este navegador.");
             detenerEscaneo();
@@ -5905,11 +5925,11 @@
             inputStream: {
                 name: "Live",
                 type: "LiveStream",
-                target: viewport,
+                target: document.querySelector(`#${targetId}`),
                 constraints: {
                     facingMode: "environment",
-                    width: { ideal: 1280 },
-                    height: { ideal: 720 }
+                    width: { min: 640, ideal: 1280 },
+                    height: { min: 480, ideal: 720 }
                 }
             },
             locator: {
@@ -5917,15 +5937,24 @@
                 halfSample: true
             },
             numOfWorkers: navigator.hardwareConcurrency ? Math.min(4, navigator.hardwareConcurrency) : 2,
-            frequency: 10,
+            frequency: 15,
             decoder: {
-                readers: ["ean_reader", "ean_8_reader", "code_128_reader", "code_39_reader", "upc_reader", "upc_e_reader", "codabar_reader", "i2of5_reader"]
+                readers: [
+                    "ean_reader",
+                    "ean_8_reader",
+                    "upc_reader",
+                    "upc_e_reader",
+                    "code_128_reader",
+                    "code_39_reader",
+                    "codabar_reader",
+                    "i2of5_reader"
+                ],
+                multiple: false
             },
             locate: true
         }, function(err) {
             if (err) {
-                console.error("Error de cámara:", err);
-                alert("No se pudo acceder a la cámara. Revisa los permisos del navegador.");
+                alert("Error al acceder a la cámara: " + err);
                 detenerEscaneo();
                 return;
             }
@@ -5934,55 +5963,99 @@
 
         Quagga.offDetected();
         Quagga.onDetected(function(result) {
-            const code = result && result.codeResult && result.codeResult.code;
-            if (code) {
-                procesarCodigoDetectado(code);
+            if (result && result.codeResult && result.codeResult.code) {
+                procesarCodigoDetectado(result.codeResult.code);
             }
         });
     }
 
-    window.detenerEscaneo = function() {
-        if (timeoutEnfriamiento) {
-            clearTimeout(timeoutEnfriamiento);
-            timeoutEnfriamiento = null;
-        }
-        enfriamientoEscaneo = false;
-
+    function detenerSoloStreams() {
         if (intervaloDetectorNativo) {
             clearInterval(intervaloDetectorNativo);
             intervaloDetectorNativo = null;
         }
-
         if (streamEscanerActivo) {
-            streamEscanerActivo.getTracks().forEach(t => t.stop());
+            try {
+                streamEscanerActivo.getTracks().forEach(t => t.stop());
+            } catch (e) {}
             streamEscanerActivo = null;
         }
-
-        if (typeof Quagga !== 'undefined') {
-            try {
+        try {
+            if (typeof Quagga !== 'undefined') {
                 Quagga.offDetected();
                 Quagga.stop();
-            } catch (e) {}
+            }
+        } catch (e) {}
+    }
+
+    window.detenerEscaneo = function() {
+        detenerSoloStreams();
+        clearTimeout(timeoutEnfriamiento);
+        enfriamientoEscaneo = false;
+
+        const interInv = document.getElementById('interactive');
+        const btnDetInv = document.getElementById('btnDetener');
+        const interVen = document.getElementById('interactiveVentas');
+        const btnDetVen = document.getElementById('btnDetenerVentas');
+
+        if (interInv) { interInv.style.display = 'none'; interInv.innerHTML = ''; }
+        if (btnDetInv) btnDetInv.style.display = 'none';
+        if (interVen) { interVen.style.display = 'none'; interVen.innerHTML = ''; }
+        if (btnDetVen) btnDetVen.style.display = 'none';
+    }
+
+    document.addEventListener('keydown', function(event) {
+        const modalPin = document.getElementById('modalPin');
+        if (modalPin && modalPin.style.display !== 'none') {
+            return;
         }
 
-        ['interactive', 'interactiveVentas'].forEach((idVp) => {
-            const vp = document.getElementById(idVp);
-            if (vp) {
-                vp.innerHTML = '';
-                vp.style.display = 'none';
+        if (event.key === 'Escape') {
+            const drawer = document.getElementById('drawerMenu');
+            if (drawer && drawer.classList.contains('abierto')) {
+                event.preventDefault();
+                window.cerrarMenuHamburguesa();
             }
-        });
-        ['btnDetener', 'btnDetenerVentas'].forEach((idBtn) => {
-            const b = document.getElementById(idBtn);
-            if (b) b.style.display = 'none';
-        });
-    }
+            return;
+        }
 
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
-    }
+        if (event.key === 'F2') {
+            event.preventDefault();
+            window.cerrarMenuHamburguesa();
+            if (!document.getElementById('tab-ventas')?.classList.contains('active')) {
+                window.cambiarPestaña('ventas');
+            }
+            const busq = document.getElementById('buscadorVentas');
+            if (busq) {
+                busq.focus();
+                busq.select();
+            }
+            return;
+        }
+
+        if (event.key === 'F9') {
+            if (document.getElementById('tab-ventas')?.classList.contains('active') && !procesandoVenta) {
+                event.preventDefault();
+                window.cobrarEImprimir('termica');
+            }
+            return;
+        }
+
+        if (event.key === 'F10') {
+            if (document.getElementById('tab-ventas')?.classList.contains('active') && !procesandoVenta) {
+                event.preventDefault();
+                window.cobrarEImprimir('carta');
+            }
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        actualizarIndicadorModulo('ventas');
+        const busq = document.getElementById('buscadorVentas');
+        if (busq && document.getElementById('tab-ventas')?.classList.contains('active')) {
+            busq.focus();
+        }
+    });
 </script>
 </body>
-    </html>
+</html>
