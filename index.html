@@ -61,14 +61,97 @@
             .tab-content.active { padding: 12px; }
         }
 
-        @media (min-width: 1024px) {
-            .pos-layout-grid {
-                display: grid;
-                grid-template-columns: minmax(0, 1.35fr) minmax(350px, 0.92fr);
-                gap: 14px;
-                align-items: start;
-            }
-            .pos-ticket-sticky { position: sticky; top: 0; }
+        .pos-layout-grid {
+            display: block;
+        }
+
+        /* Ventana flotante del Ticket de Venta */
+        .ticket-flotante-wrap {
+            position: fixed;
+            right: 18px;
+            bottom: 64px;
+            width: 390px;
+            max-width: calc(100vw - 24px);
+            max-height: calc(100vh - 84px);
+            overflow-y: auto;
+            z-index: 9985;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28);
+            border: 1px solid #93C5FD;
+            border-radius: var(--radius-card);
+            background: var(--card-bg);
+        }
+
+        .ticket-flotante-wrap.oculto {
+            display: none;
+        }
+
+        .ticket-flotante-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: var(--sidebar-bg);
+            color: #FFFFFF;
+            padding: 8px 12px;
+            border-radius: var(--radius-card) var(--radius-card) 0 0;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .ticket-flotante-header:active {
+            cursor: grabbing;
+        }
+
+        .ticket-flotante-header h3 {
+            margin: 0;
+            color: #FFFFFF;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+
+        .ticket-flotante-controles {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-flotante-mini {
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 4px;
+            padding: 2px 7px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-flotante-mini:hover {
+            background: rgba(255, 255, 255, 0.26);
+        }
+
+        .btn-burbuja-ticket {
+            position: fixed;
+            right: 18px;
+            bottom: 46px;
+            z-index: 9984;
+            background: var(--primary);
+            color: #FFFFFF;
+            border: 1px solid var(--primary-dark);
+            border-radius: 999px;
+            padding: 9px 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-burbuja-ticket.visible {
+            display: inline-flex;
         }
 
         .app-shell {
@@ -95,7 +178,7 @@
         }
 
         .sidebar-brand {
-            height: 50px;
+            height: 52px;
             padding: 0 14px;
             display: flex;
             align-items: center;
@@ -228,14 +311,18 @@
         }
 
         .win-topbar {
-            height: 50px;
+            position: sticky;
+            top: 0;
+            z-index: 9980;
+            min-height: 52px;
+            height: auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
             background: var(--topbar-bg);
             color: #FFFFFF;
-            padding: 0 16px;
+            padding: 6px 16px;
             border-bottom: 1px solid #0E2F44;
             flex-wrap: wrap;
             flex-shrink: 0;
@@ -697,6 +784,7 @@
 
         @media print {
             #modalPin, #drawerBackdrop, .sidebar, .main-column,
+            #ticketFlotanteWrap, #btnBurbujaTicket,
             #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
 
             body.modo-impresion-termica #ticketImpresion {
@@ -927,7 +1015,7 @@
                 </div>
             </div>
             <div class="win-topbar-controls">
-                <button type="button" class="win-top-btn win-top-btn-primary" id="btnIrRapidoVentas" onclick="cambiarPestaña('ventas')">🛒 Ventas</button>
+                <button type="button" class="win-top-btn win-top-btn-primary" id="btnToggleTicketFlotante" onclick="alternarTicketFlotante()">🧾 Ticket</button>
                 <span id="indicadorUsuarioAuth" style="font-size: 0.74rem; color: #E2E8F0; font-weight: 600;"></span>
                 <button type="button" id="btnCerrarSesionAuth" class="win-top-btn" onclick="cerrarSesionFirebaseAuth()" style="display:none;">Salir Auth</button>
                 <button type="button" id="btnInicioRecargar" class="win-top-btn win-top-btn-danger" onclick="window.location.reload(true);">🏠 Inicio</button>
@@ -1108,74 +1196,6 @@
                                 <button type="button" onclick="limpiarResultadosAsistente()" style="background: #FEE2E2; color: var(--danger); border: 1px solid #FECACA; padding: 3px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 600; cursor: pointer;">✕ Limpiar</button>
                             </div>
                             <div id="resultadosAsistenteSintomas" style="margin-top: 6px;"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pos-ticket-sticky">
-                    <div class="form-section" style="margin-bottom:0;">
-                        <h3 style="margin-top:0; text-align:left;">🧾 Ticket de Venta (<span id="etiquetaSucursalTicket">FarmApp POS Pro - Principal</span>)</h3>
-
-                        <div class="form-group" style="background: var(--subtle-bg); border: 1px solid var(--border-color); padding: 8px; border-radius: 6px;">
-                            <label for="selectorClienteVenta" style="color: var(--text);">🧾 Cliente:</label>
-                            <select id="selectorClienteVenta" onchange="seleccionarClienteEnVenta(this.value)" style="background: #FFFFFF; font-weight: 600; margin-bottom: 6px;">
-                                <option value="">Consumidor Final (CF)</option>
-                            </select>
-                            <div class="row">
-                                <div class="col">
-                                    <input type="text" id="clienteVentaNombre" placeholder="Nombre o Razón Social (CF)" oninput="sincronizarClienteVentaManual()">
-                                </div>
-                                <div class="col" style="max-width: 145px;">
-                                    <input type="text" id="clienteVentaNit" placeholder="NIT (CF)" oninput="sincronizarClienteVentaManual()">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="tabla-scroll" style="max-height: 210px;">
-                            <table id="tablaCarrito">
-                                <thead>
-                                    <tr>
-                                        <th>Producto</th>
-                                        <th>Cant.</th>
-                                        <th>Subtotal</th>
-                                        <th>X</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="listaCarrito">
-                                    <tr><td colspan="4" style="text-align:center; color:var(--muted);">El carrito está vacío</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div style="margin-top: 10px; font-size: 1.08rem; font-weight: 700; text-align: right;">
-                            Total a Pagar: <span id="totalCarrito" style="color: var(--primary-dark);">Q0.00</span>
-                        </div>
-
-                        <div class="row" style="margin-top: 6px; align-items: flex-start;">
-                            <div class="form-group col" style="margin-bottom:4px;">
-                                <label for="montoEfectivo">Efectivo Recibido (Q):</label>
-                                <input type="number" id="montoEfectivo" placeholder="0.00" step="0.01" oninput="calcularVuelto()" onkeydown="manejarEnterEfectivo(event)">
-                                <div class="billetes-rapidos">
-                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido('exacto')">Exacto</button>
-                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(20)">Q20</button>
-                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(50)">Q50</button>
-                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(100)">Q100</button>
-                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(200)">Q200</button>
-                                </div>
-                            </div>
-                            <div class="form-group col" style="margin-bottom:4px; text-align:right;">
-                                <label>Su Vuelto:</label>
-                                <div id="textoVuelto" style="font-size: 1.04rem; font-weight: 700; color: var(--primary-dark); padding-top: 4px;">Q0.00</div>
-                            </div>
-                        </div>
-
-                        <div class="row" style="margin-top: 8px;">
-                            <div class="col">
-                                <button type="button" class="btn" id="btnCobrarTermica" style="background-color: #0F2942; border-color:#091B2C;" onclick="cobrarEImprimir('termica')">🖨️ Térmica [F9]</button>
-                            </div>
-                            <div class="col">
-                                <button type="button" class="btn" id="btnCobrarCarta" onclick="cobrarEImprimir('carta')">📄 Carta [F10]</button>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -1510,6 +1530,86 @@
     </div>
 </div>
 
+<!-- Ventana flotante del Ticket de Venta -->
+<div id="ticketFlotanteWrap" class="ticket-flotante-wrap" role="dialog" aria-label="Ticket de Venta flotante">
+    <div id="ticketFlotanteHeader" class="ticket-flotante-header">
+        <h3>🧾 Ticket de Venta (<span id="etiquetaSucursalTicket">FarmApp POS Pro - Principal</span>)</h3>
+        <div class="ticket-flotante-controles">
+            <button type="button" class="btn-flotante-mini" title="Centrar o restablecer posición" onclick="event.stopPropagation(); restablecerPosicionTicketFlotante()">↺</button>
+            <button type="button" class="btn-flotante-mini" title="Ocultar ticket flotante" onclick="event.stopPropagation(); alternarTicketFlotante(false)">✕</button>
+        </div>
+    </div>
+
+    <div style="padding: 12px 14px;">
+        <div class="form-group" style="background: var(--subtle-bg); border: 1px solid var(--border-color); padding: 8px; border-radius: 6px;">
+            <label for="selectorClienteVenta" style="color: var(--text);">🧾 Cliente:</label>
+            <select id="selectorClienteVenta" onchange="seleccionarClienteEnVenta(this.value)" style="background: #FFFFFF; font-weight: 600; margin-bottom: 6px;">
+                <option value="">Consumidor Final (CF)</option>
+            </select>
+            <div class="row">
+                <div class="col">
+                    <input type="text" id="clienteVentaNombre" placeholder="Nombre o Razón Social (CF)" oninput="sincronizarClienteVentaManual()">
+                </div>
+                <div class="col" style="max-width: 130px;">
+                    <input type="text" id="clienteVentaNit" placeholder="NIT (CF)" oninput="sincronizarClienteVentaManual()">
+                </div>
+            </div>
+        </div>
+
+        <div class="tabla-scroll" style="max-height: 190px;">
+            <table id="tablaCarrito">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cant.</th>
+                        <th>Subtotal</th>
+                        <th>X</th>
+                    </tr>
+                </thead>
+                <tbody id="listaCarrito">
+                    <tr><td colspan="4" style="text-align:center; color:var(--muted);">El carrito está vacío</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 10px; font-size: 1.08rem; font-weight: 700; text-align: right;">
+            Total a Pagar: <span id="totalCarrito" style="color: var(--primary-dark);">Q0.00</span>
+        </div>
+
+        <div class="row" style="margin-top: 6px; align-items: flex-start;">
+            <div class="form-group col" style="margin-bottom:4px;">
+                <label for="montoEfectivo">Efectivo Recibido (Q):</label>
+                <input type="number" id="montoEfectivo" placeholder="0.00" step="0.01" oninput="calcularVuelto()" onkeydown="manejarEnterEfectivo(event)">
+                <div class="billetes-rapidos">
+                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido('exacto')">Exacto</button>
+                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(20)">Q20</button>
+                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(50)">Q50</button>
+                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(100)">Q100</button>
+                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(200)">Q200</button>
+                </div>
+            </div>
+            <div class="form-group col" style="margin-bottom:4px; text-align:right;">
+                <label>Su Vuelto:</label>
+                <div id="textoVuelto" style="font-size: 1.04rem; font-weight: 700; color: var(--primary-dark); padding-top: 4px;">Q0.00</div>
+            </div>
+        </div>
+
+        <div class="row" style="margin-top: 8px;">
+            <div class="col">
+                <button type="button" class="btn" id="btnCobrarTermica" style="background-color: #0F2942; border-color:#091B2C;" onclick="cobrarEImprimir('termica')">🖨️ Térmica [F9]</button>
+            </div>
+            <div class="col">
+                <button type="button" class="btn" id="btnCobrarCarta" onclick="cobrarEImprimir('carta')">📄 Carta [F10]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<button type="button" id="btnBurbujaTicket" class="btn-burbuja-ticket" onclick="alternarTicketFlotante(true)">
+    <span>🧾 Ticket</span>
+    <span id="badgeContadorCarrito" style="background:#FFFFFF; color:var(--primary-dark); border-radius:999px; padding:1px 6px; font-size:0.7rem;">0</span>
+</button>
+
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
@@ -1592,6 +1692,77 @@
     let procesandoVenta = false, sincronizandoColaOffline = false, apiKeyGeminiCache = null;
     let streamEscanerActivo = null, intervaloDetectorNativo = null, enfriamientoEscaneo = false, timeoutEnfriamiento = null, audioCtxBeep = null;
 
+    // Control de ventana flotante y arrastre
+    window.alternarTicketFlotante = function(forzarEstado) {
+        const wrap = document.getElementById('ticketFlotanteWrap');
+        const burbuja = document.getElementById('btnBurbujaTicket');
+        if (!wrap) return;
+        const visibleActual = !wrap.classList.contains('oculto');
+        const mostrar = typeof forzarEstado === 'boolean' ? forzarEstado : !visibleActual;
+        wrap.classList.toggle('oculto', !mostrar);
+        if (burbuja) burbuja.classList.toggle('visible', !mostrar);
+    };
+
+    window.restablecerPosicionTicketFlotante = function() {
+        const wrap = document.getElementById('ticketFlotanteWrap');
+        if (!wrap) return;
+        wrap.style.left = '';
+        wrap.style.top = '';
+        wrap.style.right = '18px';
+        wrap.style.bottom = '64px';
+    };
+
+    (function inicializarArrastreTicket() {
+        const wrap = document.getElementById('ticketFlotanteWrap');
+        const header = document.getElementById('ticketFlotanteHeader');
+        if (!wrap || !header) return;
+
+        let arrastrando = false;
+        let offsetX = 0, offsetY = 0;
+
+        function iniciarArrastre(clientX, clientY) {
+            const rect = wrap.getBoundingClientRect();
+            arrastrando = true;
+            offsetX = clientX - rect.left;
+            offsetY = clientY - rect.top;
+            wrap.style.left = `${rect.left}px`;
+            wrap.style.top = `${rect.top}px`;
+            wrap.style.right = 'auto';
+            wrap.style.bottom = 'auto';
+        }
+
+        function moverArrastre(clientX, clientY) {
+            if (!arrastrando) return;
+            const maxX = Math.max(8, window.innerWidth - wrap.offsetWidth - 8);
+            const maxY = Math.max(56, window.innerHeight - wrap.offsetHeight - 36);
+            const x = Math.min(maxX, Math.max(8, clientX - offsetX));
+            const y = Math.min(maxY, Math.max(56, clientY - offsetY));
+            wrap.style.left = `${x}px`;
+            wrap.style.top = `${y}px`;
+        }
+
+        function terminarArrastre() {
+            arrastrando = false;
+        }
+
+        header.addEventListener('mousedown', (e) => {
+            if (e.target.closest('button')) return;
+            iniciarArrastre(e.clientX, e.clientY);
+        });
+        document.addEventListener('mousemove', (e) => moverArrastre(e.clientX, e.clientY));
+        document.addEventListener('mouseup', terminarArrastre);
+
+        header.addEventListener('touchstart', (e) => {
+            if (e.target.closest('button') || !e.touches.length) return;
+            iniciarArrastre(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        document.addEventListener('touchmove', (e) => {
+            if (!arrastrando || !e.touches.length) return;
+            moverArrastre(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        document.addEventListener('touchend', terminarArrastre);
+    })();
+
     window.toggleAsistenteClinico = function() {
         const cuerpo = document.getElementById('cuerpoAsistenteClinico');
         const flecha = document.getElementById('iconoFlechaAsistente');
@@ -1644,8 +1815,6 @@
         };
         const pill = document.getElementById('indicadorVistaActual');
         if (pill) pill.innerText = mapa[pestaña] || "🛒 Caja / Ventas";
-        const btnRapido = document.getElementById('btnIrRapidoVentas');
-        if (btnRapido) btnRapido.style.display = pestaña === 'ventas' ? 'none' : 'inline-block';
     }
 
     function actualizarEstadoAuthUI(user) {
@@ -1871,7 +2040,7 @@
         actualizarControlesClientesUI();
     };
 
-    window.usarClienteEnVenta = (id) => { seleccionarClienteEnVenta(id); cambiarPestaña('ventas'); };
+    window.usarClienteEnVenta = (id) => { seleccionarClienteEnVenta(id); cambiarPestaña('ventas'); window.alternarTicketFlotante(true); };
 
     window.seleccionarClienteEnVenta = function(id) {
         const inpNombre = document.getElementById('clienteVentaNombre');
@@ -2511,6 +2680,13 @@
         return carrito.reduce((acc, item) => acc + ((Number(item.precio) || 0) * (Number(item.cantidadReq) || 0)), 0);
     }
 
+    function actualizarBadgeContadorCarrito() {
+        const badge = document.getElementById('badgeContadorCarrito');
+        if (!badge) return;
+        const totalItems = carrito.reduce((acc, item) => acc + (Number(item.cantidadReq) || 0), 0);
+        badge.innerText = String(totalItems);
+    }
+
     window.asignarEfectivoRapido = function(valor) {
         const inp = document.getElementById('montoEfectivo');
         const total = calcularTotalCarritoNumerico();
@@ -3050,6 +3226,7 @@
                 cantidadReq: 1, stockMax: stockDisp, vendidosActuales: Number(producto.vendidos) || 0
             });
         }
+        window.alternarTicketFlotante(true);
         renderizarCarrito();
     };
 
@@ -3090,6 +3267,7 @@
     };
 
     function renderizarCarrito() {
+        actualizarBadgeContadorCarrito();
         const tbody = document.getElementById('listaCarrito');
         if (!carrito.length) {
             indiceCarritoSeleccionado = 0;
