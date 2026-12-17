@@ -73,16 +73,49 @@
             width: 390px;
             max-width: calc(100vw - 24px);
             max-height: calc(100vh - 84px);
-            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
             z-index: 9985;
             box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28);
             border: 1px solid #93C5FD;
             border-radius: var(--radius-card);
             background: var(--card-bg);
+            transition: width 0.16s ease, height 0.16s ease, max-height 0.16s ease;
         }
 
         .ticket-flotante-wrap.oculto {
             display: none;
+        }
+
+        .ticket-flotante-wrap.minimizado {
+            width: 280px;
+            max-height: none;
+            overflow: hidden;
+        }
+
+        .ticket-flotante-wrap.minimizado .ticket-flotante-body {
+            display: none;
+        }
+
+        .ticket-flotante-wrap.maximizado {
+            top: 58px !important;
+            left: 12px !important;
+            right: 12px !important;
+            bottom: 42px !important;
+            width: auto !important;
+            max-width: none !important;
+            max-height: none !important;
+        }
+
+        .ticket-flotante-body {
+            padding: 12px 14px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .ticket-flotante-wrap.maximizado .ticket-flotante-body .tabla-scroll {
+            max-height: 48vh !important;
         }
 
         .ticket-flotante-header {
@@ -97,6 +130,11 @@
             cursor: grab;
             user-select: none;
             touch-action: none;
+            flex-shrink: 0;
+        }
+
+        .ticket-flotante-wrap.minimizado .ticket-flotante-header {
+            border-radius: var(--radius-card);
         }
 
         .ticket-flotante-header:active {
@@ -108,12 +146,16 @@
             color: #FFFFFF;
             font-size: 0.88rem;
             text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .ticket-flotante-controles {
             display: flex;
             align-items: center;
             gap: 5px;
+            flex-shrink: 0;
         }
 
         .btn-flotante-mini {
@@ -122,13 +164,14 @@
             border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 4px;
             padding: 2px 7px;
-            font-size: 0.72rem;
+            font-size: 0.76rem;
             font-weight: 700;
+            line-height: 1.2;
             cursor: pointer;
         }
 
         .btn-flotante-mini:hover {
-            background: rgba(255, 255, 255, 0.26);
+            background: rgba(255, 255, 255, 0.28);
         }
 
         .btn-burbuja-ticket {
@@ -1532,15 +1575,17 @@
 
 <!-- Ventana flotante del Ticket de Venta -->
 <div id="ticketFlotanteWrap" class="ticket-flotante-wrap" role="dialog" aria-label="Ticket de Venta flotante">
-    <div id="ticketFlotanteHeader" class="ticket-flotante-header">
+    <div id="ticketFlotanteHeader" class="ticket-flotante-header" ondblclick="maximizarTicketFlotante()">
         <h3>🧾 Ticket de Venta (<span id="etiquetaSucursalTicket">FarmApp POS Pro - Principal</span>)</h3>
         <div class="ticket-flotante-controles">
-            <button type="button" class="btn-flotante-mini" title="Centrar o restablecer posición" onclick="event.stopPropagation(); restablecerPosicionTicketFlotante()">↺</button>
+            <button type="button" class="btn-flotante-mini" id="btnMinTicket" title="Minimizar / Restaurar" onclick="event.stopPropagation(); minimizarTicketFlotante()">—</button>
+            <button type="button" class="btn-flotante-mini" id="btnMaxTicket" title="Maximizar / Restaurar" onclick="event.stopPropagation(); maximizarTicketFlotante()">⤢</button>
+            <button type="button" class="btn-flotante-mini" title="Restablecer posición" onclick="event.stopPropagation(); restablecerPosicionTicketFlotante()">↺</button>
             <button type="button" class="btn-flotante-mini" title="Ocultar ticket flotante" onclick="event.stopPropagation(); alternarTicketFlotante(false)">✕</button>
         </div>
     </div>
 
-    <div style="padding: 12px 14px;">
+    <div class="ticket-flotante-body">
         <div class="form-group" style="background: var(--subtle-bg); border: 1px solid var(--border-color); padding: 8px; border-radius: 6px;">
             <label for="selectorClienteVenta" style="color: var(--text);">🧾 Cliente:</label>
             <select id="selectorClienteVenta" onchange="seleccionarClienteEnVenta(this.value)" style="background: #FFFFFF; font-weight: 600; margin-bottom: 6px;">
@@ -1692,7 +1737,7 @@
     let procesandoVenta = false, sincronizandoColaOffline = false, apiKeyGeminiCache = null;
     let streamEscanerActivo = null, intervaloDetectorNativo = null, enfriamientoEscaneo = false, timeoutEnfriamiento = null, audioCtxBeep = null;
 
-    // Control de ventana flotante y arrastre
+    // Control de ventana flotante: mostrar/ocultar, minimizar, maximizar y arrastre
     window.alternarTicketFlotante = function(forzarEstado) {
         const wrap = document.getElementById('ticketFlotanteWrap');
         const burbuja = document.getElementById('btnBurbujaTicket');
@@ -1700,17 +1745,61 @@
         const visibleActual = !wrap.classList.contains('oculto');
         const mostrar = typeof forzarEstado === 'boolean' ? forzarEstado : !visibleActual;
         wrap.classList.toggle('oculto', !mostrar);
+        if (mostrar && wrap.classList.contains('minimizado')) {
+            wrap.classList.remove('minimizado');
+            const btnMin = document.getElementById('btnMinTicket');
+            if (btnMin) btnMin.innerText = '—';
+        }
         if (burbuja) burbuja.classList.toggle('visible', !mostrar);
+    };
+
+    window.minimizarTicketFlotante = function() {
+        const wrap = document.getElementById('ticketFlotanteWrap');
+        const btnMin = document.getElementById('btnMinTicket');
+        const btnMax = document.getElementById('btnMaxTicket');
+        if (!wrap) return;
+        const ahoraMin = wrap.classList.toggle('minimizado');
+        if (ahoraMin) {
+            wrap.classList.remove('maximizado');
+            if (btnMax) btnMax.innerText = '⤢';
+        }
+        if (btnMin) btnMin.innerText = ahoraMin ? '□' : '—';
+    };
+
+    window.maximizarTicketFlotante = function() {
+        const wrap = document.getElementById('ticketFlotanteWrap');
+        const btnMax = document.getElementById('btnMaxTicket');
+        const btnMin = document.getElementById('btnMinTicket');
+        if (!wrap) return;
+        wrap.classList.remove('oculto');
+        wrap.classList.remove('minimizado');
+        if (btnMin) btnMin.innerText = '—';
+        const ahoraMax = wrap.classList.toggle('maximizado');
+        if (btnMax) btnMax.innerText = ahoraMax ? '⤡' : '⤢';
     };
 
     window.restablecerPosicionTicketFlotante = function() {
         const wrap = document.getElementById('ticketFlotanteWrap');
+        const btnMin = document.getElementById('btnMinTicket');
+        const btnMax = document.getElementById('btnMaxTicket');
         if (!wrap) return;
+        wrap.classList.remove('minimizado', 'maximizado', 'oculto');
+        if (btnMin) btnMin.innerText = '—';
+        if (btnMax) btnMax.innerText = '⤢';
         wrap.style.left = '';
         wrap.style.top = '';
         wrap.style.right = '18px';
         wrap.style.bottom = '64px';
+        const burbuja = document.getElementById('btnBurbujaTicket');
+        if (burbuja) burbuja.classList.remove('visible');
     };
+
+    // En celular (< 900px), iniciar con el ticket oculto para dejar la pantalla libre
+    (function estadoInicialTicketFlotante() {
+        if (window.innerWidth < 900) {
+            window.alternarTicketFlotante(false);
+        }
+    })();
 
     (function inicializarArrastreTicket() {
         const wrap = document.getElementById('ticketFlotanteWrap');
@@ -1721,6 +1810,7 @@
         let offsetX = 0, offsetY = 0;
 
         function iniciarArrastre(clientX, clientY) {
+            if (wrap.classList.contains('maximizado')) return;
             const rect = wrap.getBoundingClientRect();
             arrastrando = true;
             offsetX = clientX - rect.left;
