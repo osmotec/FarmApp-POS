@@ -809,19 +809,51 @@
 
         .pasti-card {
             background: #FFFFFF;
-            padding: 8px 12px;
+            padding: 6px 10px 8px 10px;
             border-radius: var(--radius-card);
             border: 1px solid var(--border-color);
             text-align: center;
+            overflow: hidden;
+        }
+
+        @keyframes pastibrincar {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg) scale(1.18);
+            }
+            25% {
+                transform: translateY(-7px) rotate(-3.5deg) scale(1.22);
+            }
+            50% {
+                transform: translateY(-2px) rotate(0deg) scale(1.19);
+            }
+            75% {
+                transform: translateY(-8px) rotate(3.5deg) scale(1.22);
+            }
+        }
+
+        .pasti-mascota-animada {
+            width: 156px;
+            height: 156px;
+            object-fit: cover;
+            object-position: center 22%;
+            display: block;
+            margin: 0 auto 4px auto;
+            transform-origin: center bottom;
+            animation: pastibrincar 2.3s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .pasti-card:hover .pasti-mascota-animada {
+            animation-play-state: paused;
         }
 
         .pasti-badge {
             display: inline-block;
             background: var(--primary-light);
             color: var(--primary-dark);
-            font-size: 0.76rem;
-            font-weight: 600;
-            padding: 2px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 11px;
             border-radius: 999px;
             margin-top: 2px;
         }
@@ -857,6 +889,7 @@
         @page { size: 21.5cm 27.9cm portrait; margin: 0.8cm; }
 
         @media print {
+            .pasti-mascota-animada { animation: none !important; transform: none !important; }
             #modalPin, #drawerBackdrop, .sidebar, .main-column,
             #ticketFlotanteWrap, #btnBurbujaTicket,
             #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
@@ -993,9 +1026,9 @@
 <div id="modalPin">
     <div class="pasti-login-stack">
         <div class="pasti-card">
-            <img id="imgPastiMascota" src="pasti.png" alt="Pasti" style="width: 110px; height: 110px; object-fit: contain; display: block; margin: 0 auto 4px auto;" onerror="this.style.display='none'; document.getElementById('svgPastiRespaldo').style.display='block';">
-            <svg id="svgPastiRespaldo" viewBox="0 0 180 180" width="110" height="110" style="display:none; margin: 0 auto 4px auto;" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="90" cy="90" r="82" fill="#EFF6FF"/>
+            <img id="imgPastiMascota" class="pasti-mascota-animada" src="pasti.png" alt="Pasti" onerror="this.style.display='none'; document.getElementById('svgPastiRespaldo').style.display='block';">
+            <svg id="svgPastiRespaldo" class="pasti-mascota-animada" viewBox="26 22 128 134" style="display:none;" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="90" cy="90" r="64" fill="#EFF6FF"/>
                 <path d="M56 76 L56 64 A34 34 0 0 1 124 64 L124 76 Z" fill="#1D4ED8" stroke="#1E40AF" stroke-width="3"/>
                 <path d="M56 76 L124 76 L124 108 A34 34 0 0 1 56 108 Z" fill="#FFFFFF" stroke="#1E40AF" stroke-width="3"/>
                 <circle cx="77" cy="62" r="5" fill="#FFFFFF"/>
