@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FarmApp POS Pro — Escritorio Windows</title>
+    <title>FarmApp POS Pro</title>
     <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#1F2937">
+    <meta name="theme-color" content="#0F2942">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,76 +13,230 @@
     <link rel="apple-touch-icon" href="./icon-192.png">
     <style>
         :root {
-            --win-bg: #C8CFD6;
-            --win-surface: #FFFFFF;
-            --win-subtle: #EEF1F4;
-            --win-header: #DFE4EA;
-            --win-border: #B4BCC6;
-            --win-border-strong: #6B7582;
-            --primary: #0A58CA;
-            --primary-dark: #084298;
-            --primary-light: #DCE8F9;
-            --danger: #B42318;
-            --danger-light: #FEE4E2;
-            --warning-bg: #FEF0C7;
-            --warning-text: #93370D;
-            --success: #1E4620;
-            --success-light: #E6F0E6;
-            --text: #111827;
-            --muted: #374151;
-            --radius-win: 3px;
-            --radius-ctrl: 2px;
+            --sidebar-bg: #0F2942;
+            --sidebar-hover: #183B5E;
+            --sidebar-text: #E2E8F0;
+            --topbar-bg: #154360;
+            --app-bg: #F4F6F9;
+            --card-bg: #FFFFFF;
+            --subtle-bg: #F8FAFC;
+            --border-color: #DCE3EC;
+            --border-strong: #CBD5E1;
+            --primary: #1D4ED8;
+            --primary-dark: #1E40AF;
+            --primary-light: #EFF6FF;
+            --danger: #B91C1C;
+            --danger-light: #FEF2F2;
+            --warning-bg: #FEF3C7;
+            --warning-text: #92400E;
+            --success: #15803D;
+            --success-light: #DCFCE7;
+            --text: #0F172A;
+            --muted: #64748B;
+            --radius-card: 8px;
+            --radius-ctrl: 6px;
         }
 
         * { box-sizing: border-box; }
 
         body {
-            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--win-bg);
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+            background-color: var(--app-bg);
             color: var(--text);
             margin: 0;
-            padding: 6px;
+            padding: 0;
             font-size: 13px;
             min-height: 100vh;
+            font-variant-numeric: tabular-nums;
         }
 
         @media (min-width: 900px) {
             html, body { height: 100vh; overflow: hidden; }
-            .container { height: calc(100vh - 12px); display: flex; flex-direction: column; overflow: hidden; }
-            .tab-content.active { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+            .app-shell { height: 100vh; overflow: hidden; }
+            .main-column { height: 100vh; overflow: hidden; }
+            .tab-content.active { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px; }
+        }
+
+        @media (max-width: 899px) {
+            .tab-content.active { padding: 12px; }
         }
 
         @media (min-width: 1024px) {
             .pos-layout-grid {
                 display: grid;
-                grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.9fr);
-                gap: 10px;
+                grid-template-columns: minmax(0, 1.35fr) minmax(350px, 0.92fr);
+                gap: 14px;
                 align-items: start;
             }
             .pos-ticket-sticky { position: sticky; top: 0; }
         }
 
-        .container {
+        .app-shell {
+            display: flex;
             width: 100%;
-            margin: 0 auto;
-            background: var(--win-subtle);
-            padding: 0 10px 8px 10px;
-            border-radius: var(--radius-win);
-            border: 1px solid var(--win-border-strong);
-            box-shadow: 0 2px 8px rgba(17, 24, 39, 0.18);
-            position: relative;
+            min-height: 100vh;
+            background: var(--app-bg);
+        }
+
+        .sidebar {
+            width: 224px;
+            flex-shrink: 0;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #091B2C;
+            transition: transform 0.18s ease, margin-left 0.18s ease;
+            z-index: 9995;
+        }
+
+        .sidebar.collapsed {
+            margin-left: -224px;
+        }
+
+        .sidebar-brand {
+            height: 50px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #0A1E30;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #FFFFFF;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-brand-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-close-mobile {
+            display: none;
+            background: rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--radius-ctrl);
+            padding: 3px 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .drawer-grupo-titulo {
+            font-size: 0.67rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #93C5FD;
+            padding: 2px 10px 6px 10px;
+        }
+
+        .drawer-nav-btn {
+            width: 100%;
+            text-align: left;
+            padding: 8px 11px;
+            background: transparent;
+            color: var(--sidebar-text);
+            border: none;
+            border-radius: var(--radius-ctrl);
+            font-size: 0.83rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+
+        .drawer-nav-btn:hover {
+            background: var(--sidebar-hover);
+            color: #FFFFFF;
+        }
+
+        .drawer-nav-btn.active {
+            background: var(--primary);
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .drawer-shortcuts {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-ctrl);
+            padding: 9px 10px;
+            font-size: 0.72rem;
+            color: #CBD5E1;
+            line-height: 1.55;
+        }
+
+        .sidebar-footer {
+            padding: 9px 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.71rem;
+            color: #93C5FD;
+            text-align: center;
+        }
+
+        #drawerBackdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            z-index: 9990;
+            display: none;
+        }
+
+        @media (max-width: 899px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                transform: translateX(-100%);
+                margin-left: 0 !important;
+            }
+            .sidebar.abierto-mobile {
+                transform: translateX(0);
+            }
+            .sidebar-close-mobile {
+                display: inline-block;
+            }
+            #drawerBackdrop.abierto {
+                display: block;
+            }
+        }
+
+        .main-column {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--app-bg);
         }
 
         .win-topbar {
+            height: 50px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            background: #232D3B;
-            color: #F9FAFB;
-            margin: 0 -10px 8px -10px;
-            padding: 6px 12px;
-            border-radius: var(--radius-win) var(--radius-win) 0 0;
+            gap: 10px;
+            background: var(--topbar-bg);
+            color: #FFFFFF;
+            padding: 0 16px;
+            border-bottom: 1px solid #0E2F44;
             flex-wrap: wrap;
             flex-shrink: 0;
         }
@@ -90,175 +244,104 @@
         .win-topbar-left, .win-topbar-controls {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
         .btn-hamburguesa {
-            width: 30px;
-            height: 26px;
+            width: 34px;
+            height: 31px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: #374151;
+            background: rgba(255, 255, 255, 0.12);
             color: #FFFFFF;
-            border: 1px solid #6B7280;
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-radius: var(--radius-ctrl);
-            font-size: 0.95rem;
+            font-size: 0.98rem;
             font-weight: 700;
             cursor: pointer;
         }
 
-        .btn-hamburguesa:hover, .win-top-btn:hover { background: #4B5563; }
+        .btn-hamburguesa:hover { background: rgba(255, 255, 255, 0.2); }
 
         .win-topbar-title {
             display: flex;
             align-items: center;
             gap: 6px;
-            font-weight: 600;
-            font-size: 0.9rem;
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: #FFFFFF;
             white-space: nowrap;
         }
 
         .win-vista-actual-pill {
-            background: #111827;
-            color: #DCE8F9;
-            border: 1px solid #4B5563;
-            padding: 2px 8px;
-            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            padding: 3px 9px;
+            border-radius: 999px;
             font-size: 0.72rem;
             font-weight: 600;
             white-space: nowrap;
         }
 
+        .sucursal-top-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #0A1E30;
+            border: 1px solid #60A5FA;
+            padding: 3px 9px;
+            border-radius: var(--radius-ctrl);
+        }
+
+        .sucursal-top-wrap label {
+            margin: 0;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #FDE047;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        .sucursal-top-wrap select {
+            width: auto;
+            min-width: 170px;
+            padding: 3px 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            border: 1px solid #CBD5E1;
+            border-radius: 4px;
+            background: #FFFFFF;
+            color: var(--text);
+        }
+
         .win-top-btn {
-            border: 1px solid #6B7280;
-            background: #374151;
-            color: #F9FAFB;
-            padding: 4px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+            padding: 5px 10px;
             border-radius: var(--radius-ctrl);
             font-size: 0.75rem;
             font-weight: 600;
             cursor: pointer;
         }
 
-        .win-top-btn-primary { background: var(--primary); border-color: var(--primary-dark); }
+        .win-top-btn:hover { background: rgba(255, 255, 255, 0.2); }
+        .win-top-btn-primary { background: var(--primary); border-color: #3B82F6; color: #FFFFFF; }
         .win-top-btn-primary:hover { background: var(--primary-dark); }
-        .win-top-btn-danger { background: #991B1B; border-color: #7F1D1D; }
-        .win-top-btn-danger:hover { background: #7F1D1D; }
+        .win-top-btn-danger { background: var(--danger); border-color: #EF4444; color: #FFFFFF; }
+        .win-top-btn-danger:hover { background: #991B1B; }
 
-        #drawerBackdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(17, 24, 39, 0.55);
-            z-index: 9990;
-            display: none;
-        }
-
-        #drawerBackdrop.abierto { display: block; }
-
-        #drawerMenu {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 275px;
-            max-width: 86vw;
-            height: 100vh;
-            background: var(--win-subtle);
-            border-right: 2px solid var(--win-border-strong);
-            box-shadow: 6px 0 24px rgba(17, 24, 39, 0.35);
-            z-index: 9995;
-            transform: translateX(-100%);
-            transition: transform 0.2s ease;
-            display: flex;
-            flex-direction: column;
-        }
-
-        #drawerMenu.abierto { transform: translateX(0); }
-
-        .drawer-header {
-            background: #232D3B;
-            color: #F9FAFB;
-            padding: 10px 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .drawer-header-titulo { font-size: 0.85rem; font-weight: 700; }
-
-        .drawer-close-btn {
-            background: #374151;
-            color: #FFFFFF;
-            border: 1px solid #6B7280;
-            border-radius: var(--radius-ctrl);
-            padding: 3px 8px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .drawer-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .drawer-grupo-titulo {
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--muted);
-            padding: 2px 4px;
-        }
-
-        .drawer-nav-btn {
-            width: 100%;
-            text-align: left;
-            padding: 8px 10px;
-            background: var(--win-surface);
-            color: var(--text);
-            border: 1px solid var(--win-border);
-            border-radius: var(--radius-ctrl);
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            margin-bottom: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .drawer-nav-btn:hover { background: #F3F4F6; border-color: var(--win-border-strong); }
-        .drawer-nav-btn.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary-dark); }
-
-        .drawer-shortcuts {
-            background: var(--win-surface);
-            border: 1px solid var(--win-border);
-            border-radius: var(--radius-ctrl);
-            padding: 8px 10px;
-            font-size: 0.73rem;
-            color: var(--muted);
-            line-height: 1.5;
-        }
-
-        .drawer-footer {
-            padding: 8px 10px;
-            border-top: 1px solid var(--win-border);
-            background: var(--win-header);
-            font-size: 0.71rem;
-            color: var(--muted);
-            text-align: center;
+        #indicadorUsuarioAuth {
+            color: #E2E8F0 !important;
         }
 
         h2, h3 {
             color: var(--text);
             text-align: center;
-            margin: 4px 0 8px 0;
+            margin: 4px 0 10px 0;
             font-weight: 600;
         }
 
@@ -267,19 +350,19 @@
         .tab-content.active { display: block; }
 
         .form-section {
-            background: var(--win-surface);
-            border: 1px solid var(--win-border);
-            padding: 9px 11px;
-            border-radius: var(--radius-ctrl);
-            margin-bottom: 8px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 13px 15px;
+            border-radius: var(--radius-card);
+            margin-bottom: 12px;
         }
 
         .caja-buscar-venta-destacada {
             background: var(--primary-light);
-            border: 1px solid var(--primary);
+            border: 1px solid #BFDBFE;
             border-radius: var(--radius-ctrl);
-            padding: 8px 10px;
-            margin: 6px 0 8px 0;
+            padding: 9px 11px;
+            margin: 8px 0 10px 0;
         }
 
         .caja-buscar-venta-header {
@@ -287,12 +370,12 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             flex-wrap: wrap;
         }
 
         .caja-buscar-venta-titulo {
-            font-size: 0.8rem;
+            font-size: 0.79rem;
             font-weight: 700;
             color: var(--primary-dark);
             display: flex;
@@ -301,40 +384,40 @@
         }
 
         .atajo-pill {
-            background: #1F2937;
+            background: var(--sidebar-bg);
             color: #FFFFFF;
-            font-size: 0.68rem;
+            font-size: 0.67rem;
             font-weight: 700;
             padding: 2px 6px;
-            border-radius: 2px;
+            border-radius: 4px;
         }
 
         #buscadorVentas {
             background: #FFFFFF;
-            border: 1px solid var(--primary-dark);
+            border: 1px solid var(--primary);
             padding: 8px 10px;
-            font-size: 0.94rem;
+            font-size: 0.9rem;
             font-weight: 600;
-            color: #0F172A;
+            color: var(--text);
         }
 
         #buscadorVentas:focus {
             outline: none;
-            box-shadow: 0 0 0 2px rgba(10, 88, 202, 0.25);
+            box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.16);
         }
 
-        tr.fila-venta-seleccionada { background-color: #DCE8F9 !important; }
-        tr.fila-carrito-seleccionada { background-color: #E6F0E6 !important; }
+        tr.fila-venta-seleccionada { background-color: #EFF6FF !important; }
+        tr.fila-carrito-seleccionada { background-color: #F0FDF4 !important; }
 
-        .billetes-rapidos { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+        .billetes-rapidos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 
         .btn-billete {
-            background: var(--win-header);
+            background: var(--subtle-bg);
             color: var(--text);
-            border: 1px solid var(--win-border-strong);
+            border: 1px solid var(--border-strong);
             border-radius: var(--radius-ctrl);
-            padding: 4px 8px;
-            font-size: 0.74rem;
+            padding: 4px 9px;
+            font-size: 0.73rem;
             font-weight: 600;
             cursor: pointer;
         }
@@ -345,23 +428,23 @@
             color: var(--primary-dark);
         }
 
-        .form-group { margin-bottom: 7px; }
+        .form-group { margin-bottom: 8px; }
 
         label {
             display: block;
             font-weight: 600;
-            font-size: 0.77rem;
-            margin-bottom: 3px;
-            color: var(--muted);
+            font-size: 0.76rem;
+            margin-bottom: 4px;
+            color: #334155;
         }
 
         input, select {
             width: 100%;
-            padding: 6px 8px;
-            border: 1px solid var(--win-border-strong);
+            padding: 7px 9px;
+            border: 1px solid var(--border-strong);
             border-radius: var(--radius-ctrl);
-            font-size: 0.85rem;
-            background: var(--win-surface);
+            font-size: 0.84rem;
+            background: var(--card-bg);
             color: var(--text);
             font-family: inherit;
         }
@@ -369,19 +452,19 @@
         input:focus, select:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(10, 88, 202, 0.18);
+            box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
         }
 
-        .row { display: flex; gap: 8px; }
+        .row { display: flex; gap: 10px; }
         .col { flex: 1; min-width: 0; }
 
         .btn {
             background-color: var(--primary);
             color: #FFFFFF;
             border: 1px solid var(--primary-dark);
-            padding: 7px 11px;
+            padding: 8px 12px;
             width: 100%;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 600;
             border-radius: var(--radius-ctrl);
             cursor: pointer;
@@ -393,31 +476,32 @@
             gap: 5px;
         }
 
-        .btn:hover { filter: brightness(0.95); }
-        .btn:disabled { background-color: #9CA3AF !important; border-color: #6B7280 !important; cursor: not-allowed; }
-        .btn-camera { background-color: #374151; border-color: #1F2937; margin-bottom: 6px; }
+        .btn:hover { background-color: var(--primary-dark); }
+        .btn:disabled { background-color: #94A3B8 !important; border-color: #64748B !important; cursor: not-allowed; }
+        .btn-camera { background-color: #334155; border-color: #1E293B; margin-bottom: 8px; }
+        .btn-camera:hover { background-color: #1E293B; }
 
         .btn-sell, .btn-sell-box, .btn-edit, .btn-danger {
             color: #FFFFFF;
             padding: 5px 8px;
             border-radius: var(--radius-ctrl);
             cursor: pointer;
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 600;
             width: 100%;
             border: 1px solid transparent;
         }
 
-        .btn-sell { background-color: var(--primary); border-color: var(--primary-dark); margin-bottom: 3px; }
-        .btn-sell-box { background-color: #374151; border-color: #1F2937; }
-        .btn-edit { background-color: #4B5563; border-color: #374151; margin-bottom: 3px; }
-        .btn-danger { background-color: var(--danger); border-color: #7F1D1D; }
+        .btn-sell { background-color: var(--primary); border-color: var(--primary-dark); margin-bottom: 4px; }
+        .btn-sell-box { background-color: #334155; border-color: #1E293B; }
+        .btn-edit { background-color: #475569; border-color: #334155; margin-bottom: 4px; }
+        .btn-danger { background-color: var(--danger); border-color: #991B1B; }
 
         .btn-qty {
-            background-color: var(--win-header);
+            background-color: var(--subtle-bg);
             color: var(--text);
-            border: 1px solid var(--win-border-strong);
-            border-radius: var(--radius-ctrl);
+            border: 1px solid var(--border-strong);
+            border-radius: 4px;
             padding: 2px 8px;
             font-size: 0.8rem;
             font-weight: 700;
@@ -440,7 +524,7 @@
             margin-bottom: 8px;
             display: none;
             background: #000000;
-            border: 1px solid var(--win-border-strong);
+            border: 1px solid var(--border-strong);
         }
 
         #interactive.viewport canvas, #interactive.viewport video,
@@ -451,35 +535,37 @@
         }
 
         .tabla-scroll {
-            max-height: 250px;
+            max-height: 260px;
             overflow-y: auto;
-            border: 1px solid var(--win-border);
+            border: 1px solid var(--border-color);
             border-radius: var(--radius-ctrl);
-            margin-top: 6px;
-            background: var(--win-surface);
+            margin-top: 8px;
+            background: var(--card-bg);
         }
 
-        table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
-        th, td { padding: 5px 7px; text-align: left; border-bottom: 1px solid #E5E7EB; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+        th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border-color); }
 
         th {
-            background-color: #2B3648;
-            color: #FFFFFF;
+            background-color: var(--subtle-bg);
+            color: #334155;
             position: sticky;
             top: 0;
             z-index: 1;
-            font-weight: 600;
-            font-size: 0.77rem;
-            border-bottom: none;
+            font-weight: 700;
+            font-size: 0.73rem;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            border-bottom: 1px solid var(--border-strong);
         }
 
-        tbody tr:hover { background-color: #F3F6FA; }
+        tbody tr:hover { background-color: #F8FAFC; }
 
         .badge-ok, .badge-warning, .badge-danger {
-            padding: 2px 6px;
-            border-radius: 2px;
+            padding: 2px 7px;
+            border-radius: 999px;
             font-weight: 600;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             display: inline-block;
         }
 
@@ -488,38 +574,42 @@
         .badge-danger { background-color: var(--danger-light); color: var(--danger); }
 
         .corte-caja, .resumen-inventario {
-            background: var(--win-surface);
-            border: 1px solid var(--win-border);
-            padding: 8px 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
             border-radius: var(--radius-ctrl);
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             font-size: 0.8rem;
         }
 
+        .status-bar-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 16px;
+            background: var(--sidebar-bg);
+            border-top: 1px solid #091B2C;
+            font-size: 0.72rem;
+            color: #CBD5E1;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
         #syncStatus {
-            text-align: left;
-            font-size: 0.74rem;
             font-weight: 600;
-            padding: 4px 10px;
-            border-radius: var(--radius-ctrl);
-            margin-top: 4px;
-            background: var(--win-header);
-            color: var(--text);
-            border: 1px solid var(--win-border);
+            color: #FFFFFF !important;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            flex-shrink: 0;
         }
 
         #barraPendientesOffline {
             display: none;
             background: var(--warning-bg);
-            border: 1px solid #D9A441;
+            border-bottom: 1px solid #F59E0B;
             color: var(--warning-text);
-            padding: 6px 10px;
-            border-radius: var(--radius-ctrl);
-            margin-bottom: 7px;
+            padding: 7px 16px;
             font-size: 0.78rem;
             justify-content: space-between;
             align-items: center;
@@ -530,16 +620,15 @@
 
         .footer-propiedad {
             text-align: center;
-            font-size: 0.71rem;
+            font-size: 0.72rem;
             color: var(--muted);
-            padding: 4px 8px 0 8px;
-            margin-top: 6px;
+            padding: 6px 8px 2px 8px;
         }
 
         #modalPin {
             position: fixed;
             inset: 0;
-            background: rgba(17, 24, 39, 0.88);
+            background: rgba(15, 23, 42, 0.86);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -557,55 +646,47 @@
             gap: 8px;
         }
 
-        @keyframes flotarPasti {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-
         .pasti-card {
             background: #FFFFFF;
             padding: 8px 12px;
-            border-radius: var(--radius-win);
-            border: 1px solid var(--win-border-strong);
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border-color);
             text-align: center;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-            animation: flotarPasti 2.4s ease-in-out infinite;
         }
 
         .pasti-badge {
             display: inline-block;
             background: var(--primary-light);
             color: var(--primary-dark);
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 600;
             padding: 2px 10px;
-            border-radius: 3px;
+            border-radius: 999px;
             margin-top: 2px;
         }
 
         .pin-box {
-            background: var(--win-subtle);
-            padding: 14px 16px;
-            border-radius: var(--radius-win);
-            border: 1px solid var(--win-border-strong);
+            background: var(--card-bg);
+            padding: 16px 18px;
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border-color);
             width: 100%;
             max-width: 340px;
             text-align: center;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
         }
 
         .auth-box-separador {
             margin-top: 10px;
             padding-top: 10px;
-            border-top: 1px solid var(--win-border);
+            border-top: 1px solid var(--border-color);
             text-align: left;
         }
 
         .auth-badge-estado {
             font-size: 0.74rem;
-            padding: 4px 8px;
+            padding: 5px 8px;
             border-radius: var(--radius-ctrl);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
             text-align: center;
             font-weight: 600;
         }
@@ -615,7 +696,7 @@
         @page { size: 21.5cm 27.9cm portrait; margin: 0.8cm; }
 
         @media print {
-            #modalPin, #drawerBackdrop, #drawerMenu, .container,
+            #modalPin, #drawerBackdrop, .sidebar, .main-column,
             #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
 
             body.modo-impresion-termica #ticketImpresion {
@@ -684,15 +765,15 @@
 </div>
 
 <div id="facturaCartaImpresion">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid #0A58CA; padding-bottom: 8px; margin-bottom: 12px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid #1D4ED8; padding-bottom: 8px; margin-bottom: 12px;">
         <div style="flex: 1; min-width: 0;">
-            <h2 style="color: #0A58CA; margin: 0 0 4px 0; font-size: 16px; text-align: left;" class="empresa-nombre">FARMAPP POS PRO</h2>
+            <h2 style="color: #1D4ED8; margin: 0 0 4px 0; font-size: 16px; text-align: left;" class="empresa-nombre">FARMAPP POS PRO</h2>
             <p style="margin: 2px 0; font-size: 11px;" id="cartaSucursalNombre">Sucursal: FarmApp POS Pro - Principal</p>
             <p style="margin: 2px 0; font-size: 11px;" class="empresa-direccion-completa">Calle 15 de Septiembre, frente al triángulo, Los Amates, Izabal</p>
             <p style="margin: 2px 0; font-size: 11px;" class="empresa-contacto-barra">WhatsApp: 3565 0881 | NIT: 53050290</p>
         </div>
         <div style="text-align: right; flex-shrink: 0; max-width: 45%;">
-            <h3 style="color: #0A58CA; margin: 0 0 4px 0; font-size: 13px; text-align: right;">COMPROBANTE DE VENTA</h3>
+            <h3 style="color: #1D4ED8; margin: 0 0 4px 0; font-size: 13px; text-align: right;">COMPROBANTE DE VENTA</h3>
             <p style="margin: 2px 0; font-size: 11px;" id="cartaFechaHora"></p>
         </div>
     </div>
@@ -708,7 +789,7 @@
 
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
         <thead>
-            <tr style="background-color: #2B3648; color: white;">
+            <tr style="background-color: #0F2942; color: white;">
                 <th style="padding: 6px; border: 1px solid #ddd; width: 46%; text-align: left;">Descripción del Producto</th>
                 <th style="padding: 6px; border: 1px solid #ddd; width: 16%; text-align: center;">Cantidad</th>
                 <th style="padding: 6px; border: 1px solid #ddd; width: 19%; text-align: right;">Precio Unitario</th>
@@ -728,7 +809,7 @@
                 <span>Efectivo Recibido:</span>
                 <span id="cartaEfectivoTexto">Q0.00</span>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 4px 0; font-weight: bold; color: #0A58CA;">
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; font-weight: bold; color: #1E40AF;">
                 <span>Su Vuelto:</span>
                 <span id="cartaVueltoTexto">Q0.00</span>
             </div>
@@ -741,9 +822,9 @@
 </div>
 
 <div id="reportePdfImpresion">
-    <h2 id="pdfTituloReporte" style="text-align: center; color: #0A58CA;">REPORTE DE VENTAS</h2>
+    <h2 id="pdfTituloReporte" style="text-align: center; color: #1D4ED8;">REPORTE DE VENTAS</h2>
     <p style="text-align: center; font-size: 11px; color: #555;" id="pdfSubtituloFecha"></p>
-    <hr style="border: 0; border-top: 2px solid #0A58CA; margin: 10px 0;">
+    <hr style="border: 0; border-top: 2px solid #1D4ED8; margin: 10px 0;">
     <div id="pdfContenidoCuerpo"></div>
 </div>
 
@@ -752,34 +833,34 @@
         <div class="pasti-card">
             <img id="imgPastiMascota" src="pasti.png" alt="Pasti" style="width: 110px; height: 110px; object-fit: contain; display: block; margin: 0 auto 4px auto;" onerror="this.style.display='none'; document.getElementById('svgPastiRespaldo').style.display='block';">
             <svg id="svgPastiRespaldo" viewBox="0 0 180 180" width="110" height="110" style="display:none; margin: 0 auto 4px auto;" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="90" cy="90" r="82" fill="#DCE8F9"/>
-                <path d="M56 76 L56 64 A34 34 0 0 1 124 64 L124 76 Z" fill="#0A58CA" stroke="#084298" stroke-width="3"/>
-                <path d="M56 76 L124 76 L124 108 A34 34 0 0 1 56 108 Z" fill="#FFFFFF" stroke="#084298" stroke-width="3"/>
+                <circle cx="90" cy="90" r="82" fill="#EFF6FF"/>
+                <path d="M56 76 L56 64 A34 34 0 0 1 124 64 L124 76 Z" fill="#1D4ED8" stroke="#1E40AF" stroke-width="3"/>
+                <path d="M56 76 L124 76 L124 108 A34 34 0 0 1 56 108 Z" fill="#FFFFFF" stroke="#1E40AF" stroke-width="3"/>
                 <circle cx="77" cy="62" r="5" fill="#FFFFFF"/>
                 <circle cx="103" cy="62" r="5" fill="#FFFFFF"/>
-                <rect x="86" y="90" width="8" height="22" rx="2" fill="#1E4620"/>
-                <rect x="79" y="97" width="22" height="8" rx="2" fill="#1E4620"/>
+                <rect x="86" y="90" width="8" height="22" rx="2" fill="#15803D"/>
+                <rect x="79" y="97" width="22" height="8" rx="2" fill="#15803D"/>
             </svg>
             <div class="pasti-badge">💊 ¡Hola! Soy Pasti</div>
         </div>
 
         <div class="pin-box">
             <h3>🔐 Acceso del Sistema</h3>
-            <div id="estadoAuthModal" class="auth-badge-estado" style="background:#FEF0C7; color:#93370D;">🔒 Sesión Firebase Auth: No iniciada</div>
+            <div id="estadoAuthModal" class="auth-badge-estado" style="background:#FEF3C7; color:#92400E;">🔒 Sesión Firebase Auth: No iniciada</div>
 
             <div class="auth-box-separador" style="margin-top: 6px; padding-top: 8px; border-top: none;">
                 <label for="inputCorreoAuth">Correo Electrónico:</label>
                 <input type="email" id="inputCorreoAuth" placeholder="usuario@correo.com" onkeydown="manejarEnterAuth(event)" style="margin-bottom: 6px;">
                 <label for="inputPasswordAuth">Contraseña:</label>
                 <input type="password" id="inputPasswordAuth" placeholder="••••••••" onkeydown="manejarEnterAuth(event)" style="margin-bottom: 6px;">
-                <button type="button" class="btn" id="btnLoginAuth" style="background-color: #1F2937; border-color:#111827; margin-top: 0;" onclick="iniciarSesionFirebaseAuth()">🔑 Iniciar Sesión</button>
+                <button type="button" class="btn" id="btnLoginAuth" style="background-color: #0F2942; border-color:#091B2C; margin-top: 0;" onclick="iniciarSesionFirebaseAuth()">🔑 Iniciar Sesión</button>
             </div>
 
             <div class="auth-box-separador">
                 <p style="font-size: 0.74rem; color: var(--muted); margin: 0 0 6px 0; text-align: center;">Clave Administrador</p>
                 <input type="password" id="inputPinAdmin" placeholder="****" onkeydown="manejarEnterPin(event)" style="text-align:center; font-size: 1.1rem; margin-bottom: 6px; letter-spacing: 4px;">
                 <button type="button" class="btn" onclick="verificarPinAdmin()">Administrador</button>
-                <button type="button" class="btn" style="background-color: #4B5563; border-color:#374151; margin-top: 5px;" onclick="entrarComoCajero()">Modo Cajero (Solo Ventas)</button>
+                <button type="button" class="btn" style="background-color: #475569; border-color:#334155; margin-top: 5px;" onclick="entrarComoCajero()">Modo Cajero (Solo Ventas)</button>
             </div>
             <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
@@ -788,645 +869,645 @@
 
 <div id="drawerBackdrop" onclick="cerrarMenuHamburguesa()"></div>
 
-<aside id="drawerMenu" aria-label="Menú principal">
-    <div class="drawer-header">
-        <span class="drawer-header-titulo">☰ Módulos FarmApp POS Pro</span>
-        <button type="button" class="drawer-close-btn" onclick="cerrarMenuHamburguesa()">✕</button>
-    </div>
-    <div class="drawer-body">
-        <div>
-            <div class="drawer-grupo-titulo">Operación de Mostrador</div>
-            <button type="button" class="drawer-nav-btn active" id="btnTabVentas" onclick="seleccionarModuloDesdeMenu('ventas')">
-                <span>🛒 Caja / Ventas</span><small>F2</small>
-            </button>
-            <button type="button" class="drawer-nav-btn" id="btnTabInv" onclick="seleccionarModuloDesdeMenu('inventario')">
-                <span>📦 Inventario</span><small>Stock</small>
-            </button>
-            <button type="button" class="drawer-nav-btn" id="btnTabClientes" onclick="seleccionarModuloDesdeMenu('clientes')">
-                <span>👥 Clientes</span><small>NIT</small>
-            </button>
+<div class="app-shell">
+    <aside class="sidebar" id="drawerMenu" aria-label="Menú principal">
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-left">
+                <span>⚡</span>
+                <span>FARMAPP POS</span>
+            </div>
+            <button type="button" class="sidebar-close-mobile" onclick="cerrarMenuHamburguesa()">✕</button>
         </div>
-
-        <div id="grupoAdminMenu">
-            <div class="drawer-grupo-titulo">Administración y Control</div>
-            <button type="button" class="drawer-nav-btn" id="btnTabRep" onclick="seleccionarModuloDesdeMenu('reportes')">
-                <span>📊 Reportes y Corte</span><small>Caja</small>
-            </button>
-            <button type="button" class="drawer-nav-btn" id="btnTabConf" onclick="seleccionarModuloDesdeMenu('configuracion')">
-                <span>⚙️ Sucursales y Ajustes</span><small>PIN</small>
-            </button>
-        </div>
-
-        <div class="drawer-shortcuts">
-            <div style="font-weight:700; color:var(--text); margin-bottom:3px;">⌨️ Atajos Rápidos</div>
-            <div>• <strong>F2:</strong> Enfocar buscador de ventas</div>
-            <div>• <strong>↑ / ↓ + Enter:</strong> Elegir y agregar producto</div>
-            <div>• <strong>+ / -:</strong> Subir o bajar cantidad en carrito</div>
-            <div>• <strong>F9:</strong> Cobrar e imprimir térmica 80 mm</div>
-            <div>• <strong>F10:</strong> Cobrar e imprimir carta</div>
-        </div>
-    </div>
-    <div class="drawer-footer">OSMOTEC · Los Amates, Izabal</div>
-</aside>
-
-<div class="container">
-    <div class="win-topbar">
-        <div class="win-topbar-left">
-            <button type="button" class="btn-hamburguesa" id="btnAbrirMenu" onclick="alternarMenuHamburguesa()" title="Abrir menú de módulos">☰</button>
-            <div class="win-topbar-title"><span>💊</span><span>FarmApp POS Pro</span></div>
-            <span class="win-vista-actual-pill" id="indicadorVistaActual">🛒 Caja / Ventas</span>
-        </div>
-        <div class="win-topbar-controls">
-            <button type="button" class="win-top-btn win-top-btn-primary" id="btnIrRapidoVentas" onclick="cambiarPestaña('ventas')">🛒 Ventas</button>
-            <span id="indicadorUsuarioAuth" style="font-size: 0.74rem; color: #E5E7EB; font-weight: 600;"></span>
-            <button type="button" id="btnCerrarSesionAuth" class="win-top-btn" onclick="cerrarSesionFirebaseAuth()" style="display:none;">Salir Auth</button>
-            <button type="button" id="btnInicioRecargar" class="win-top-btn win-top-btn-danger" onclick="window.location.reload(true);">🏠 Inicio</button>
-        </div>
-    </div>
-
-    <div id="barraPendientesOffline">
-        <span id="textoPendientesOffline">⏳ Ventas guardadas sin conexión pendientes de subir: <strong>0</strong></span>
-        <button type="button" id="btnSincronizarPendientes" onclick="sincronizarVentasPendientes(true)" style="background-color: #0A58CA; color: white; border: 1px solid #084298; padding: 5px 10px; border-radius: 2px; font-size: 0.76rem; font-weight: 600; cursor: pointer;">
-            ☁️ Sincronizar Ahora
-        </button>
-    </div>
-
-    <div class="form-section" style="padding: 5px 10px; margin-bottom: 7px; background: var(--win-header); flex-shrink: 0;">
-        <div class="row" style="align-items: center;">
-            <div class="col" style="flex: 0 0 auto;">
-                <label for="selectorSucursalActiva" style="margin:0; color: var(--text);">🏪 Sucursal Activa:</label>
-            </div>
-            <div class="col">
-                <select id="selectorSucursalActiva" onchange="cambiarSucursalActiva(this.value)" style="padding: 4px 8px; font-weight: 600; background: #FFFFFF;">
-                    <option value="FarmApp POS Pro - Principal">FarmApp POS Pro - Principal</option>
-                </select>
-            </div>
-        </div>
-    </div>
-
-    <div id="tab-inventario" class="tab-content">
-        <div class="form-section">
-            <h3 id="tituloFormulario">Registrar / Escanear Producto</h3>
-            <button type="button" class="btn btn-camera" onclick="iniciarEscanerCamera('inventario')">📷 Activar Cámara</button>
-            <div id="interactive" class="viewport"></div>
-            <button type="button" id="btnDetener" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
-
-            <input type="hidden" id="editandoId" value="">
-
-            <div class="row">
-                <div class="form-group col">
-                    <label for="codigoBarras">Código de Barras:</label>
-                    <input type="text" id="codigoBarras" placeholder="Escanee o escriba el código...">
-                </div>
-                <div class="form-group col">
-                    <label for="nombreProducto">Nombre del Medicamento / Producto (Ticket):</label>
-                    <input type="text" id="nombreProducto" placeholder="Ej. Ibuprofeno 600mg">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="usosClinicosProducto">Usos Clínicos / Indicaciones (para mejorar Sugerir):</label>
-                <input type="text" id="usosClinicosProducto" placeholder="Ej. neuropatía diabética, dolor articular, infección urinaria, tos...">
-            </div>
-            <div class="row">
-                <div class="form-group col">
-                    <label for="loteProducto">Número de Lote:</label>
-                    <input type="text" id="loteProducto" placeholder="Ej. L-4589">
-                </div>
-                <div class="form-group col">
-                    <label for="estanteProducto">Estante / Ubicación:</label>
-                    <input type="text" id="estanteProducto" placeholder="Ej. Estante 3A">
-                </div>
-                <div class="form-group col">
-                    <label for="proveedorProducto">Proveedor / Laboratorio:</label>
-                    <input type="text" id="proveedorProducto" placeholder="Ej. Distribuidora Farma">
-                </div>
-            </div>
-            <div class="row">
-                <div class="form-group col">
-                    <label for="tipoEmpaque">Presentación / Empaque:</label>
-                    <select id="tipoEmpaque" onchange="toggleUnidadesPorCaja()">
-                        <option value="Unidad">Unidad / Frasco</option>
-                        <option value="Caja">Caja (Venta por Caja o Unidad)</option>
-                    </select>
-                </div>
-                <div class="form-group col" id="grupoUnidadesCaja" style="display: none;">
-                    <label for="unidadesPorCaja">Unidades que trae la caja:</label>
-                    <input type="number" id="unidadesPorCaja" placeholder="Ej. 100" min="1">
-                </div>
-                <div class="form-group col">
-                    <label for="costoProducto" id="labelCosto">Precio Costo (Q):</label>
-                    <input type="number" id="costoProducto" placeholder="0.00" step="0.01" min="0">
-                </div>
-                <div class="form-group col">
-                    <label for="ventaProducto" id="labelVenta">Precio Venta (Q):</label>
-                    <input type="number" id="ventaProducto" placeholder="0.00" step="0.01" min="0">
-                </div>
-            </div>
-            <div class="row">
-                <div class="form-group col">
-                    <label for="cantidadProducto" id="labelCantidad">Cantidad en Stock:</label>
-                    <input type="number" id="cantidadProducto" placeholder="Ej. 25" min="0">
-                    <small id="ayudaCantidadCaja" style="display:none; color:var(--primary-dark); font-size:0.72rem;">Al crear producto nuevo en Caja, se convierte a unidades (Cajas × Unidades por caja).</small>
-                </div>
-                <div class="form-group col">
-                    <label for="vencimientoProducto">Fecha de Vencimiento:</label>
-                    <input type="date" id="vencimientoProducto">
-                </div>
-            </div>
-            <button type="button" class="btn" id="btnGuardar" onclick="guardarProductoEnNube()">Guardar en la Nube</button>
-            <button type="button" class="btn" id="btnCancelarEdicion" style="background-color: #4B5563; border-color:#374151; display:none;" onclick="cancelarEdicion()">Cancelar Edición</button>
-        </div>
-
-        <div class="form-section">
-            <h3>Inventario en Tiempo Real (<span id="etiquetaSucursalInventario">FarmApp POS Pro - Principal</span>)</h3>
-
-            <div class="resumen-inventario">
-                <div class="row" style="flex-wrap: wrap; gap: 12px;">
-                    <div class="col">• Cantidad total: <strong id="resumenCantTotal">0</strong></div>
-                    <div class="col">• Costo total: <strong id="resumenCostoTotal">Q0.00</strong></div>
-                    <div class="col">• Valor venta: <strong id="resumenVentaTotal" style="color: var(--primary-dark);">Q0.00</strong></div>
-                </div>
-            </div>
-
-            <div class="row" style="align-items: center;">
-                <div class="col">
-                    <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, uso clínico, código, estante o proveedor... (Enter limpia)" oninput="filtrarProductosConDebounce()" onkeydown="chequearEnterBuscadorInventario(event)">
-                </div>
-                <div style="flex: 0 0 auto;">
-                    <button type="button" id="btnExportarExcel" onclick="exportarInventarioExcel()" style="background-color: #374151; color: white; border: 1px solid #1F2937; padding: 6px 12px; border-radius: 2px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">
-                        📊 Exportar Excel
-                    </button>
-                </div>
-            </div>
-
-            <div class="tabla-scroll">
-                <table id="tablaInventario">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Stock / Ubic.</th>
-                            <th>Precios</th>
-                            <th>Estado</th>
-                            <th>Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaInventario"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
-    </div>
-
-    <div id="tab-ventas" class="tab-content active">
-        <div class="pos-layout-grid">
+        <div class="sidebar-body">
             <div>
-                <div class="form-section">
-                    <h3 style="margin-top:0;">🛒 Catálogo y Búsqueda (<span id="etiquetaSucursalVentas">FarmApp POS Pro - Principal</span>)</h3>
-
-                    <div class="caja-buscar-venta-destacada">
-                        <div class="caja-buscar-venta-header">
-                            <span class="caja-buscar-venta-titulo">🔎 BUSCAR PRODUCTO <span class="atajo-pill">F2 / ↑↓ / ENTER</span></span>
-                            <span id="contadorResultadosVenta" style="font-size: 0.72rem; font-weight: 700; color: var(--primary-dark);"></span>
-                        </div>
-                        <input type="text" id="buscadorVentas" placeholder="Escriba o escanee el medicamento para agregar al ticket..." oninput="filtrarProductosVentasConDebounce()" onkeydown="chequearEnterBuscadorVentas(event)">
-                    </div>
-
-                    <button type="button" class="btn btn-camera" onclick="iniciarEscanerCamera('ventas')">📷 Escanear con Cámara para Vender</button>
-                    <div id="interactiveVentas" class="viewport"></div>
-                    <button type="button" id="btnDetenerVentas" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
-
-                    <div class="tabla-scroll">
-                        <table id="tablaVentas">
-                            <thead>
-                                <tr>
-                                    <th>Producto / Ubicación</th>
-                                    <th>Stock / Precio</th>
-                                    <th>Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody id="listaVentas"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="form-section">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer;" onclick="toggleAsistenteClinico()">
-                        <h3 style="margin:0; text-align:left;">🩺 Asistente de Enfermedades y Síntomas <span id="iconoFlechaAsistente">▼</span></h3>
-                        <small style="color:var(--muted);">FEFO · <span id="etiquetaSucursalAsistente">esta sucursal</span></small>
-                    </div>
-                    <div id="cuerpoAsistenteClinico" style="display:none; margin-top:8px;">
-                        <div class="row" style="gap: 6px; align-items: center;">
-                            <div class="col">
-                                <input type="text" id="inputSintomaAsistente" placeholder="Ej. neuropatía diabética, infección urinaria, presión alta, gastritis..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarSugerenciasSintomas(true);}">
-                            </div>
-                            <div style="flex: 0 0 auto;">
-                                <button type="button" class="btn" id="btnBuscarSintomas" style="margin-top: 0; width: auto; padding: 7px 12px;" onclick="buscarSugerenciasSintomas(false)">🔍 Sugerir</button>
-                            </div>
-                        </div>
-                        <div id="estadoAsistenteSintomas" style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;"></div>
-                        <div id="alertaPoblacionSensible" style="display: none; background: var(--danger-light); color: var(--danger); padding: 6px 8px; border-radius: 2px; font-size: 0.75rem; font-weight: 600; margin-top: 6px;"></div>
-                        <div id="barraControlesAsistente" style="display: none; justify-content: flex-end; gap: 6px; margin-top: 6px;">
-                            <button type="button" id="btnToggleResultadosSintomas" onclick="toggleResultadosAsistente()" style="background: #E5E7EB; color: var(--text); border: 1px solid #9CA3AF; padding: 3px 8px; border-radius: 2px; font-size: 0.73rem; font-weight: 600; cursor: pointer;">▲ Ocultar</button>
-                            <button type="button" onclick="limpiarResultadosAsistente()" style="background: #FEE4E2; color: var(--danger); border: 1px solid #E59892; padding: 3px 8px; border-radius: 2px; font-size: 0.73rem; font-weight: 600; cursor: pointer;">✕ Limpiar</button>
-                        </div>
-                        <div id="resultadosAsistenteSintomas" style="margin-top: 6px;"></div>
-                    </div>
-                </div>
+                <div class="drawer-grupo-titulo">Mostrador</div>
+                <button type="button" class="drawer-nav-btn active" id="btnTabVentas" onclick="seleccionarModuloDesdeMenu('ventas')">
+                    <span>🛒 Caja / Ventas</span>
+                </button>
+                <button type="button" class="drawer-nav-btn" id="btnTabInv" onclick="seleccionarModuloDesdeMenu('inventario')">
+                    <span>📦 Inventario</span>
+                </button>
+                <button type="button" class="drawer-nav-btn" id="btnTabClientes" onclick="seleccionarModuloDesdeMenu('clientes')">
+                    <span>👥 Clientes</span>
+                </button>
             </div>
 
-            <div class="pos-ticket-sticky">
-                <div class="form-section" style="margin-bottom:0;">
-                    <h3 style="margin-top:0;">🧾 Ticket de Venta (<span id="etiquetaSucursalTicket">FarmApp POS Pro - Principal</span>)</h3>
+            <div id="grupoAdminMenu">
+                <div class="drawer-grupo-titulo">Administración</div>
+                <button type="button" class="drawer-nav-btn" id="btnTabRep" onclick="seleccionarModuloDesdeMenu('reportes')">
+                    <span>📊 Reportes y Corte</span>
+                </button>
+                <button type="button" class="drawer-nav-btn" id="btnTabConf" onclick="seleccionarModuloDesdeMenu('configuracion')">
+                    <span>⚙️ Sucursales y Ajustes</span>
+                </button>
+            </div>
 
-                    <div class="form-group" style="background: var(--win-subtle); padding: 7px; border-radius: 2px;">
-                        <label for="selectorClienteVenta" style="color: var(--text);">🧾 Cliente:</label>
-                        <select id="selectorClienteVenta" onchange="seleccionarClienteEnVenta(this.value)" style="background: #FFFFFF; font-weight: 600; margin-bottom: 5px;">
-                            <option value="">Consumidor Final (CF)</option>
-                        </select>
-                        <div class="row">
-                            <div class="col">
-                                <input type="text" id="clienteVentaNombre" placeholder="Nombre o Razón Social (CF)" oninput="sincronizarClienteVentaManual()">
-                            </div>
-                            <div class="col" style="max-width: 145px;">
-                                <input type="text" id="clienteVentaNit" placeholder="NIT (CF)" oninput="sincronizarClienteVentaManual()">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="tabla-scroll" style="max-height: 200px;">
-                        <table id="tablaCarrito">
-                            <thead>
-                                <tr>
-                                    <th>Producto</th>
-                                    <th>Cant.</th>
-                                    <th>Subtotal</th>
-                                    <th>X</th>
-                                </tr>
-                            </thead>
-                            <tbody id="listaCarrito">
-                                <tr><td colspan="4" style="text-align:center; color:var(--muted);">El carrito está vacío</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div style="margin-top: 8px; font-size: 1.05rem; font-weight: 700; text-align: right;">
-                        Total a Pagar: <span id="totalCarrito" style="color: var(--primary-dark);">Q0.00</span>
-                    </div>
-
-                    <div class="row" style="margin-top: 6px; align-items: flex-start;">
-                        <div class="form-group col" style="margin-bottom:4px;">
-                            <label for="montoEfectivo">Efectivo Recibido (Q):</label>
-                            <input type="number" id="montoEfectivo" placeholder="0.00" step="0.01" oninput="calcularVuelto()" onkeydown="manejarEnterEfectivo(event)">
-                            <div class="billetes-rapidos">
-                                <button type="button" class="btn-billete" onclick="asignarEfectivoRapido('exacto')">Exacto</button>
-                                <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(20)">Q20</button>
-                                <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(50)">Q50</button>
-                                <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(100)">Q100</button>
-                                <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(200)">Q200</button>
-                            </div>
-                        </div>
-                        <div class="form-group col" style="margin-bottom:4px; text-align:right;">
-                            <label>Su Vuelto:</label>
-                            <div id="textoVuelto" style="font-size: 1.02rem; font-weight: 700; color: var(--primary-dark); padding-top: 4px;">Q0.00</div>
-                        </div>
-                    </div>
-
-                    <div class="row" style="margin-top: 6px;">
-                        <div class="col">
-                            <button type="button" class="btn" id="btnCobrarTermica" style="background-color: #1F2937; border-color:#111827;" onclick="cobrarEImprimir('termica')">🖨️ Térmica [F9]</button>
-                        </div>
-                        <div class="col">
-                            <button type="button" class="btn" id="btnCobrarCarta" onclick="cobrarEImprimir('carta')">📄 Carta [F10]</button>
-                        </div>
-                    </div>
-                </div>
+            <div class="drawer-shortcuts">
+                <div style="font-weight:700; color:#FFFFFF; margin-bottom:4px;">⌨️ Atajos Rápidos</div>
+                <div>• <strong>F2:</strong> Buscar en ventas</div>
+                <div>• <strong>↑ / ↓ + Enter:</strong> Agregar</div>
+                <div>• <strong>+ / -:</strong> Cantidad carrito</div>
+                <div>• <strong>F9 / F10:</strong> Cobrar e imprimir</div>
             </div>
         </div>
+        <div class="sidebar-footer">OSMOTEC · Los Amates, Izabal</div>
+    </aside>
 
-        <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
-    </div>
-
-    <div id="tab-clientes" class="tab-content">
-        <div class="form-section">
-            <h3 id="tituloFormularioCliente">🧾 Registrar / Editar Cliente de Facturación</h3>
-            <input type="hidden" id="editandoClienteId" value="">
-            <div class="row">
-                <div class="form-group col">
-                    <label for="clienteNombre">Nombre Completo / Razón Social:</label>
-                    <input type="text" id="clienteNombre" placeholder="Ej. Juan Pérez o Comercial El Triángulo">
-                </div>
-                <div class="form-group col" style="max-width: 220px;">
-                    <label for="clienteNit">NIT / Identificación Fiscal:</label>
-                    <input type="text" id="clienteNit" placeholder="Ej. 12345678-9 o CF">
-                </div>
-            </div>
-            <div class="row">
-                <div class="form-group col">
-                    <label for="clienteTelefono">Teléfono / WhatsApp:</label>
-                    <input type="text" id="clienteTelefono" placeholder="Ej. 5555 1234">
-                </div>
-                <div class="form-group col">
-                    <label for="clienteCorreo">Correo Electrónico:</label>
-                    <input type="email" id="clienteCorreo" placeholder="Ej. cliente@correo.com">
-                </div>
-            </div>
-            <div class="form-group">
-                <label for="clienteDireccion">Dirección de Facturación / Entrega:</label>
-                <input type="text" id="clienteDireccion" placeholder="Ej. Barrio El Centro, Los Amates, Izabal">
-            </div>
-            <button type="button" class="btn" id="btnGuardarCliente" onclick="guardarClienteEnNube()">💾 Guardar Cliente en la Nube</button>
-            <button type="button" class="btn" id="btnCancelarEdicionCliente" style="background-color: #4B5563; border-color:#374151; display:none;" onclick="cancelarEdicionCliente()">Cancelar Edición</button>
-        </div>
-
-        <div class="form-section">
-            <h3>📋 Directorio de Clientes (<span id="totalClientesBadge">0</span>)</h3>
-            <input type="text" id="buscadorClientes" placeholder="🔍 Buscar cliente por nombre, NIT, teléfono, correo o dirección..." oninput="renderizarDirectorioClientes()">
-            <div class="tabla-scroll">
-                <table id="tablaClientes">
-                    <thead>
-                        <tr>
-                            <th>Cliente / NIT</th>
-                            <th>Contacto / Dirección</th>
-                            <th>Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaClientes">
-                        <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay clientes registrados aún.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
-    </div>
-
-    <div id="tab-reportes" class="tab-content">
-        <div class="form-section">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
-                <h3 style="margin:0; text-align:left;">📊 Reportes — <span id="etiquetaSucursalCorte">FarmApp POS Pro - Principal</span></h3>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <button type="button" class="btn" style="width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfAgrupado('dia')">📄 PDF Diario</button>
-                    <button type="button" class="btn" style="background-color: #374151; border-color:#1F2937; width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfAgrupado('mes')">📄 PDF Mensual</button>
-                </div>
-            </div>
-
-            <div class="row" style="align-items: center; margin-bottom: 8px;">
-                <div class="col">
-                    <label for="filtroSucursalReporte">Sucursal:</label>
-                    <select id="filtroSucursalReporte" onchange="cambiarSucursalReporte(this.value)" style="font-weight: 600;">
+    <div class="main-column">
+        <header class="win-topbar">
+            <div class="win-topbar-left">
+                <button type="button" class="btn-hamburguesa" id="btnAbrirMenu" onclick="alternarMenuHamburguesa()" title="Abrir/ocultar menú lateral">☰</button>
+                <div class="win-topbar-title"><span>💊</span><span>FarmApp POS Pro</span></div>
+                <span class="win-vista-actual-pill" id="indicadorVistaActual">🛒 Caja / Ventas</span>
+                <div class="sucursal-top-wrap">
+                    <label for="selectorSucursalActiva">🏪 Sucursal:</label>
+                    <select id="selectorSucursalActiva" onchange="cambiarSucursalActiva(this.value)">
                         <option value="FarmApp POS Pro - Principal">FarmApp POS Pro - Principal</option>
                     </select>
                 </div>
-                <div class="col">
-                    <label for="buscadorSucursalReporte">Buscar sucursal:</label>
-                    <input type="text" id="buscadorSucursalReporte" placeholder="Filtrar por nombre de sucursal..." oninput="filtrarSelectorSucursalesReporte()">
-                </div>
             </div>
+            <div class="win-topbar-controls">
+                <button type="button" class="win-top-btn win-top-btn-primary" id="btnIrRapidoVentas" onclick="cambiarPestaña('ventas')">🛒 Ventas</button>
+                <span id="indicadorUsuarioAuth" style="font-size: 0.74rem; color: #E2E8F0; font-weight: 600;"></span>
+                <button type="button" id="btnCerrarSesionAuth" class="win-top-btn" onclick="cerrarSesionFirebaseAuth()" style="display:none;">Salir Auth</button>
+                <button type="button" id="btnInicioRecargar" class="win-top-btn win-top-btn-danger" onclick="window.location.reload(true);">🏠 Inicio</button>
+            </div>
+        </header>
 
-            <div class="row" style="align-items: flex-end;">
-                <div class="form-group col" style="margin-bottom: 0;">
-                    <label for="filtroFechaDesde">Desde:</label>
-                    <input type="date" id="filtroFechaDesde">
-                </div>
-                <div class="form-group col" style="margin-bottom: 0;">
-                    <label for="filtroFechaHasta">Hasta:</label>
-                    <input type="date" id="filtroFechaHasta">
-                </div>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto;">
-                    <button type="button" class="btn" style="width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="aplicarFiltroFechas()">🔍 Filtrar</button>
-                    <button type="button" class="btn" style="background-color: #4B5563; border-color:#374151; width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
-                </div>
-            </div>
-
-            <div id="resultadoFiltroContainer" style="margin-top: 8px; background: var(--win-subtle); padding: 8px 10px; border-radius: 2px; display: none;">
-                <strong>Resultado del Rango Seleccionado:</strong>
-                <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; font-size: 0.86rem;">
-                    <span>• Total Ventas: <strong id="filtroTotalVenta" style="color: var(--primary-dark);">Q0.00</strong></span>
-                    <span>• Ganancia Neta: <strong id="filtroTotalGanancia">Q0.00</strong></span>
-                </div>
-            </div>
-        </div>
-
-        <div class="corte-caja">
-            <h3 style="margin:0 0 8px 0;">💵 Corte y Cuadre de Caja del Día</h3>
-            <div class="row" style="align-items: flex-end;">
-                <div class="form-group col" style="margin-bottom: 6px;">
-                    <label for="dineroApertura">Fondo de Apertura (Q):</label>
-                    <div class="row" style="gap: 6px;">
-                        <input type="number" id="dineroApertura" placeholder="0.00" step="0.01" value="0.00">
-                        <button type="button" class="btn" style="margin-top:0; width: auto; padding: 7px 11px; font-size: 0.78rem;" onclick="actualizarCuadreCaja()">Aplicar</button>
-                    </div>
-                </div>
-                <div class="form-group col" style="margin-bottom: 6px;">
-                    <label for="efectivoRealCierre">Efectivo Real Contado al Cierre (Q):</label>
-                    <input type="number" id="efectivoRealCierre" placeholder="0.00" step="0.01" oninput="calcularDiferenciaCaja()">
-                </div>
-            </div>
-            <div style="background: var(--win-subtle); border-radius: 2px; padding: 8px 10px; margin-top: 4px;">
-                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 0.86rem;">
-                    <div class="col">Transacciones hoy: <strong id="corteTotalVentas">0</strong></div>
-                    <div class="col">Ventas hoy: <strong id="corteIngresos" style="color: var(--primary-dark);">Q0.00</strong></div>
-                    <div class="col">Efectivo teórico: <strong id="corteTeorico">Q0.00</strong></div>
-                </div>
-                <hr style="border: 0; border-top: 1px solid var(--win-border); margin: 6px 0;">
-                <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 0.92rem;">
-                    <div class="col">Diferencia: <strong id="corteDiferencia">Q0.00 (Exacto)</strong></div>
-                    <div class="col" style="text-align: right;">Ganancia Neta Hoy: <strong id="corteGanancia" style="color: var(--primary-dark);">Q0.00</strong></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section">
-            <h3 style="margin-top:0;">🧾 Resumen de Ventas de Hoy</h3>
-            <div class="tabla-scroll">
-                <table id="tablaResumenVentas">
-                    <thead>
-                        <tr>
-                            <th>N° / Hora</th>
-                            <th>Productos Vendidos</th>
-                            <th>Total Venta / Ganancia</th>
-                            <th>Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaResumenVentas">
-                        <tr><td colspan="4" style="text-align:center; color:var(--muted);">Aún no hay ventas registradas hoy.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="row" style="gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
-            <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
-                <h3 style="margin-top:0;">📅 Ventas y Ganancias por Día</h3>
-                <div class="tabla-scroll">
-                    <table id="tablaVentasPorDia">
-                        <thead>
-                            <tr><th>Fecha</th><th>Productos</th><th>Venta / Ganancia</th></tr>
-                        </thead>
-                        <tbody id="listaVentasPorDia">
-                            <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos de días anteriores.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
-                <h3 style="margin-top:0;">📆 Ventas y Ganancias por Mes</h3>
-                <div class="tabla-scroll">
-                    <table id="tablaVentasPorMes">
-                        <thead>
-                            <tr><th>Mes / Año</th><th>Productos</th><th>Venta / Ganancia</th></tr>
-                        </thead>
-                        <tbody id="listaVentasPorMes">
-                            <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos mensuales.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section">
-            <h3 style="margin-top:0;">⚠️ Próximos a Vencer (&le; 90 días)</h3>
-            <div class="tabla-scroll">
-                <table id="tablaProximosVencer">
-                    <thead>
-                        <tr><th>Producto</th><th>Lote / Vencimiento</th><th>Días Restantes</th></tr>
-                    </thead>
-                    <tbody id="listaProximosVencer">
-                        <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay productos próximos a vencer. 🎉</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="row" style="gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
-            <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
-                    <h3 style="margin:0; font-size: 0.9rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
-                    <button type="button" class="btn" style="background-color: #374151; border-color:#1F2937; width: auto; padding: 5px 9px; font-size: 0.74rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
-                </div>
-                <div class="tabla-scroll">
-                    <table id="tablaAgotados">
-                        <thead>
-                            <tr><th>Producto</th><th>Stock / Ubicación</th><th>Acción</th></tr>
-                        </thead>
-                        <tbody id="listaAgotados"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
-                <h3 style="margin-top:0; font-size: 0.9rem;">🔥 Productos Más Vendidos</h3>
-                <div class="tabla-scroll">
-                    <table id="tablaMasVendidos">
-                        <thead>
-                            <tr><th>Producto</th><th>Vendidos</th><th>Estante</th></tr>
-                        </thead>
-                        <tbody id="listaMasVendidos"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section">
-            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
-                <h3 style="margin:0; font-size: 0.9rem;">🏷️ Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.8rem;">▼</span></h3>
-                <button type="button" class="btn" style="background-color: #4B5563; border-color:#374151; width: auto; padding: 5px 10px; font-size: 0.76rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
-            </div>
-            <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 8px; border-top: 1px dashed var(--win-border-strong); padding-top: 8px;">
-                <div id="resultadoOfertasContainer" style="margin-top: 6px; background: var(--win-subtle); padding: 10px; border-radius: 2px; display: none;">
-                    <div id="contenidoOfertasTexto"></div>
-                    <button type="button" class="btn" style="background-color: #1F2937; border-color:#111827; margin-top: 8px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="form-section">
-            <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionGananciaUnitaria()">
-                <h3 style="margin:0; font-size: 0.9rem;">💰 Ganancia Unitaria por Producto <span id="iconoFlechaGananciaUnit" style="font-size: 0.8rem;">▼</span></h3>
-                <span style="font-size: 0.74rem; color: var(--muted); font-weight: 600;">Expandir</span>
-            </div>
-            <div id="cuerpoGananciaUnitaria" style="display: none; margin-top: 8px; border-top: 1px dashed var(--win-border-strong); padding-top: 8px;">
-                <input type="text" id="buscadorGananciaProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="filtrarGananciaPorProducto()">
-                <div class="tabla-scroll">
-                    <table id="tablaGananciaProductos">
-                        <thead>
-                            <tr><th>Producto</th><th>Costo / Venta</th><th>Ganancia c/u</th></tr>
-                        </thead>
-                        <tbody id="listaGananciaProductos"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
-    </div>
-
-    <div id="tab-configuracion" class="tab-content">
-        <div class="form-section">
-            <h3>🏪 Administrar Sucursales</h3>
-            <div class="form-group">
-                <label for="nuevaNombreSucursal">Nombre de la Nueva Sucursal:</label>
-                <input type="text" id="nuevaNombreSucursal" placeholder="Ej. PRUEBA - Temporal">
-            </div>
-            <button type="button" class="btn" onclick="agregarNuevaSucursal()">➕ Agregar y Activar Sucursal</button>
-
-            <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--win-border-strong);">
-                <label for="selectorEliminarSucursal" style="color: var(--danger);">🗑️ Eliminar Sucursal Existente (requiere PIN Admin):</label>
-                <select id="selectorEliminarSucursal" style="margin-bottom: 6px;">
-                    <option value="FarmApp POS Pro - Principal">FarmApp POS Pro - Principal</option>
-                </select>
-                <button type="button" class="btn" style="background-color: var(--danger); border-color:#7F1D1D;" onclick="eliminarSucursal()">🗑️ Eliminar Sucursal Seleccionada</button>
-            </div>
-        </div>
-
-        <div class="form-section">
-            <h3>🧹 Eliminar Historial de Reportes Anual</h3>
-            <div class="row">
-                <div class="form-group col">
-                    <label for="selectorAnioLimpieza">Año a eliminar (YYYY):</label>
-                    <input type="number" id="selectorAnioLimpieza" min="2020" max="2099" placeholder="Ej. 2025" style="font-weight: 600;">
-                </div>
-                <div class="form-group col">
-                    <label for="alcanceLimpiezaAnual">Sucursal a limpiar:</label>
-                    <select id="alcanceLimpiezaAnual" style="font-weight: 600;">
-                        <option value="ACTUAL">Solo la sucursal activa</option>
-                        <option value="TODAS">Todas las sucursales</option>
-                    </select>
-                </div>
-            </div>
-            <div id="resumenPrevioLimpiezaAnual" style="font-size: 0.78rem; background: var(--win-subtle); padding: 6px 8px; border-radius: 2px; margin-bottom: 6px;">
-                📊 Selecciona un año para ver cuántos registros de ventas existen en memoria.
-            </div>
-            <button type="button" class="btn" id="btnEliminarHistorialAnual" style="background-color: var(--danger); border-color:#7F1D1D;" onclick="eliminarHistorialReportesAnual()">
-                🗑️ Respaldar en Excel y Eliminar Historial Anual
+        <div id="barraPendientesOffline">
+            <span id="textoPendientesOffline">⏳ Ventas guardadas sin conexión pendientes de subir: <strong>0</strong></span>
+            <button type="button" id="btnSincronizarPendientes" onclick="sincronizarVentasPendientes(true)" style="background-color: #1D4ED8; color: white; border: 1px solid #1E40AF; padding: 5px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; cursor: pointer;">
+                ☁️ Sincronizar Ahora
             </button>
         </div>
 
-        <div class="form-section">
-            <h3>🔑 Cambiar PIN de Administrador</h3>
-            <div class="form-group">
-                <label for="nuevoPinAdmin">Nuevo PIN de Administrador:</label>
-                <input type="password" id="nuevoPinAdmin" placeholder="Ej. 5678" style="text-align: center; font-size: 1.1rem;">
+        <div id="tab-inventario" class="tab-content">
+            <div class="form-section">
+                <h3 id="tituloFormulario">Registrar / Escanear Producto</h3>
+                <button type="button" class="btn btn-camera" onclick="iniciarEscanerCamera('inventario')">📷 Activar Cámara</button>
+                <div id="interactive" class="viewport"></div>
+                <button type="button" id="btnDetener" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
+
+                <input type="hidden" id="editandoId" value="">
+
+                <div class="row">
+                    <div class="form-group col">
+                        <label for="codigoBarras">Código de Barras:</label>
+                        <input type="text" id="codigoBarras" placeholder="Escanee o escriba el código...">
+                    </div>
+                    <div class="form-group col">
+                        <label for="nombreProducto">Nombre del Medicamento / Producto (Ticket):</label>
+                        <input type="text" id="nombreProducto" placeholder="Ej. Ibuprofeno 600mg">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="usosClinicosProducto">Usos Clínicos / Indicaciones (para mejorar Sugerir):</label>
+                    <input type="text" id="usosClinicosProducto" placeholder="Ej. neuropatía diabética, dolor articular, infección urinaria, tos...">
+                </div>
+                <div class="row">
+                    <div class="form-group col">
+                        <label for="loteProducto">Número de Lote:</label>
+                        <input type="text" id="loteProducto" placeholder="Ej. L-4589">
+                    </div>
+                    <div class="form-group col">
+                        <label for="estanteProducto">Estante / Ubicación:</label>
+                        <input type="text" id="estanteProducto" placeholder="Ej. Estante 3A">
+                    </div>
+                    <div class="form-group col">
+                        <label for="proveedorProducto">Proveedor / Laboratorio:</label>
+                        <input type="text" id="proveedorProducto" placeholder="Ej. Distribuidora Farma">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col">
+                        <label for="tipoEmpaque">Presentación / Empaque:</label>
+                        <select id="tipoEmpaque" onchange="toggleUnidadesPorCaja()">
+                            <option value="Unidad">Unidad / Frasco</option>
+                            <option value="Caja">Caja (Venta por Caja o Unidad)</option>
+                        </select>
+                    </div>
+                    <div class="form-group col" id="grupoUnidadesCaja" style="display: none;">
+                        <label for="unidadesPorCaja">Unidades que trae la caja:</label>
+                        <input type="number" id="unidadesPorCaja" placeholder="Ej. 100" min="1">
+                    </div>
+                    <div class="form-group col">
+                        <label for="costoProducto" id="labelCosto">Precio Costo (Q):</label>
+                        <input type="number" id="costoProducto" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                    <div class="form-group col">
+                        <label for="ventaProducto" id="labelVenta">Precio Venta (Q):</label>
+                        <input type="number" id="ventaProducto" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col">
+                        <label for="cantidadProducto" id="labelCantidad">Cantidad en Stock:</label>
+                        <input type="number" id="cantidadProducto" placeholder="Ej. 25" min="0">
+                        <small id="ayudaCantidadCaja" style="display:none; color:var(--primary-dark); font-size:0.72rem;">Al crear producto nuevo en Caja, se convierte a unidades (Cajas × Unidades por caja).</small>
+                    </div>
+                    <div class="form-group col">
+                        <label for="vencimientoProducto">Fecha de Vencimiento:</label>
+                        <input type="date" id="vencimientoProducto">
+                    </div>
+                </div>
+                <button type="button" class="btn" id="btnGuardar" onclick="guardarProductoEnNube()">Guardar en la Nube</button>
+                <button type="button" class="btn" id="btnCancelarEdicion" style="background-color: #475569; border-color:#334155; display:none;" onclick="cancelarEdicion()">Cancelar Edición</button>
             </div>
-            <button type="button" class="btn" onclick="actualizarPinAdmin()">💾 Guardar Nuevo PIN en la Nube</button>
+
+            <div class="form-section">
+                <h3>Inventario en Tiempo Real (<span id="etiquetaSucursalInventario">FarmApp POS Pro - Principal</span>)</h3>
+
+                <div class="resumen-inventario">
+                    <div class="row" style="flex-wrap: wrap; gap: 12px;">
+                        <div class="col">• Cantidad total: <strong id="resumenCantTotal">0</strong></div>
+                        <div class="col">• Costo total: <strong id="resumenCostoTotal">Q0.00</strong></div>
+                        <div class="col">• Valor venta: <strong id="resumenVentaTotal" style="color: var(--primary-dark);">Q0.00</strong></div>
+                    </div>
+                </div>
+
+                <div class="row" style="align-items: center;">
+                    <div class="col">
+                        <input type="text" id="buscador" placeholder="🔍 Buscar por nombre, uso clínico, código, estante o proveedor... (Enter limpia)" oninput="filtrarProductosConDebounce()" onkeydown="chequearEnterBuscadorInventario(event)">
+                    </div>
+                    <div style="flex: 0 0 auto;">
+                        <button type="button" id="btnExportarExcel" onclick="exportarInventarioExcel()" style="background-color: #334155; color: white; border: 1px solid #1E293B; padding: 7px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">
+                            📊 Exportar Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tabla-scroll">
+                    <table id="tablaInventario">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Stock / Ubic.</th>
+                                <th>Precios</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaInventario"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
 
-        <div class="form-section">
-            <h3>💾 Respaldo de Inventario</h3>
-            <button type="button" class="btn" style="background-color: #1F2937; border-color:#111827;" onclick="descargarRespaldoInventario()">📥 Descargar Respaldo de Productos</button>
-            <div style="margin-top: 10px; border-top: 1px dashed var(--win-border-strong); padding-top: 8px;">
-                <label for="archivoRespaldo">Subir archivo de respaldo (.json):</label>
-                <input type="file" id="archivoRespaldo" accept=".json" style="margin-top: 4px; font-size: 0.78rem;">
-                <button type="button" class="btn" id="btnCargarRespaldo" style="background-color: #4B5563; border-color:#374151; margin-top: 6px;" onclick="cargarRespaldoInventario()">📤 Restaurar / Cargar Respaldo</button>
+        <div id="tab-ventas" class="tab-content active">
+            <div class="pos-layout-grid">
+                <div>
+                    <div class="form-section">
+                        <h3 style="margin-top:0; text-align:left;">🛒 Catálogo y Búsqueda (<span id="etiquetaSucursalVentas">FarmApp POS Pro - Principal</span>)</h3>
+
+                        <div class="caja-buscar-venta-destacada">
+                            <div class="caja-buscar-venta-header">
+                                <span class="caja-buscar-venta-titulo">🔎 BUSCAR PRODUCTO <span class="atajo-pill">F2 / ↑↓ / ENTER</span></span>
+                                <span id="contadorResultadosVenta" style="font-size: 0.72rem; font-weight: 700; color: var(--primary-dark);"></span>
+                            </div>
+                            <input type="text" id="buscadorVentas" placeholder="Escriba o escanee el medicamento para agregar al ticket..." oninput="filtrarProductosVentasConDebounce()" onkeydown="chequearEnterBuscadorVentas(event)">
+                        </div>
+
+                        <button type="button" class="btn btn-camera" onclick="iniciarEscanerCamera('ventas')">📷 Escanear con Cámara para Vender</button>
+                        <div id="interactiveVentas" class="viewport"></div>
+                        <button type="button" id="btnDetenerVentas" class="btn btn-danger" style="display:none; margin-bottom:8px;" onclick="detenerEscaneo()">Cerrar Cámara</button>
+
+                        <div class="tabla-scroll">
+                            <table id="tablaVentas">
+                                <thead>
+                                    <tr>
+                                        <th>Producto / Ubicación</th>
+                                        <th>Stock / Precio</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="listaVentas"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer;" onclick="toggleAsistenteClinico()">
+                            <h3 style="margin:0; text-align:left;">🩺 Asistente de Enfermedades y Síntomas <span id="iconoFlechaAsistente">▼</span></h3>
+                            <small style="color:var(--muted);">FEFO · <span id="etiquetaSucursalAsistente">esta sucursal</span></small>
+                        </div>
+                        <div id="cuerpoAsistenteClinico" style="display:none; margin-top:10px;">
+                            <div class="row" style="gap: 6px; align-items: center;">
+                                <div class="col">
+                                    <input type="text" id="inputSintomaAsistente" placeholder="Ej. neuropatía diabética, infección urinaria, presión alta, gastritis..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarSugerenciasSintomas(true);}">
+                                </div>
+                                <div style="flex: 0 0 auto;">
+                                    <button type="button" class="btn" id="btnBuscarSintomas" style="margin-top: 0; width: auto; padding: 7px 12px;" onclick="buscarSugerenciasSintomas(false)">🔍 Sugerir</button>
+                                </div>
+                            </div>
+                            <div id="estadoAsistenteSintomas" style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;"></div>
+                            <div id="alertaPoblacionSensible" style="display: none; background: var(--danger-light); color: var(--danger); padding: 6px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; margin-top: 6px;"></div>
+                            <div id="barraControlesAsistente" style="display: none; justify-content: flex-end; gap: 6px; margin-top: 6px;">
+                                <button type="button" id="btnToggleResultadosSintomas" onclick="toggleResultadosAsistente()" style="background: #E2E8F0; color: var(--text); border: 1px solid #CBD5E1; padding: 3px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 600; cursor: pointer;">▲ Ocultar</button>
+                                <button type="button" onclick="limpiarResultadosAsistente()" style="background: #FEE2E2; color: var(--danger); border: 1px solid #FECACA; padding: 3px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 600; cursor: pointer;">✕ Limpiar</button>
+                            </div>
+                            <div id="resultadosAsistenteSintomas" style="margin-top: 6px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pos-ticket-sticky">
+                    <div class="form-section" style="margin-bottom:0;">
+                        <h3 style="margin-top:0; text-align:left;">🧾 Ticket de Venta (<span id="etiquetaSucursalTicket">FarmApp POS Pro - Principal</span>)</h3>
+
+                        <div class="form-group" style="background: var(--subtle-bg); border: 1px solid var(--border-color); padding: 8px; border-radius: 6px;">
+                            <label for="selectorClienteVenta" style="color: var(--text);">🧾 Cliente:</label>
+                            <select id="selectorClienteVenta" onchange="seleccionarClienteEnVenta(this.value)" style="background: #FFFFFF; font-weight: 600; margin-bottom: 6px;">
+                                <option value="">Consumidor Final (CF)</option>
+                            </select>
+                            <div class="row">
+                                <div class="col">
+                                    <input type="text" id="clienteVentaNombre" placeholder="Nombre o Razón Social (CF)" oninput="sincronizarClienteVentaManual()">
+                                </div>
+                                <div class="col" style="max-width: 145px;">
+                                    <input type="text" id="clienteVentaNit" placeholder="NIT (CF)" oninput="sincronizarClienteVentaManual()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tabla-scroll" style="max-height: 210px;">
+                            <table id="tablaCarrito">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Cant.</th>
+                                        <th>Subtotal</th>
+                                        <th>X</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="listaCarrito">
+                                    <tr><td colspan="4" style="text-align:center; color:var(--muted);">El carrito está vacío</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 10px; font-size: 1.08rem; font-weight: 700; text-align: right;">
+                            Total a Pagar: <span id="totalCarrito" style="color: var(--primary-dark);">Q0.00</span>
+                        </div>
+
+                        <div class="row" style="margin-top: 6px; align-items: flex-start;">
+                            <div class="form-group col" style="margin-bottom:4px;">
+                                <label for="montoEfectivo">Efectivo Recibido (Q):</label>
+                                <input type="number" id="montoEfectivo" placeholder="0.00" step="0.01" oninput="calcularVuelto()" onkeydown="manejarEnterEfectivo(event)">
+                                <div class="billetes-rapidos">
+                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido('exacto')">Exacto</button>
+                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(20)">Q20</button>
+                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(50)">Q50</button>
+                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(100)">Q100</button>
+                                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(200)">Q200</button>
+                                </div>
+                            </div>
+                            <div class="form-group col" style="margin-bottom:4px; text-align:right;">
+                                <label>Su Vuelto:</label>
+                                <div id="textoVuelto" style="font-size: 1.04rem; font-weight: 700; color: var(--primary-dark); padding-top: 4px;">Q0.00</div>
+                            </div>
+                        </div>
+
+                        <div class="row" style="margin-top: 8px;">
+                            <div class="col">
+                                <button type="button" class="btn" id="btnCobrarTermica" style="background-color: #0F2942; border-color:#091B2C;" onclick="cobrarEImprimir('termica')">🖨️ Térmica [F9]</button>
+                            </div>
+                            <div class="col">
+                                <button type="button" class="btn" id="btnCobrarCarta" onclick="cobrarEImprimir('carta')">📄 Carta [F10]</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
 
-        <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
+        <div id="tab-clientes" class="tab-content">
+            <div class="form-section">
+                <h3 id="tituloFormularioCliente">🧾 Registrar / Editar Cliente de Facturación</h3>
+                <input type="hidden" id="editandoClienteId" value="">
+                <div class="row">
+                    <div class="form-group col">
+                        <label for="clienteNombre">Nombre Completo / Razón Social:</label>
+                        <input type="text" id="clienteNombre" placeholder="Ej. Juan Pérez o Comercial El Triángulo">
+                    </div>
+                    <div class="form-group col" style="max-width: 220px;">
+                        <label for="clienteNit">NIT / Identificación Fiscal:</label>
+                        <input type="text" id="clienteNit" placeholder="Ej. 12345678-9 o CF">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col">
+                        <label for="clienteTelefono">Teléfono / WhatsApp:</label>
+                        <input type="text" id="clienteTelefono" placeholder="Ej. 5555 1234">
+                    </div>
+                    <div class="form-group col">
+                        <label for="clienteCorreo">Correo Electrónico:</label>
+                        <input type="email" id="clienteCorreo" placeholder="Ej. cliente@correo.com">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="clienteDireccion">Dirección de Facturación / Entrega:</label>
+                    <input type="text" id="clienteDireccion" placeholder="Ej. Barrio El Centro, Los Amates, Izabal">
+                </div>
+                <button type="button" class="btn" id="btnGuardarCliente" onclick="guardarClienteEnNube()">💾 Guardar Cliente en la Nube</button>
+                <button type="button" class="btn" id="btnCancelarEdicionCliente" style="background-color: #475569; border-color:#334155; display:none;" onclick="cancelarEdicionCliente()">Cancelar Edición</button>
+            </div>
+
+            <div class="form-section">
+                <h3>📋 Directorio de Clientes (<span id="totalClientesBadge">0</span>)</h3>
+                <input type="text" id="buscadorClientes" placeholder="🔍 Buscar cliente por nombre, NIT, teléfono, correo o dirección..." oninput="renderizarDirectorioClientes()">
+                <div class="tabla-scroll">
+                    <table id="tablaClientes">
+                        <thead>
+                            <tr>
+                                <th>Cliente / NIT</th>
+                                <th>Contacto / Dirección</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaClientes">
+                            <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay clientes registrados aún.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
+        </div>
+
+        <div id="tab-reportes" class="tab-content">
+            <div class="form-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <h3 style="margin:0; text-align:left;">📊 Reportes — <span id="etiquetaSucursalCorte">FarmApp POS Pro - Principal</span></h3>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button type="button" class="btn" style="width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfAgrupado('dia')">📄 PDF Diario</button>
+                        <button type="button" class="btn" style="background-color: #334155; border-color:#1E293B; width: auto; padding: 6px 10px; font-size: 0.76rem; margin-top:0;" onclick="exportarPdfAgrupado('mes')">📄 PDF Mensual</button>
+                    </div>
+                </div>
+
+                <div class="row" style="align-items: center; margin-bottom: 8px;">
+                    <div class="col">
+                        <label for="filtroSucursalReporte">Sucursal:</label>
+                        <select id="filtroSucursalReporte" onchange="cambiarSucursalReporte(this.value)" style="font-weight: 600;">
+                            <option value="FarmApp POS Pro - Principal">FarmApp POS Pro - Principal</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label for="buscadorSucursalReporte">Buscar sucursal:</label>
+                        <input type="text" id="buscadorSucursalReporte" placeholder="Filtrar por nombre de sucursal..." oninput="filtrarSelectorSucursalesReporte()">
+                    </div>
+                </div>
+
+                <div class="row" style="align-items: flex-end;">
+                    <div class="form-group col" style="margin-bottom: 0;">
+                        <label for="filtroFechaDesde">Desde:</label>
+                        <input type="date" id="filtroFechaDesde">
+                    </div>
+                    <div class="form-group col" style="margin-bottom: 0;">
+                        <label for="filtroFechaHasta">Hasta:</label>
+                        <input type="date" id="filtroFechaHasta">
+                    </div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto;">
+                        <button type="button" class="btn" style="width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="aplicarFiltroFechas()">🔍 Filtrar</button>
+                        <button type="button" class="btn" style="background-color: #475569; border-color:#334155; width: auto; padding: 7px 11px; font-size: 0.78rem; margin-top:0;" onclick="limpiarFiltroFechas()">🔄 Ver Todo</button>
+                    </div>
+                </div>
+
+                <div id="resultadoFiltroContainer" style="margin-top: 8px; background: var(--subtle-bg); border: 1px solid var(--border-color); padding: 8px 10px; border-radius: 6px; display: none;">
+                    <strong>Resultado del Rango Seleccionado:</strong>
+                    <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; font-size: 0.86rem;">
+                        <span>• Total Ventas: <strong id="filtroTotalVenta" style="color: var(--primary-dark);">Q0.00</strong></span>
+                        <span>• Ganancia Neta: <strong id="filtroTotalGanancia">Q0.00</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="corte-caja">
+                <h3 style="margin:0 0 8px 0;">💵 Corte y Cuadre de Caja del Día</h3>
+                <div class="row" style="align-items: flex-end;">
+                    <div class="form-group col" style="margin-bottom: 6px;">
+                        <label for="dineroApertura">Fondo de Apertura (Q):</label>
+                        <div class="row" style="gap: 6px;">
+                            <input type="number" id="dineroApertura" placeholder="0.00" step="0.01" value="0.00">
+                            <button type="button" class="btn" style="margin-top:0; width: auto; padding: 7px 11px; font-size: 0.78rem;" onclick="actualizarCuadreCaja()">Aplicar</button>
+                        </div>
+                    </div>
+                    <div class="form-group col" style="margin-bottom: 6px;">
+                        <label for="efectivoRealCierre">Efectivo Real Contado al Cierre (Q):</label>
+                        <input type="number" id="efectivoRealCierre" placeholder="0.00" step="0.01" oninput="calcularDiferenciaCaja()">
+                    </div>
+                </div>
+                <div style="background: var(--subtle-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; margin-top: 4px;">
+                    <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 0.86rem;">
+                        <div class="col">Transacciones hoy: <strong id="corteTotalVentas">0</strong></div>
+                        <div class="col">Ventas hoy: <strong id="corteIngresos" style="color: var(--primary-dark);">Q0.00</strong></div>
+                        <div class="col">Efectivo teórico: <strong id="corteTeorico">Q0.00</strong></div>
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 6px 0;">
+                    <div class="row" style="flex-wrap: wrap; gap: 10px; font-size: 0.92rem;">
+                        <div class="col">Diferencia: <strong id="corteDiferencia">Q0.00 (Exacto)</strong></div>
+                        <div class="col" style="text-align: right;">Ganancia Neta Hoy: <strong id="corteGanancia" style="color: var(--primary-dark);">Q0.00</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 style="margin-top:0;">🧾 Resumen de Ventas de Hoy</h3>
+                <div class="tabla-scroll">
+                    <table id="tablaResumenVentas">
+                        <thead>
+                            <tr>
+                                <th>N° / Hora</th>
+                                <th>Productos Vendidos</th>
+                                <th>Total Venta / Ganancia</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaResumenVentas">
+                            <tr><td colspan="4" style="text-align:center; color:var(--muted);">Aún no hay ventas registradas hoy.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row" style="gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                    <h3 style="margin-top:0;">📅 Ventas y Ganancias por Día</h3>
+                    <div class="tabla-scroll">
+                        <table id="tablaVentasPorDia">
+                            <thead>
+                                <tr><th>Fecha</th><th>Productos</th><th>Venta / Ganancia</th></tr>
+                            </thead>
+                            <tbody id="listaVentasPorDia">
+                                <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos de días anteriores.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                    <h3 style="margin-top:0;">📆 Ventas y Ganancias por Mes</h3>
+                    <div class="tabla-scroll">
+                        <table id="tablaVentasPorMes">
+                            <thead>
+                                <tr><th>Mes / Año</th><th>Productos</th><th>Venta / Ganancia</th></tr>
+                            </thead>
+                            <tbody id="listaVentasPorMes">
+                                <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros históricos mensuales.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 style="margin-top:0;">⚠️ Próximos a Vencer (&le; 90 días)</h3>
+                <div class="tabla-scroll">
+                    <table id="tablaProximosVencer">
+                        <thead>
+                            <tr><th>Producto</th><th>Lote / Vencimiento</th><th>Días Restantes</th></tr>
+                        </thead>
+                        <tbody id="listaProximosVencer">
+                            <tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay productos próximos a vencer. 🎉</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row" style="gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+                        <h3 style="margin:0; font-size: 0.9rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
+                        <button type="button" class="btn" style="background-color: #334155; border-color:#1E293B; width: auto; padding: 5px 9px; font-size: 0.74rem; margin-top:0;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
+                    </div>
+                    <div class="tabla-scroll">
+                        <table id="tablaAgotados">
+                            <thead>
+                                <tr><th>Producto</th><th>Stock / Ubicación</th><th>Acción</th></tr>
+                            </thead>
+                            <tbody id="listaAgotados"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                    <h3 style="margin-top:0; font-size: 0.9rem;">🔥 Productos Más Vendidos</h3>
+                    <div class="tabla-scroll">
+                        <table id="tablaMasVendidos">
+                            <thead>
+                                <tr><th>Producto</th><th>Vendidos</th><th>Estante</th></tr>
+                            </thead>
+                            <tbody id="listaMasVendidos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
+                    <h3 style="margin:0; font-size: 0.9rem;">🏷️ Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.8rem;">▼</span></h3>
+                    <button type="button" class="btn" style="background-color: #475569; border-color:#334155; width: auto; padding: 5px 10px; font-size: 0.76rem; margin-top:0;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
+                </div>
+                <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 8px; border-top: 1px dashed var(--border-strong); padding-top: 8px;">
+                    <div id="resultadoOfertasContainer" style="margin-top: 6px; background: var(--subtle-bg); border: 1px solid var(--border-color); padding: 10px; border-radius: 6px; display: none;">
+                        <div id="contenidoOfertasTexto"></div>
+                        <button type="button" class="btn" style="background-color: #0F2942; border-color:#091B2C; margin-top: 8px;" onclick="enviarOfertasWhatsApp()">📱 Compartir Ofertas por WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionGananciaUnitaria()">
+                    <h3 style="margin:0; font-size: 0.9rem;">💰 Ganancia Unitaria por Producto <span id="iconoFlechaGananciaUnit" style="font-size: 0.8rem;">▼</span></h3>
+                    <span style="font-size: 0.74rem; color: var(--muted); font-weight: 600;">Expandir</span>
+                </div>
+                <div id="cuerpoGananciaUnitaria" style="display: none; margin-top: 8px; border-top: 1px dashed var(--border-strong); padding-top: 8px;">
+                    <input type="text" id="buscadorGananciaProducto" placeholder="🔍 Buscar producto por nombre o código..." oninput="filtrarGananciaPorProducto()">
+                    <div class="tabla-scroll">
+                        <table id="tablaGananciaProductos">
+                            <thead>
+                                <tr><th>Producto</th><th>Costo / Venta</th><th>Ganancia c/u</th></tr>
+                            </thead>
+                            <tbody id="listaGananciaProductos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
+        </div>
+
+        <div id="tab-configuracion" class="tab-content">
+            <div class="form-section">
+                <h3>🏪 Administrar Sucursales</h3>
+                <div class="form-group">
+                    <label for="nuevaNombreSucursal">Nombre de la Nueva Sucursal:</label>
+                    <input type="text" id="nuevaNombreSucursal" placeholder="Ej. PRUEBA - Temporal">
+                </div>
+                <button type="button" class="btn" onclick="agregarNuevaSucursal()">➕ Agregar y Activar Sucursal</button>
+
+                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border-strong);">
+                    <label for="selectorEliminarSucursal" style="color: var(--danger);">🗑️ Eliminar Sucursal Existente (requiere PIN Admin):</label>
+                    <select id="selectorEliminarSucursal" style="margin-bottom: 6px;">
+                        <option value="FarmApp POS Pro - Principal">FarmApp POS Pro - Principal</option>
+                    </select>
+                    <button type="button" class="btn" style="background-color: var(--danger); border-color:#991B1B;" onclick="eliminarSucursal()">🗑️ Eliminar Sucursal Seleccionada</button>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>🧹 Eliminar Historial de Reportes Anual</h3>
+                <div class="row">
+                    <div class="form-group col">
+                        <label for="selectorAnioLimpieza">Año a eliminar (YYYY):</label>
+                        <input type="number" id="selectorAnioLimpieza" min="2020" max="2099" placeholder="Ej. 2025" style="font-weight: 600;">
+                    </div>
+                    <div class="form-group col">
+                        <label for="alcanceLimpiezaAnual">Sucursal a limpiar:</label>
+                        <select id="alcanceLimpiezaAnual" style="font-weight: 600;">
+                            <option value="ACTUAL">Solo la sucursal activa</option>
+                            <option value="TODAS">Todas las sucursales</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="resumenPrevioLimpiezaAnual" style="font-size: 0.78rem; background: var(--subtle-bg); border: 1px solid var(--border-color); padding: 7px 9px; border-radius: 6px; margin-bottom: 6px;">
+                    📊 Selecciona un año para ver cuántos registros de ventas existen en memoria.
+                </div>
+                <button type="button" class="btn" id="btnEliminarHistorialAnual" style="background-color: var(--danger); border-color:#991B1B;" onclick="eliminarHistorialReportesAnual()">
+                    🗑️ Respaldar en Excel y Eliminar Historial Anual
+                </button>
+            </div>
+
+            <div class="form-section">
+                <h3>🔑 Cambiar PIN de Administrador</h3>
+                <div class="form-group">
+                    <label for="nuevoPinAdmin">Nuevo PIN de Administrador:</label>
+                    <input type="password" id="nuevoPinAdmin" placeholder="Ej. 5678" style="text-align: center; font-size: 1.1rem;">
+                </div>
+                <button type="button" class="btn" onclick="actualizarPinAdmin()">💾 Guardar Nuevo PIN en la Nube</button>
+            </div>
+
+            <div class="form-section">
+                <h3>💾 Respaldo de Inventario</h3>
+                <button type="button" class="btn" style="background-color: #0F2942; border-color:#091B2C;" onclick="descargarRespaldoInventario()">📥 Descargar Respaldo de Productos</button>
+                <div style="margin-top: 10px; border-top: 1px dashed var(--border-strong); padding-top: 8px;">
+                    <label for="archivoRespaldo">Subir archivo de respaldo (.json):</label>
+                    <input type="file" id="archivoRespaldo" accept=".json" style="margin-top: 4px; font-size: 0.78rem;">
+                    <button type="button" class="btn" id="btnCargarRespaldo" style="background-color: #475569; border-color:#334155; margin-top: 6px;" onclick="cargarRespaldoInventario()">📤 Restaurar / Cargar Respaldo</button>
+                </div>
+            </div>
+
+            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
+        </div>
+
+        <footer class="status-bar-bottom">
+            <div id="syncStatus">🔄 Conectando en línea con los servidores...</div>
+            <div>FarmApp POS Pro · Versión 1.0</div>
+        </footer>
     </div>
-
-    <div id="syncStatus">🔄 Conectando en línea con los servidores...</div>
 </div>
 
 <script type="module">
@@ -1477,8 +1558,7 @@
         const s = document.getElementById('syncStatus');
         if (s) {
             s.innerHTML = "❌ Sin conexión en línea";
-            s.style.background = "#FEE4E2";
-            s.style.color = "#B42318";
+            s.style.color = "#FCA5A5";
         }
     }
 
@@ -1522,23 +1602,35 @@
     };
 
     window.abrirMenuHamburguesa = function() {
-        document.getElementById('drawerMenu')?.classList.add('abierto');
-        document.getElementById('drawerBackdrop')?.classList.add('abierto');
+        const sidebar = document.getElementById('drawerMenu');
+        const backdrop = document.getElementById('drawerBackdrop');
+        if (window.innerWidth < 900) {
+            sidebar?.classList.add('abierto-mobile');
+            backdrop?.classList.add('abierto');
+        } else {
+            sidebar?.classList.remove('collapsed');
+        }
     };
 
     window.cerrarMenuHamburguesa = function() {
-        document.getElementById('drawerMenu')?.classList.remove('abierto');
+        document.getElementById('drawerMenu')?.classList.remove('abierto-mobile');
         document.getElementById('drawerBackdrop')?.classList.remove('abierto');
     };
 
     window.alternarMenuHamburguesa = function() {
-        document.getElementById('drawerMenu')?.classList.contains('abierto')
-            ? window.cerrarMenuHamburguesa()
-            : window.abrirMenuHamburguesa();
+        const sidebar = document.getElementById('drawerMenu');
+        if (!sidebar) return;
+        if (window.innerWidth < 900) {
+            sidebar.classList.contains('abierto-mobile')
+                ? window.cerrarMenuHamburguesa()
+                : window.abrirMenuHamburguesa();
+        } else {
+            sidebar.classList.toggle('collapsed');
+        }
     };
 
     window.seleccionarModuloDesdeMenu = function(pestaña) {
-        window.cerrarMenuHamburguesa();
+        if (window.innerWidth < 900) window.cerrarMenuHamburguesa();
         window.cambiarPestaña(pestaña);
     };
 
@@ -1563,16 +1655,16 @@
         if (user && user.email) {
             if (estadoModal) {
                 estadoModal.innerText = `✅ Sesión activa: ${user.email}`;
-                estadoModal.style.background = "#E6F0E6";
-                estadoModal.style.color = "#1E4620";
+                estadoModal.style.background = "#DCFCE7";
+                estadoModal.style.color = "#15803D";
             }
             if (indicadorCabecera) indicadorCabecera.innerText = `👤 ${user.email}`;
             if (btnSalirAuth) btnSalirAuth.style.display = 'inline-block';
         } else {
             if (estadoModal) {
                 estadoModal.innerText = "🔒 Sesión Firebase Auth: No iniciada";
-                estadoModal.style.background = "#FEF0C7";
-                estadoModal.style.color = "#93370D";
+                estadoModal.style.background = "#FEF3C7";
+                estadoModal.style.color = "#92400E";
             }
             if (indicadorCabecera) indicadorCabecera.innerText = "";
             if (btnSalirAuth) btnSalirAuth.style.display = 'none';
@@ -1886,8 +1978,7 @@
         const sufijo = pendientes > 0 ? ` | ⏳ ${pendientes} pend.` : "";
         if (!navigator.onLine) {
             statusDiv.innerHTML = `📴 Sin conexión · ${sucursalActual}: ${inventarioGlobal.length.toLocaleString()} prod. | Nube: ${inventarioCompletoNube.length.toLocaleString()} prod.${sufijo}`;
-            statusDiv.style.background = "#FEF0C7";
-            statusDiv.style.color = "#93370D";
+            statusDiv.style.color = "#FDE68A";
         } else if (mensajeExtra) {
             statusDiv.innerHTML = `${mensajeExtra}${sufijo}`;
         }
@@ -1953,8 +2044,7 @@
         const sufijo = leerVentasPendientes().length > 0 ? ` | ⏳ ${leerVentasPendientes().length} pend.` : "";
         if (statusDiv && navigator.onLine) {
             statusDiv.innerHTML = `✅ En línea · ${sucursalActual}: ${inventarioGlobal.length.toLocaleString()} prod. | Total nube: ${inventarioCompletoNube.length.toLocaleString()} prod.${sufijo}`;
-            statusDiv.style.background = "#E6F0E6";
-            statusDiv.style.color = "#1E4620";
+            statusDiv.style.color = "#BBF7D0";
         }
     }
 
@@ -2169,7 +2259,7 @@
         }, () => {
             if (!cargarInventarioDesdeCacheLocal(sucursalActual)) {
                 const s = document.getElementById('syncStatus');
-                if (s) { s.innerHTML = `⚠️ Sin conexión en línea · ${sucursalActual}: 0 prod.`; s.style.background = "#FEE4E2"; s.style.color = "#B42318"; }
+                if (s) { s.innerHTML = `⚠️ Sin conexión en línea · ${sucursalActual}: 0 prod.`; s.style.color = "#FCA5A5"; }
             }
         });
     }
@@ -2671,7 +2761,7 @@
         const frag = document.createDocumentFragment();
         items.slice(0, 8).forEach(({ prod, diasRestantes, precioUnidad, stockTexto, motivoBreve, alertaMostrador }) => {
             const card = document.createElement("div");
-            card.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px; background:#EEF1F4; border-radius:2px; padding:7px 9px; margin-bottom:5px;";
+            card.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px; background:#F8FAFC; border:1px solid #DCE3EC; border-radius:6px; padding:8px 10px; margin-bottom:6px;";
             const badgeDias = diasRestantes <= 90 ? `<span class="badge-warning">Vence en ${diasRestantes}d (${prod.vencimiento})</span>` : `<span class="badge-ok">Vence ${prod.vencimiento}</span>`;
             const alerta = alertaMostrador || evaluarAlertaControlMostrador(prod);
             card.innerHTML = `
@@ -2679,7 +2769,7 @@
                     <div><strong>${prod.nombre}</strong> — <strong style="color:var(--primary-dark);">Q${precioUnidad.toFixed(2)}</strong></div>
                     <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Stock: <strong>${stockTexto}</strong> | 📍 ${prod.estante || "General"} ${badgeDias}</div>
                     ${alerta ? `<div style="margin-top:3px;"><span class="badge-danger">🛡️ ${alerta}</span></div>` : ""}
-                    ${motivoBreve ? `<div style="font-size:0.74rem; color:#374151; margin-top:2px;">💡 ${motivoBreve}</div>` : ""}
+                    ${motivoBreve ? `<div style="font-size:0.74rem; color:#334155; margin-top:2px;">💡 ${motivoBreve}</div>` : ""}
                 </div>
                 <button type="button" class="btn-sell" style="padding:6px 10px; width:auto;" onclick="agregarSugerenciaConControl('${prod.id}', 'Unidad', '${escaparJsString(alerta)}')">+ Agregar</button>`;
             frag.appendChild(card);
@@ -3192,7 +3282,7 @@
         ofertas.forEach(p => {
             const info = obtenerPreciosYFactorProducto(p);
             const sug = Math.max(info.costoUnidad, info.precioUnidad * 0.70).toFixed(2);
-            html += `<div style="margin-bottom:6px;border-bottom:1px dashed #ccc;padding-bottom:4px;"><strong>${p.nombre}</strong> (Stock: ${formatearStockDetallado(p)})<br><small>Vence: ${p.vencimiento} | Normal: Q${info.precioUnidad.toFixed(2)}</small><br><strong style="color:var(--primary-dark);">👉 Oferta: Q${sug}</strong></div>`;
+            html += `<div style="margin-bottom:6px;border-bottom:1px dashed #CBD5E1;padding-bottom:4px;"><strong>${p.nombre}</strong> (Stock: ${formatearStockDetallado(p)})<br><small>Vence: ${p.vencimiento} | Normal: Q${info.precioUnidad.toFixed(2)}</small><br><strong style="color:var(--primary-dark);">👉 Oferta: Q${sug}</strong></div>`;
             wa += `💊 *${p.nombre}* — Vence: ${p.vencimiento} — *Q${sug}* (antes Q${info.precioUnidad.toFixed(2)})\n`;
         });
         textoUltimasOfertasGeneradas = wa;
@@ -3255,12 +3345,12 @@
         Array.from(grupos.keys()).sort().reverse().forEach(k => {
             const g = grupos.get(k);
             const prods = Array.from(g.prodMap.entries()).map(([n, c]) => `${n} (${c} u.)`).join('<br>');
-            filasHtml += `<tr><td style="padding:6px;border:1px solid #ddd;font-weight:bold;">${k}</td><td style="padding:6px;border:1px solid #ddd;">${prods}</td><td style="padding:6px;border:1px solid #ddd;">Q${g.totalVenta.toFixed(2)}</td><td style="padding:6px;border:1px solid #ddd;color:#084298;font-weight:bold;">Q${g.totalGanancia.toFixed(2)}</td></tr>`;
+            filasHtml += `<tr><td style="padding:6px;border:1px solid #ddd;font-weight:bold;">${k}</td><td style="padding:6px;border:1px solid #ddd;">${prods}</td><td style="padding:6px;border:1px solid #ddd;">Q${g.totalVenta.toFixed(2)}</td><td style="padding:6px;border:1px solid #ddd;color:#1E40AF;font-weight:bold;">Q${g.totalGanancia.toFixed(2)}</td></tr>`;
         });
 
         document.getElementById('pdfTituloReporte').innerText = `REPORTE DE VENTAS POR ${esMes ? 'MES' : 'DÍA'} - ${sucursalReporteFiltro}`;
         document.getElementById('pdfSubtituloFecha').innerText = "Generado el: " + new Date().toLocaleString();
-        document.getElementById('pdfContenidoCuerpo').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#2B3648;color:#fff;"><th style="padding:6px;border:1px solid #ddd;">${esMes ? 'Mes / Año' : 'Fecha'}</th><th style="padding:6px;border:1px solid #ddd;">Productos Vendidos</th><th style="padding:6px;border:1px solid #ddd;">Venta Total</th><th style="padding:6px;border:1px solid #ddd;">Ganancia Neta</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
+        document.getElementById('pdfContenidoCuerpo').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#0F2942;color:#fff;"><th style="padding:6px;border:1px solid #ddd;">${esMes ? 'Mes / Año' : 'Fecha'}</th><th style="padding:6px;border:1px solid #ddd;">Productos Vendidos</th><th style="padding:6px;border:1px solid #ddd;">Venta Total</th><th style="padding:6px;border:1px solid #ddd;">Ganancia Neta</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
 
         document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta');
         document.body.classList.add('modo-impresion-pdf');
@@ -3615,7 +3705,7 @@
 
     document.addEventListener('keydown', function(e) {
         if (document.getElementById('modalPin')?.style.display !== 'none') return;
-        if (e.key === 'Escape' && document.getElementById('drawerMenu')?.classList.contains('abierto')) return window.cerrarMenuHamburguesa();
+        if (e.key === 'Escape' && document.getElementById('drawerMenu')?.classList.contains('abierto-mobile')) return window.cerrarMenuHamburguesa();
         if (e.key === 'F2') {
             e.preventDefault(); window.cerrarMenuHamburguesa();
             if (!document.getElementById('tab-ventas')?.classList.contains('active')) window.cambiarPestaña('ventas');
