@@ -1220,7 +1220,10 @@
             <div class="pos-layout-grid">
                 <div>
                     <div class="form-section">
-                        <h3 style="margin-top:0; text-align:left;">🛒 Catálogo y Búsqueda (<span id="etiquetaSucursalVentas">FarmApp POS Pro - Principal</span>)</h3>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                            <h3 style="margin:0; text-align:left;">🛒 Catálogo y Búsqueda (<span id="etiquetaSucursalVentas">FarmApp POS Pro - Principal</span>)</h3>
+                            <span id="contadorTicketRapido" class="badge-ok" style="cursor:pointer;" onclick="alternarTicketFlotante(true)">🧾 Ticket vacío</span>
+                        </div>
 
                         <div class="caja-buscar-venta-destacada">
                             <div class="caja-buscar-venta-header">
@@ -1682,7 +1685,7 @@
 
 <button type="button" id="btnBurbujaTicket" class="btn-burbuja-ticket" onclick="alternarTicketFlotante(true)">
     <span>🧾 Ticket</span>
-    <span id="badgeContadorCarrito" style="background:#FFFFFF; color:var(--primary-dark); border-radius:999px; padding:1px 6px; font-size:0.7rem;">0</span>
+    <span id="badgeContadorCarrito" style="background:#FFFFFF; color:var(--primary-dark); border-radius:999px; padding:1px 6px; font-size:0.7rem;">0 art.</span>
 </button>
 
 <script type="module">
@@ -2801,11 +2804,22 @@
         return carrito.reduce((acc, item) => acc + ((Number(item.precio) || 0) * (Number(item.cantidadReq) || 0)), 0);
     }
 
+    function obtenerTotalUnidadesCarrito() {
+        return carrito.reduce((acc, item) => acc + (Number(item.cantidadReq) || 0), 0);
+    }
+
     function actualizarBadgeContadorCarrito() {
         const badge = document.getElementById('badgeContadorCarrito');
-        if (!badge) return;
-        const totalItems = carrito.reduce((acc, item) => acc + (Number(item.cantidadReq) || 0), 0);
-        badge.innerText = String(totalItems);
+        const totalItems = obtenerTotalUnidadesCarrito();
+        if (badge) {
+            badge.innerText = totalItems === 1 ? "1 art." : `${totalItems} art.`;
+        }
+        const rap = document.getElementById('contadorTicketRapido');
+        if (rap) {
+            rap.innerText = totalItems > 0
+                ? (totalItems === 1 ? "🧾 En ticket: 1 art." : `🧾 En ticket: ${totalItems} art.`)
+                : "🧾 Ticket vacío";
+        }
     }
 
     window.asignarEfectivoRapido = function(valor) {
@@ -3347,7 +3361,6 @@
                 cantidadReq: 1, stockMax: stockDisp, vendidosActuales: Number(producto.vendidos) || 0
             });
         }
-        window.alternarTicketFlotante(true);
         renderizarCarrito();
     };
 
@@ -4108,4 +4121,4 @@
     }
 </script>
 </body>
-    </html>
+</html>
