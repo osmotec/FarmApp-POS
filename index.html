@@ -765,6 +765,12 @@
             text-overflow: ellipsis;
         }
 
+        .footer-propiedad-barra {
+            font-size: 0.72rem;
+            color: #93C5FD;
+            white-space: nowrap;
+        }
+
         #barraPendientesOffline {
             display: none;
             background: var(--warning-bg);
@@ -1245,8 +1251,6 @@
                     </table>
                 </div>
             </div>
-
-            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
 
         <div id="tab-ventas" class="tab-content active">
@@ -1309,8 +1313,6 @@
                     </div>
                 </div>
             </div>
-
-            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
 
         <div id="tab-clientes" class="tab-content">
@@ -1363,8 +1365,6 @@
                     </table>
                 </div>
             </div>
-
-            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
 
         <div id="tab-reportes" class="tab-content">
@@ -1565,8 +1565,6 @@
                     </div>
                 </div>
             </div>
-
-            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
 
         <div id="tab-configuracion" class="tab-content">
@@ -1628,12 +1626,13 @@
                     <button type="button" class="btn" id="btnCargarRespaldo" style="background-color: #475569; border-color:#334155; margin-top: 6px;" onclick="cargarRespaldoInventario()">📤 Restaurar / Cargar Respaldo</button>
                 </div>
             </div>
-
-            <div class="footer-propiedad">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
         </div>
 
         <footer class="status-bar-bottom">
-            <div id="syncStatus">🔄 Conectando en línea con los servidores...</div>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0;">
+                <div id="syncStatus">🔄 Conectando en línea con los servidores...</div>
+                <div class="footer-propiedad-barra">Propiedad de <strong>OSMOTEC, Los Amates</strong></div>
+            </div>
             <div>FarmApp POS Pro · Versión 1.0</div>
         </footer>
     </div>
