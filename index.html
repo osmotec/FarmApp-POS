@@ -1089,10 +1089,9 @@
                 </div>
             </div>
             <div class="win-topbar-controls">
-                <button type="button" class="win-top-btn win-top-btn-primary" id="btnToggleTicketFlotante" onclick="alternarTicketFlotante()">🧾 Ticket</button>
+                <button type="button" id="btnInicioRecargar" class="win-top-btn win-top-btn-danger" onclick="window.location.reload(true);">🏠 Inicio</button>
                 <span id="indicadorUsuarioAuth" style="font-size: 0.74rem; color: #E2E8F0; font-weight: 600;"></span>
                 <button type="button" id="btnCerrarSesionAuth" class="win-top-btn" onclick="cerrarSesionFirebaseAuth()" style="display:none;">Salir Auth</button>
-                <button type="button" id="btnInicioRecargar" class="win-top-btn win-top-btn-danger" onclick="window.location.reload(true);">🏠 Inicio</button>
             </div>
         </header>
 
@@ -1768,7 +1767,6 @@
     let procesandoVenta = false, sincronizandoColaOffline = false, apiKeyGeminiCache = null;
     let streamEscanerActivo = null, intervaloDetectorNativo = null, enfriamientoEscaneo = false, timeoutEnfriamiento = null, audioCtxBeep = null;
 
-    // Control de ventana flotante: mostrar/ocultar, minimizar, maximizar y arrastre
     window.alternarTicketFlotante = function(forzarEstado) {
         const wrap = document.getElementById('ticketFlotanteWrap');
         const burbuja = document.getElementById('btnBurbujaTicket');
@@ -1825,10 +1823,11 @@
         if (burbuja) burbuja.classList.remove('visible');
     };
 
-    // En celular (< 900px), iniciar con el ticket oculto para dejar la pantalla libre
     (function estadoInicialTicketFlotante() {
         if (window.innerWidth < 900) {
             window.alternarTicketFlotante(false);
+        } else {
+            window.alternarTicketFlotante(true);
         }
     })();
 
@@ -4109,4 +4108,4 @@
     }
 </script>
 </body>
-</html>
+    </html>
