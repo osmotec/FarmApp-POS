@@ -931,8 +931,8 @@
 
         #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none; }
 
-        @page { size: 21.5cm 27.9cm portrait; margin: 0.8cm; }
-        @page termica { size: 80mm auto; margin: 3mm; }
+        @page { size: letter portrait; margin: 0.6cm; }
+        @page termica { size: 80mm 297mm; margin: 3mm; }
 
         @media print {
             .pasti-mascota-animada { animation: none !important; transform: none !important; }
@@ -953,7 +953,9 @@
             }
 
             html.imprimiendo-termica,
+            html.imprimiendo-termica body,
             body.modo-impresion-termica {
+                overflow-y: hidden !important;
                 page: termica;
             }
 
@@ -972,10 +974,10 @@
                 color: #000000 !important;
                 overflow-wrap: anywhere !important;
                 word-break: break-word !important;
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-                break-after: avoid !important;
-                page-break-after: avoid !important;
+                break-inside: auto !important;
+                page-break-inside: auto !important;
+                break-after: auto !important;
+                page-break-after: auto !important;
             }
 
             body.modo-impresion-termica #ticketImpresion *,
@@ -1000,21 +1002,27 @@
             body.modo-impresion-carta #facturaCartaImpresion {
                 display: block !important;
                 position: static !important;
-                width: 19.4cm !important;
+                width: 100% !important;
                 max-width: 19.4cm !important;
-                max-height: 25.2cm !important;
+                height: auto !important;
+                max-height: none !important;
                 margin: 0 auto !important;
-                padding: 0.2cm 0.3cm !important;
+                padding: 0.15cm 0.25cm !important;
                 box-sizing: border-box !important;
                 font-family: Arial, Helvetica, sans-serif !important;
                 font-size: 10px !important;
-                line-height: 1.24 !important;
+                line-height: 1.2 !important;
                 color: #000000 !important;
                 background: #ffffff !important;
+                overflow: visible !important;
+                break-after: auto !important;
+                page-break-after: auto !important;
+            }
+
+            body.modo-impresion-carta #facturaCartaImpresion tr,
+            body.modo-impresion-carta #facturaCartaImpresion > div:last-child {
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
-                break-after: avoid !important;
-                page-break-after: avoid !important;
             }
 
             body.modo-impresion-pdf #reportePdfImpresion {
@@ -1030,12 +1038,12 @@
         }
     </style>
     <style id="estiloTicketDinamico">
-        @page termica { size: 80mm auto; margin: 3mm; }
+        @page termica { size: 80mm 297mm; margin: 3mm; }
         @media print {
             html.imprimiendo-termica, html.imprimiendo-termica body {
                 height: auto !important;
                 min-height: 0 !important;
-                overflow: visible !important;
+                overflow: hidden !important;
             }
             body.modo-impresion-termica #ticketImpresion {
                 width: var(--ticket-ancho-util, 74mm) !important;
@@ -1074,42 +1082,42 @@
 </div>
 
 <div id="facturaCartaImpresion">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid #1D4ED8; padding-bottom: 6px; margin-bottom: 8px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid #1D4ED8; padding-bottom: 5px; margin-bottom: 6px;">
         <div style="flex: 1; min-width: 0;">
-            <h2 style="color: #1D4ED8; margin: 0 0 3px 0; font-size: 15px; text-align: left;" class="empresa-nombre">FARMAPP POS PRO</h2>
-            <p style="margin: 1px 0; font-size: 10.5px;" id="cartaSucursalNombre">Sucursal: FarmApp POS Pro - Principal</p>
-            <p style="margin: 1px 0; font-size: 10.5px;" class="empresa-direccion-completa">Calle 15 de Septiembre, frente al triángulo, Los Amates, Izabal</p>
-            <p style="margin: 1px 0; font-size: 10.5px;" class="empresa-contacto-barra">WhatsApp: 3565 0881 | NIT: 53050290</p>
+            <h2 style="color: #1D4ED8; margin: 0 0 2px 0; font-size: 14.5px; text-align: left;" class="empresa-nombre">FARMAPP POS PRO</h2>
+            <p style="margin: 1px 0; font-size: 10px;" id="cartaSucursalNombre">Sucursal: FarmApp POS Pro - Principal</p>
+            <p style="margin: 1px 0; font-size: 10px;" class="empresa-direccion-completa">Calle 15 de Septiembre, frente al triángulo, Los Amates, Izabal</p>
+            <p style="margin: 1px 0; font-size: 10px;" class="empresa-contacto-barra">WhatsApp: 3565 0881 | NIT: 53050290</p>
         </div>
         <div style="text-align: right; flex-shrink: 0; max-width: 45%;">
-            <h3 style="color: #1D4ED8; margin: 0 0 3px 0; font-size: 12.5px; text-align: right;">COMPROBANTE DE VENTA</h3>
-            <p style="margin: 1px 0; font-size: 10.5px;" id="cartaFechaHora"></p>
+            <h3 style="color: #1D4ED8; margin: 0 0 2px 0; font-size: 12px; text-align: right;">COMPROBANTE DE VENTA</h3>
+            <p style="margin: 1px 0; font-size: 10px;" id="cartaFechaHora"></p>
         </div>
     </div>
 
-    <div style="margin-bottom: 4px; font-size: 10.5px; display: flex; justify-content: space-between; gap: 12px;">
+    <div style="margin-bottom: 3px; font-size: 10px; display: flex; justify-content: space-between; gap: 12px;">
         <span style="flex: 1;"><strong>Cliente:</strong> <span id="cartaClienteNombre">Consumidor Final</span></span>
         <span style="white-space: nowrap;"><strong>NIT:</strong> <span id="cartaClienteNit">CF</span></span>
     </div>
-    <div style="margin-bottom: 8px; font-size: 10.5px; display: flex; justify-content: space-between; gap: 12px;">
+    <div style="margin-bottom: 6px; font-size: 10px; display: flex; justify-content: space-between; gap: 12px;">
         <span style="flex: 1; display:none;" id="cartaClienteDireccionWrap"><strong>Dirección:</strong> <span id="cartaClienteDireccion"></span></span>
         <span style="white-space: nowrap; display:none;" id="cartaClienteCorreoWrap"><strong>Correo:</strong> <span id="cartaClienteCorreo"></span></span>
     </div>
 
-    <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 10.5px;">
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 10px;">
         <thead>
             <tr style="background-color: #0F2942; color: white;">
-                <th style="padding: 5px 6px; border: 1px solid #ddd; width: 46%; text-align: left;">Descripción del Producto</th>
-                <th style="padding: 5px 6px; border: 1px solid #ddd; width: 16%; text-align: center;">Cantidad</th>
-                <th style="padding: 5px 6px; border: 1px solid #ddd; width: 19%; text-align: right;">Precio Unitario</th>
-                <th style="padding: 5px 6px; border: 1px solid #ddd; width: 19%; text-align: right;">Subtotal</th>
+                <th style="padding: 4px 6px; border: 1px solid #ddd; width: 46%; text-align: left;">Descripción del Producto</th>
+                <th style="padding: 4px 6px; border: 1px solid #ddd; width: 16%; text-align: center;">Cantidad</th>
+                <th style="padding: 4px 6px; border: 1px solid #ddd; width: 19%; text-align: right;">Precio Unitario</th>
+                <th style="padding: 4px 6px; border: 1px solid #ddd; width: 19%; text-align: right;">Subtotal</th>
             </tr>
         </thead>
         <tbody id="cartaContenidoItems"></tbody>
     </table>
 
-    <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
-        <div style="width: 240px; font-size: 10.5px;">
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 6px;">
+        <div style="width: 240px; font-size: 10px;">
             <div style="display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #ddd;">
                 <span>Total a Pagar:</span>
                 <strong id="cartaTotalTexto">Q0.00</strong>
@@ -1125,7 +1133,7 @@
         </div>
     </div>
 
-    <div style="text-align: center; margin-top: 8px; font-size: 10.5px; color: #555;">
+    <div style="text-align: center; margin-top: 6px; font-size: 10px; color: #555;">
         <p style="margin: 0;">¡Gracias por su compra en FarmApp POS Pro Los Amates! Conserve este comprobante para cualquier cambio o garantía.</p>
     </div>
 </div>
@@ -1961,12 +1969,12 @@
         const styleEl = document.getElementById("estiloTicketDinamico");
         if (styleEl) {
             styleEl.textContent = `
-                @page termica { size: ${cfg.anchoMm}mm auto; margin: ${cfg.margenMm}mm; }
+                @page termica { size: ${cfg.anchoMm}mm 297mm; margin: ${cfg.margenMm}mm; }
                 @media print {
                     html.imprimiendo-termica, html.imprimiendo-termica body {
                         height: auto !important;
                         min-height: 0 !important;
-                        overflow: visible !important;
+                        overflow: hidden !important;
                     }
                     body.modo-impresion-termica #ticketImpresion {
                         width: ${anchoUtil}mm !important;
@@ -1987,9 +1995,11 @@
         document.documentElement.classList.remove('imprimiendo-termica');
         document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta', 'modo-impresion-pdf');
         document.documentElement.style.overflow = '';
+        document.documentElement.style.overflowY = '';
         document.documentElement.style.height = '';
         document.documentElement.style.minHeight = '';
         document.body.style.overflow = '';
+        document.body.style.overflowY = '';
         document.body.style.height = '';
         document.body.style.minHeight = '';
     }
@@ -2764,7 +2774,7 @@
         const sucursalNorm = normalizarSucursalDoc(data);
         const usosNorm = data.usosClinicos ? String(data.usosClinicos).trim() : "";
         const item = { id: docSnap.id, ...data, sucursal: sucursalNorm, usosClinicos: usosNorm };
-        item._busqueda = construirTextoBusquedaProducto(item, sucursalNorm);
+        item._busqueda = construirTextoBusquedaProducto({ ...item, usosClinicos: usosNorm }, sucursalNorm);
         return item;
     }
 
@@ -3781,7 +3791,7 @@
             const extraTxt = esCaja ? ` (${unid} u.)` : '';
 
             htmlTicket += `<div style="margin-bottom:4px;overflow-wrap:anywhere;word-break:break-word;"><div><strong>${item.nombre}</strong> [${item.presentacionVenta}]</div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px;"><span style="flex:1 1 auto;min-width:0;">${item.cantidadReq} ${tipoTxt}${extraTxt} x Q${item.precio.toFixed(2)}</span><span style="flex:0 0 auto;white-space:nowrap;text-align:right;">Q${sub.toFixed(2)}</span></div></div>`;
-            htmlCarta += `<tr><td style="padding:5px 6px;border:1px solid #ddd;"><strong>${item.nombre}</strong> (${item.presentacionVenta})</td><td style="padding:5px 6px;border:1px solid #ddd;text-align:center;">${item.cantidadReq} ${tipoTxt}${extraTxt}</td><td style="padding:5px 6px;border:1px solid #ddd;text-align:right;">Q${item.precio.toFixed(2)}</td><td style="padding:5px 6px;border:1px solid #ddd;text-align:right;">Q${sub.toFixed(2)}</td></tr>`;
+            htmlCarta += `<tr><td style="padding:4px 6px;border:1px solid #ddd;"><strong>${item.nombre}</strong> (${item.presentacionVenta})</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:center;">${item.cantidadReq} ${tipoTxt}${extraTxt}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:right;">Q${item.precio.toFixed(2)}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:right;">Q${sub.toFixed(2)}</td></tr>`;
             resumenProd.push(`${item.nombre} (${item.cantidadReq} ${tipoTxt}${extraTxt})`);
             detalleItems.push({ nombre: item.nombre, presentacion: item.presentacionVenta, cantidad: item.cantidadReq, unidades: unid, subtotal: sub, ganancia: gan });
         });
@@ -3821,7 +3831,11 @@
 
             if (tipoImpresion === 'termica') window.aplicarConfigTicketTermico();
             limpiarModoImpresion();
-            if (tipoImpresion === 'termica') document.documentElement.classList.add('imprimiendo-termica');
+            if (tipoImpresion === 'termica') {
+                document.documentElement.classList.add('imprimiendo-termica');
+                document.documentElement.style.overflowY = 'hidden';
+                document.body.style.overflowY = 'hidden';
+            }
             document.body.classList.add(tipoImpresion === 'termica' ? 'modo-impresion-termica' : 'modo-impresion-carta');
             document.documentElement.style.minHeight = '0';
             document.body.style.minHeight = '0';
