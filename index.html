@@ -60,7 +60,7 @@
         }
 
         @media (min-width: 900px) {
-            html, body { height: 100vh; overflow: hidden; }
+            html:not(.imprimiendo-termica), body:not(.modo-impresion-termica) { height: 100vh; overflow: hidden; }
             .app-shell { height: 100vh; overflow: hidden; }
             .main-column { height: 100vh; overflow: hidden; padding-bottom: 34px; }
             .tab-content.active { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 28px 20px; }
@@ -72,7 +72,6 @@
             .tab-content.active { padding: 14px 12px 76px 12px; }
         }
 
-        /* Contenedor centrado de ancho controlado para acabado profesional */
         .vista-centrada {
             max-width: 980px;
             margin: 0 auto;
@@ -110,19 +109,9 @@
             }
         }
 
-        .ticket-flotante-wrap.oculto {
-            display: none;
-        }
-
-        .ticket-flotante-wrap.minimizado {
-            width: 280px;
-            max-height: none;
-            overflow: hidden;
-        }
-
-        .ticket-flotante-wrap.minimizado .ticket-flotante-body {
-            display: none;
-        }
+        .ticket-flotante-wrap.oculto { display: none; }
+        .ticket-flotante-wrap.minimizado { width: 280px; max-height: none; overflow: hidden; }
+        .ticket-flotante-wrap.minimizado .ticket-flotante-body { display: none; }
 
         .ticket-flotante-wrap.maximizado {
             top: 58px !important;
@@ -160,13 +149,8 @@
             flex-shrink: 0;
         }
 
-        .ticket-flotante-wrap.minimizado .ticket-flotante-header {
-            border-radius: var(--radius-card);
-        }
-
-        .ticket-flotante-header:active {
-            cursor: grabbing;
-        }
+        .ticket-flotante-wrap.minimizado .ticket-flotante-header { border-radius: var(--radius-card); }
+        .ticket-flotante-header:active { cursor: grabbing; }
 
         .ticket-flotante-header h3 {
             margin: 0;
@@ -197,9 +181,7 @@
             cursor: pointer;
         }
 
-        .btn-flotante-mini:hover {
-            background: rgba(255, 255, 255, 0.28);
-        }
+        .btn-flotante-mini:hover { background: rgba(255, 255, 255, 0.28); }
 
         .btn-burbuja-ticket {
             position: fixed;
@@ -221,15 +203,10 @@
         }
 
         @media (max-width: 899px) {
-            .btn-burbuja-ticket {
-                bottom: 62px;
-                right: 12px;
-            }
+            .btn-burbuja-ticket { bottom: 62px; right: 12px; }
         }
 
-        .btn-burbuja-ticket.visible {
-            display: inline-flex;
-        }
+        .btn-burbuja-ticket.visible { display: inline-flex; }
 
         .app-shell {
             display: flex;
@@ -250,9 +227,7 @@
             z-index: 9995;
         }
 
-        .sidebar.collapsed {
-            margin-left: -224px;
-        }
+        .sidebar.collapsed { margin-left: -224px; }
 
         .sidebar-brand {
             height: 52px;
@@ -269,11 +244,7 @@
             letter-spacing: 0.3px;
         }
 
-        .sidebar-brand-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .sidebar-brand-left { display: flex; align-items: center; gap: 8px; }
 
         .sidebar-close-mobile {
             display: none;
@@ -322,16 +293,8 @@
             transition: background 0.12s ease, color 0.12s ease;
         }
 
-        .drawer-nav-btn:hover {
-            background: var(--sidebar-hover);
-            color: #FFFFFF;
-        }
-
-        .drawer-nav-btn.active {
-            background: var(--primary);
-            color: #FFFFFF;
-            font-weight: 600;
-        }
+        .drawer-nav-btn:hover { background: var(--sidebar-hover); color: #FFFFFF; }
+        .drawer-nav-btn.active { background: var(--primary); color: #FFFFFF; font-weight: 600; }
 
         .drawer-shortcuts {
             background: rgba(255, 255, 255, 0.04);
@@ -368,15 +331,9 @@
                 transform: translateX(-100%);
                 margin-left: 0 !important;
             }
-            .sidebar.abierto-mobile {
-                transform: translateX(0);
-            }
-            .sidebar-close-mobile {
-                display: inline-block;
-            }
-            #drawerBackdrop.abierto {
-                display: block;
-            }
+            .sidebar.abierto-mobile { transform: translateX(0); }
+            .sidebar-close-mobile { display: inline-block; }
+            #drawerBackdrop.abierto { display: block; }
         }
 
         .main-column {
@@ -499,16 +456,9 @@
         .win-top-btn-danger { background: var(--danger); border-color: #EF4444; color: #FFFFFF; }
         .win-top-btn-danger:hover { background: var(--danger-dark); }
 
-        #indicadorUsuarioAuth {
-            color: #E2E8F0 !important;
-        }
+        #indicadorUsuarioAuth { color: #E2E8F0 !important; }
 
-        h2, h3 {
-            color: var(--text);
-            margin: 0 0 12px 0;
-            font-weight: 700;
-        }
-
+        h2, h3 { color: var(--text); margin: 0 0 12px 0; font-weight: 700; }
         h3 { font-size: 0.94rem; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -536,7 +486,6 @@
 
         .subbloque-peligro {
             margin-top: 14px;
-            padding-top: 12px;
             border-top: 1px solid #E2E8F0;
             background: #FFFBFB;
             border: 1px solid #FECACA;
@@ -700,7 +649,7 @@
         .btn-danger-solido { background-color: var(--danger); border-color: var(--danger-dark); color: #FFFFFF; }
         .btn-danger-solido:hover { background-color: var(--danger-dark); }
 
-        .btn-secundario-suave { background-color: var(--subtle-bg); border: 1px solid var(--border-strong); color: #1E293B; }
+        .btn-secundario-suave { background-color: var(--subtle-bg); border: 1px solid var(--border-strong); color: #1E40AF; }
         .btn-secundario-suave:hover { background-color: #E2E8F0; }
 
         .btn-sell, .btn-sell-box, .btn-edit, .btn-danger {
@@ -991,6 +940,8 @@
             #ticketFlotanteWrap, #btnBurbujaTicket,
             #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
 
+            html.imprimiendo-termica,
+            html.imprimiendo-termica body,
             body.modo-impresion-termica {
                 page: termica;
                 margin: 0 !important;
@@ -999,6 +950,7 @@
                 width: auto !important;
                 height: auto !important;
                 min-height: 0 !important;
+                max-height: none !important;
                 overflow: visible !important;
             }
 
@@ -1018,8 +970,10 @@
                 height: auto !important;
                 min-height: 0 !important;
                 overflow: visible !important;
-                break-inside: auto !important;
-                page-break-inside: auto !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                break-after: avoid-page !important;
+                page-break-after: avoid !important;
             }
 
             body.modo-impresion-termica #ticketContenidoItems > div {
@@ -1054,11 +1008,18 @@
     </style>
     <style id="estiloTicketDinamico">
         @page termica { size: 80mm auto; margin: 3mm; }
-        body.modo-impresion-termica #ticketImpresion {
-            width: var(--ticket-ancho-util, 74mm) !important;
-            max-width: var(--ticket-ancho-util, 74mm) !important;
-            font-size: var(--ticket-font-size, 12px) !important;
-            line-height: var(--ticket-line-height, 1.2) !important;
+        @media print {
+            html.imprimiendo-termica, html.imprimiendo-termica body {
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+            body.modo-impresion-termica #ticketImpresion {
+                width: var(--ticket-ancho-util, 74mm) !important;
+                max-width: var(--ticket-ancho-util, 74mm) !important;
+                font-size: var(--ticket-font-size, 12px) !important;
+                line-height: var(--ticket-line-height, 1.2) !important;
+            }
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
@@ -1626,7 +1587,7 @@
                 </div>
 
                 <div class="form-section">
-                    <h3 class="tarjeta-titulo-izq">⚠️ Próximos a Vencer (&le; 90 días)</h3>
+                    <h3 class="tarjeta-titulo-izq">⚠️ Próximos a Vencer (menos de o igual a 90 días)</h3>
                     <div class="tabla-scroll">
                         <table id="tablaProximosVencer">
                             <thead>
@@ -1642,7 +1603,7 @@
                 <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
                     <div class="form-section col" style="margin-bottom: 0; min-width: 0;">
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #EEF2F6; flex-wrap: wrap;">
-                            <h3 style="margin:0; font-size: 0.92rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
+                            <h3 style="margin:0; font-size: 0.92rem;">❌ Agotados o Stock Bajo (menos de o igual a 2)</h3>
                             <button type="button" class="btn" style="background-color: #334155; border-color:#1E293B; padding: 5px 10px; font-size: 0.74rem;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
                         </div>
                         <div class="tabla-scroll">
@@ -1670,7 +1631,7 @@
 
                 <div class="form-section">
                     <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
-                        <h3 style="margin:0; font-size: 0.92rem;">🏷️ Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.8rem;">▼</span></h3>
+                        <h3 style="margin:0; font-size: 0.92rem;">🏷️ Ofertas Flash (Próximos a Vencer menos de o igual a 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.8rem;">▼</span></h3>
                         <button type="button" class="btn btn-secundario-suave" style="padding: 5px 11px; font-size: 0.76rem;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
                     </div>
                     <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 10px; border-top: 1px solid #EEF2F6; padding-top: 10px;">
@@ -1974,11 +1935,18 @@
         if (styleEl) {
             styleEl.textContent = `
                 @page termica { size: ${cfg.anchoMm}mm auto; margin: ${cfg.margenMm}mm; }
-                body.modo-impresion-termica #ticketImpresion {
-                    width: ${anchoUtil}mm !important;
-                    max-width: ${anchoUtil}mm !important;
-                    font-size: ${cfg.fontSizePx}px !important;
-                    line-height: ${cfg.lineHeight} !important;
+                @media print {
+                    html.imprimiendo-termica, html.imprimiendo-termica body {
+                        height: auto !important;
+                        min-height: 0 !important;
+                        overflow: visible !important;
+                    }
+                    body.modo-impresion-termica #ticketImpresion {
+                        width: ${anchoUtil}mm !important;
+                        max-width: ${anchoUtil}mm !important;
+                        font-size: ${cfg.fontSizePx}px !important;
+                        line-height: ${cfg.lineHeight} !important;
+                    }
                 }
             `;
         }
@@ -1989,6 +1957,7 @@
     window.aplicarConfigTicketTermico();
 
     function limpiarModoImpresion() {
+        document.documentElement.classList.remove('imprimiendo-termica');
         document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta', 'modo-impresion-pdf');
         document.documentElement.style.overflow = '';
         document.documentElement.style.height = '';
@@ -3823,6 +3792,7 @@
 
             if (tipoImpresion === 'termica') window.aplicarConfigTicketTermico();
             limpiarModoImpresion();
+            if (tipoImpresion === 'termica') document.documentElement.classList.add('imprimiendo-termica');
             document.body.classList.add(tipoImpresion === 'termica' ? 'modo-impresion-termica' : 'modo-impresion-carta');
             seleccionarClienteEnVenta("");
 
@@ -3890,7 +3860,7 @@
         document.getElementById('iconoFlechaOfertas').innerText = '▲';
         if (!ofertas.length) {
             document.getElementById('resultadoOfertasContainer').style.display = 'none';
-            return alert(`No hay productos próximos a vencer (<= 60 días) en "${sucursalReporteFiltro}".`);
+            return alert(`No hay productos próximos a vencer (menos de o igual a 60 días) en "${sucursalReporteFiltro}".`);
         }
         let html = `<strong>🔥 OFERTAS FLASH (${sucursalReporteFiltro}):</strong><br><br>`;
         let wa = `🔥 *OFERTAS FLASH - ${sucursalReporteFiltro}* 🔥\n\n`;
