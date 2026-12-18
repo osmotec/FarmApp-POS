@@ -970,10 +970,19 @@
                 height: auto !important;
                 min-height: 0 !important;
                 overflow: visible !important;
+                overflow-wrap: anywhere !important;
+                word-break: break-word !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
                 break-after: avoid-page !important;
                 page-break-after: avoid !important;
+            }
+
+            body.modo-impresion-termica #ticketImpresion * {
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+                overflow-wrap: anywhere !important;
+                word-break: break-word !important;
             }
 
             body.modo-impresion-termica #ticketContenidoItems > div {
@@ -1028,26 +1037,26 @@
 <body>
 
 <div id="ticketImpresion">
-    <div style="text-align: center; font-weight: bold; font-size: 15px;" class="empresa-nombre">FARMAPP POS PRO</div>
-    <div style="text-align: center; font-size: 11px;" id="ticketSucursalNombre">FarmApp POS Pro - Principal</div>
-    <div style="text-align: center; font-size: 11px;" class="empresa-nit-linea">NIT: 53050290</div>
-    <div style="text-align: center; font-size: 11px;" class="empresa-direccion">Calle 15 de Septiembre, frente al triángulo</div>
-    <div style="text-align: center; font-size: 11px;" class="empresa-ciudad">Los Amates, Izabal</div>
-    <div style="text-align: center; font-size: 11px;" class="empresa-wa-linea">WhatsApp: 3565 0881</div>
-    <hr style="border: 0; border-top: 1px dashed #000; margin: 5px 0;">
-    <div style="font-size: 11px;">Ticket de Venta</div>
-    <div style="font-size: 11px;" id="ticketFechaHora"></div>
-    <div style="font-size: 11px; margin-top: 3px;"><strong>Cliente:</strong> <span id="ticketClienteNombre">Consumidor Final</span></div>
-    <div style="font-size: 11px;"><strong>NIT:</strong> <span id="ticketClienteNit">CF</span></div>
-    <hr style="border: 0; border-top: 1px dashed #000; margin: 5px 0;">
+    <div style="text-align: center; font-weight: bold; font-size: 1.18em;" class="empresa-nombre">FARMAPP POS PRO</div>
+    <div style="text-align: center; font-size: 0.9em;" id="ticketSucursalNombre">FarmApp POS Pro - Principal</div>
+    <div style="text-align: center; font-size: 0.9em;" class="empresa-nit-linea">NIT: 53050290</div>
+    <div style="text-align: center; font-size: 0.9em;" class="empresa-direccion">Calle 15 de Septiembre, frente al triángulo</div>
+    <div style="text-align: center; font-size: 0.9em;" class="empresa-ciudad">Los Amates, Izabal</div>
+    <div style="text-align: center; font-size: 0.9em;" class="empresa-wa-linea">WhatsApp: 3565 0881</div>
+    <hr style="border: 0; border-top: 1px dashed #000; margin: 4px 0;">
+    <div style="font-size: 0.9em;">Ticket de Venta</div>
+    <div style="font-size: 0.9em;" id="ticketFechaHora"></div>
+    <div style="font-size: 0.9em; margin-top: 2px;"><strong>Cliente:</strong> <span id="ticketClienteNombre">Consumidor Final</span></div>
+    <div style="font-size: 0.9em;"><strong>NIT:</strong> <span id="ticketClienteNit">CF</span></div>
+    <hr style="border: 0; border-top: 1px dashed #000; margin: 4px 0;">
     <div id="ticketContenidoItems"></div>
-    <hr style="border: 0; border-top: 1px dashed #000; margin: 5px 0;">
-    <div style="font-weight: bold; font-size: 13px;" id="ticketTotalTexto"></div>
+    <hr style="border: 0; border-top: 1px dashed #000; margin: 4px 0;">
+    <div style="font-weight: bold; font-size: 1.1em;" id="ticketTotalTexto"></div>
     <div id="ticketEfectivoTexto"></div>
     <div id="ticketVueltoTexto"></div>
-    <hr style="border: 0; border-top: 1px dashed #000; margin: 5px 0;">
-    <div style="text-align: center; font-size: 11px; margin-top: 5px;">¡Gracias por su preferencia!</div>
-    <div style="text-align: center; font-size: 10px;">¡Su salud en buenas manos! 💊</div>
+    <hr style="border: 0; border-top: 1px dashed #000; margin: 4px 0;">
+    <div style="text-align: center; font-size: 0.92em; margin-top: 4px;">¡Gracias por su preferencia!</div>
+    <div style="text-align: center; font-size: 0.85em;">¡Su salud en buenas manos! 💊</div>
 </div>
 
 <div id="facturaCartaImpresion">
@@ -1703,7 +1712,7 @@
                         </div>
                         <div class="form-group col" style="margin-bottom: 0;">
                             <label for="cfgTicketFontSize">Tamaño de letra: <strong id="cfgTicketFontValor">12px</strong></label>
-                            <input type="range" id="cfgTicketFontSize" min="9" max="16" step="1" value="12" oninput="aplicarConfigTicketTermico({ fontSizePx: this.value })">
+                            <input type="range" id="cfgTicketFontSize" min="8" max="16" step="0.5" value="12" oninput="aplicarConfigTicketTermico({ fontSizePx: this.value })">
                         </div>
                         <div class="form-group col" style="margin-bottom: 0; max-width: 140px;">
                             <label for="cfgTicketMargen">Margen (mm):</label>
@@ -1882,7 +1891,7 @@
     const CLAVE_CONFIG_TICKET = "farmapp_ticket_termico_cfg_v1";
     const PERFILES_TICKET_TERMICO = {
         "80mm": { anchoMm: 80, margenMm: 3, fontSizePx: 12, lineHeight: 1.2 },
-        "58mm": { anchoMm: 58, margenMm: 3, fontSizePx: 10, lineHeight: 1.18 }
+        "58mm": { anchoMm: 58, margenMm: 1.5, fontSizePx: 9.5, lineHeight: 1.18 }
     };
 
     function leerConfigTicketTermico() {
@@ -1890,7 +1899,7 @@
             const raw = JSON.parse(localStorage.getItem(CLAVE_CONFIG_TICKET) || "null");
             const formato = raw?.formato === "58mm" ? "58mm" : "80mm";
             const base = PERFILES_TICKET_TERMICO[formato];
-            const margenMm = Math.max(0, Math.min(8, Number(raw?.margenMm ?? base.margenMm) || base.margenMm));
+            const margenMm = Math.max(0, Math.min(8, Number(raw?.margenMm ?? base.margenMm)));
             const fontSizePx = Math.max(8, Math.min(18, Number(raw?.fontSizePx ?? base.fontSizePx) || base.fontSizePx));
             const lineHeight = Math.max(1.0, Math.min(1.8, Number(raw?.lineHeight ?? base.lineHeight) || base.lineHeight));
             return { formato, anchoMm: base.anchoMm, margenMm, fontSizePx, lineHeight };
@@ -1923,10 +1932,14 @@
         };
         if (parcial.formato && parcial.formato !== actual.formato && parcial.fontSizePx === undefined) {
             cfg.fontSizePx = base.fontSizePx;
+            if (parcial.margenMm === undefined) cfg.margenMm = base.margenMm;
         }
         try { localStorage.setItem(CLAVE_CONFIG_TICKET, JSON.stringify(cfg)); } catch (e) {}
 
-        const anchoUtil = Math.max(40, cfg.anchoMm - (cfg.margenMm * 2));
+        const anchoUtil = formato === "58mm"
+            ? Math.max(44, Math.min(54, cfg.anchoMm - (cfg.margenMm * 2) - 1.5))
+            : Math.max(60, cfg.anchoMm - (cfg.margenMm * 2));
+
         document.documentElement.style.setProperty("--ticket-ancho-util", `${anchoUtil}mm`);
         document.documentElement.style.setProperty("--ticket-font-size", `${cfg.fontSizePx}px`);
         document.documentElement.style.setProperty("--ticket-line-height", String(cfg.lineHeight));
@@ -3751,7 +3764,7 @@
             const tipoTxt = esCaja ? 'caja(s)' : 'u.';
             const extraTxt = esCaja ? ` (${unid} u.)` : '';
 
-            htmlTicket += `<div style="margin-bottom:4px;"><div><strong>${item.nombre}</strong> [${item.presentacionVenta}]</div><div style="display:flex;justify-content:space-between;"><span>${item.cantidadReq} ${tipoTxt}${extraTxt} x Q${item.precio.toFixed(2)}</span><span>Q${sub.toFixed(2)}</span></div></div>`;
+            htmlTicket += `<div style="margin-bottom:4px;overflow-wrap:anywhere;word-break:break-word;"><div><strong>${item.nombre}</strong> [${item.presentacionVenta}]</div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px;"><span style="flex:1 1 auto;min-width:0;">${item.cantidadReq} ${tipoTxt}${extraTxt} x Q${item.precio.toFixed(2)}</span><span style="flex:0 0 auto;white-space:nowrap;text-align:right;">Q${sub.toFixed(2)}</span></div></div>`;
             htmlCarta += `<tr><td style="padding:6px;border:1px solid #ddd;"><strong>${item.nombre}</strong> (${item.presentacionVenta})</td><td style="padding:6px;border:1px solid #ddd;text-align:center;">${item.cantidadReq} ${tipoTxt}${extraTxt}</td><td style="padding:6px;border:1px solid #ddd;text-align:right;">Q${item.precio.toFixed(2)}</td><td style="padding:6px;border:1px solid #ddd;text-align:right;">Q${sub.toFixed(2)}</td></tr>`;
             resumenProd.push(`${item.nombre} (${item.cantidadReq} ${tipoTxt}${extraTxt})`);
             detalleItems.push({ nombre: item.nombre, presentacion: item.presentacionVenta, cantidad: item.cantidadReq, unidades: unid, subtotal: sub, ganancia: gan });
