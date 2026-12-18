@@ -40,6 +40,11 @@
 
         * { box-sizing: border-box; }
 
+        html, body, .app-shell, .main-column {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
             background-color: var(--app-bg);
@@ -69,6 +74,7 @@
             max-width: 980px;
             margin: 0 auto;
             width: 100%;
+            min-width: 0;
         }
 
         .pos-layout-grid {
@@ -512,6 +518,8 @@
             padding: 16px 18px;
             border-radius: var(--radius-card);
             margin-bottom: 14px;
+            max-width: 100%;
+            min-width: 0;
         }
 
         .tarjeta-titulo-izq {
@@ -654,10 +662,6 @@
         .row { display: flex; gap: 12px; }
         .col { flex: 1; min-width: 0; }
 
-        @media (max-width: 640px) {
-            .row { flex-direction: column; gap: 8px; }
-        }
-
         .btn {
             background-color: var(--primary);
             color: #FFFFFF;
@@ -759,16 +763,33 @@
         }
 
         .tabla-scroll {
+            width: 100%;
+            max-width: 100%;
             max-height: 260px;
             overflow-y: auto;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-ctrl);
             margin-top: 10px;
             background: var(--card-bg);
         }
 
-        table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-        th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            table-layout: fixed;
+        }
+
+        th, td {
+            padding: 7px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            vertical-align: top;
+        }
 
         th {
             background-color: var(--subtle-bg);
@@ -784,6 +805,35 @@
         }
 
         tbody tr:hover { background-color: #F8FAFC; }
+
+        @media (max-width: 640px) {
+            .row { flex-direction: column; gap: 8px; }
+
+            .row > .col,
+            .row > .form-section.col {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .form-section {
+                padding: 12px 10px;
+            }
+
+            table {
+                font-size: 0.74rem;
+            }
+
+            th, td {
+                padding: 6px 5px;
+            }
+
+            #tablaAgotados th:last-child,
+            #tablaAgotados td:last-child {
+                width: 44px;
+                text-align: center;
+            }
+        }
 
         .badge-ok, .badge-warning, .badge-danger {
             padding: 2px 7px;
@@ -805,6 +855,8 @@
             border-radius: var(--radius-card);
             margin-bottom: 12px;
             font-size: 0.8rem;
+            max-width: 100%;
+            min-width: 0;
         }
 
         .status-bar-bottom {
@@ -1550,7 +1602,7 @@
                 </div>
 
                 <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
-                    <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                    <div class="form-section col" style="margin-bottom: 0; min-width: 0;">
                         <h3 class="tarjeta-titulo-izq">📅 Ventas y Ganancias por Día</h3>
                         <div class="tabla-scroll">
                             <table id="tablaVentasPorDia">
@@ -1564,7 +1616,7 @@
                         </div>
                     </div>
 
-                    <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                    <div class="form-section col" style="margin-bottom: 0; min-width: 0;">
                         <h3 class="tarjeta-titulo-izq">📆 Ventas y Ganancias por Mes</h3>
                         <div class="tabla-scroll">
                             <table id="tablaVentasPorMes">
@@ -1594,7 +1646,7 @@
                 </div>
 
                 <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
-                    <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                    <div class="form-section col" style="margin-bottom: 0; min-width: 0;">
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #EEF2F6; flex-wrap: wrap;">
                             <h3 style="margin:0; font-size: 0.92rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
                             <button type="button" class="btn" style="background-color: #334155; border-color:#1E293B; padding: 5px 10px; font-size: 0.74rem;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
@@ -1609,7 +1661,7 @@
                         </div>
                     </div>
 
-                    <div class="form-section col" style="margin-bottom: 0; min-width: 280px;">
+                    <div class="form-section col" style="margin-bottom: 0; min-width: 0;">
                         <h3 class="tarjeta-titulo-izq" style="font-size: 0.92rem;">🔥 Productos Más Vendidos</h3>
                         <div class="tabla-scroll">
                             <table id="tablaMasVendidos">
