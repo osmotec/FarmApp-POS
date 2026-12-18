@@ -941,28 +941,20 @@
             #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
 
             html, body,
-            body.modo-impresion-carta {
+            html.imprimiendo-termica, html.imprimiendo-termica body,
+            body.modo-impresion-termica, body.modo-impresion-carta {
                 height: auto !important;
                 min-height: 0 !important;
                 max-height: none !important;
                 overflow: visible !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
-            }
-
-            html.imprimiendo-termica,
-            html.imprimiendo-termica body,
-            body.modo-impresion-termica {
-                page: termica;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #FFFFFF !important;
-                width: auto !important;
-                height: auto !important;
-                min-height: 0 !important;
-                max-height: none !important;
-                overflow: visible !important;
+            }
+
+            html.imprimiendo-termica,
+            body.modo-impresion-termica {
+                page: termica;
             }
 
             body.modo-impresion-termica #ticketImpresion {
@@ -978,18 +970,16 @@
                 font-weight: 900 !important;
                 line-height: var(--ticket-line-height, 1.2) !important;
                 color: #000000 !important;
-                height: auto !important;
-                min-height: 0 !important;
-                overflow: visible !important;
                 overflow-wrap: anywhere !important;
                 word-break: break-word !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
-                break-after: avoid-page !important;
+                break-after: avoid !important;
                 page-break-after: avoid !important;
             }
 
-            body.modo-impresion-termica #ticketImpresion * {
+            body.modo-impresion-termica #ticketImpresion *,
+            body.modo-impresion-carta #facturaCartaImpresion * {
                 max-width: 100% !important;
                 box-sizing: border-box !important;
                 overflow-wrap: anywhere !important;
@@ -1001,29 +991,30 @@
                 page-break-inside: avoid !important;
             }
 
+            body.modo-impresion-termica #ticketImpresion > *:last-child,
+            body.modo-impresion-carta #facturaCartaImpresion > *:last-child {
+                margin-bottom: 0 !important;
+                padding-bottom: 0 !important;
+            }
+
             body.modo-impresion-carta #facturaCartaImpresion {
                 display: block !important;
                 position: static !important;
-                width: 19.6cm !important;
-                max-width: 19.6cm !important;
-                max-height: 25.8cm !important;
+                width: 19.4cm !important;
+                max-width: 19.4cm !important;
+                max-height: 25.2cm !important;
                 margin: 0 auto !important;
-                padding: 0.25cm 0.35cm !important;
+                padding: 0.2cm 0.3cm !important;
                 box-sizing: border-box !important;
                 font-family: Arial, Helvetica, sans-serif !important;
-                font-size: 10.5px !important;
-                line-height: 1.28 !important;
+                font-size: 10px !important;
+                line-height: 1.24 !important;
                 color: #000000 !important;
                 background: #ffffff !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
                 break-after: avoid !important;
                 page-break-after: avoid !important;
-            }
-
-            body.modo-impresion-carta #facturaCartaImpresion > *:last-child {
-                margin-bottom: 0 !important;
-                padding-bottom: 0 !important;
             }
 
             body.modo-impresion-pdf #reportePdfImpresion {
@@ -1997,8 +1988,10 @@
         document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta', 'modo-impresion-pdf');
         document.documentElement.style.overflow = '';
         document.documentElement.style.height = '';
+        document.documentElement.style.minHeight = '';
         document.body.style.overflow = '';
         document.body.style.height = '';
+        document.body.style.minHeight = '';
     }
 
     window.addEventListener('afterprint', () => {
@@ -3830,6 +3823,8 @@
             limpiarModoImpresion();
             if (tipoImpresion === 'termica') document.documentElement.classList.add('imprimiendo-termica');
             document.body.classList.add(tipoImpresion === 'termica' ? 'modo-impresion-termica' : 'modo-impresion-carta');
+            document.documentElement.style.minHeight = '0';
+            document.body.style.minHeight = '0';
             seleccionarClienteEnVenta("");
 
             setTimeout(() => {
@@ -4427,7 +4422,17 @@
     };
 
     if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                .then((reg) => reg.update())
+                .catch(() => {});
+        });
+        let recargandoPorSw = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (recargandoPorSw) return;
+            recargandoPorSw = true;
+            window.location.reload();
+        });
     }
 </script>
 </body>
