@@ -36,6 +36,9 @@
             --muted: #64748B;
             --radius-card: 8px;
             --radius-ctrl: 6px;
+            --ticket-ancho-util: 74mm;
+            --ticket-font-size: 12px;
+            --ticket-line-height: 1.2;
         }
 
         * { box-sizing: border-box; }
@@ -631,7 +634,7 @@
             color: #334155;
         }
 
-        input:not([type="file"]), select {
+        input:not([type="file"]):not([type="range"]), select {
             width: 100%;
             height: 36px;
             padding: 0 10px;
@@ -641,6 +644,13 @@
             background: var(--card-bg);
             color: var(--text);
             font-family: inherit;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 28px;
+            accent-color: var(--primary);
+            cursor: pointer;
         }
 
         input[type="file"] {
@@ -1023,6 +1033,7 @@
         #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none; }
 
         @page { size: 21.5cm 27.9cm portrait; margin: 0.8cm; }
+        @page termica { size: 80mm auto; margin: 3mm; }
 
         @media print {
             .pasti-mascota-animada { animation: none !important; transform: none !important; }
@@ -1030,16 +1041,49 @@
             #ticketFlotanteWrap, #btnBurbujaTicket,
             #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
 
+            body.modo-impresion-termica {
+                page: termica;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #FFFFFF !important;
+                width: var(--ticket-ancho-util, 74mm) !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+
+            html:has(body.modo-impresion-termica) {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: var(--ticket-ancho-util, 74mm) !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+
             body.modo-impresion-termica #ticketImpresion {
                 display: block !important;
                 position: static !important;
-                width: 76mm !important;
+                width: var(--ticket-ancho-util, 74mm) !important;
+                max-width: var(--ticket-ancho-util, 74mm) !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-sizing: border-box !important;
                 font-family: 'Courier New', Courier, monospace !important;
-                font-size: 13px !important;
+                font-size: var(--ticket-font-size, 12px) !important;
                 font-weight: 900 !important;
-                line-height: 1.2 !important;
+                line-height: var(--ticket-line-height, 1.2) !important;
                 color: #000000 !important;
-                padding: 2mm !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+
+            body.modo-impresion-termica #ticketImpresion > *,
+            body.modo-impresion-termica #ticketContenidoItems > div {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
 
             body.modo-impresion-carta #facturaCartaImpresion {
@@ -1065,6 +1109,19 @@
                 padding: 10px !important;
                 background: white !important;
             }
+        }
+    </style>
+    <style id="estiloTicketDinamico">
+        @page termica { size: 80mm auto; margin: 3mm; }
+        body.modo-impresion-termica #ticketImpresion {
+            width: var(--ticket-ancho-util, 74mm) !important;
+            max-width: var(--ticket-ancho-util, 74mm) !important;
+            font-size: var(--ticket-font-size, 12px) !important;
+            line-height: var(--ticket-line-height, 1.2) !important;
+        }
+        body.modo-impresion-termica,
+        html:has(body.modo-impresion-termica) {
+            width: var(--ticket-ancho-util, 74mm) !important;
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
@@ -1737,6 +1794,27 @@
                 </div>
 
                 <div class="form-section">
+                    <h3 class="tarjeta-titulo-izq">🧾 Ticket Térmico (80 mm / 58 mm)</h3>
+                    <div class="row" style="align-items: flex-end;">
+                        <div class="form-group col" style="margin-bottom: 0;">
+                            <label for="cfgTicketFormato">Ancho de rollo:</label>
+                            <select id="cfgTicketFormato" onchange="aplicarConfigTicketTermico({ formato: this.value })">
+                                <option value="80mm">80 mm (estándar)</option>
+                                <option value="58mm">58 mm (compacto)</option>
+                            </select>
+                        </div>
+                        <div class="form-group col" style="margin-bottom: 0;">
+                            <label for="cfgTicketFontSize">Tamaño de letra: <strong id="cfgTicketFontValor">12px</strong></label>
+                            <input type="range" id="cfgTicketFontSize" min="9" max="16" step="1" value="12" oninput="aplicarConfigTicketTermico({ fontSizePx: this.value })">
+                        </div>
+                        <div class="form-group col" style="margin-bottom: 0; max-width: 140px;">
+                            <label for="cfgTicketMargen">Margen (mm):</label>
+                            <input type="number" id="cfgTicketMargen" min="0" max="8" step="0.5" value="3" onchange="aplicarConfigTicketTermico({ margenMm: this.value })">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
                     <h3 class="tarjeta-titulo-izq">🧹 Eliminar Historial de Reportes Anual</h3>
                     <div class="row">
                         <div class="form-group col">
@@ -1902,6 +1980,80 @@
         ciudad: "Los Amates, Izabal",
         whatsapp: "3565 0881"
     };
+
+    const CLAVE_CONFIG_TICKET = "farmapp_ticket_termico_cfg_v1";
+    const PERFILES_TICKET_TERMICO = {
+        "80mm": { anchoMm: 80, margenMm: 3, fontSizePx: 12, lineHeight: 1.2 },
+        "58mm": { anchoMm: 58, margenMm: 3, fontSizePx: 10, lineHeight: 1.18 }
+    };
+
+    function leerConfigTicketTermico() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(CLAVE_CONFIG_TICKET) || "null");
+            const formato = raw?.formato === "58mm" ? "58mm" : "80mm";
+            const base = PERFILES_TICKET_TERMICO[formato];
+            const margenMm = Math.max(0, Math.min(8, Number(raw?.margenMm ?? base.margenMm) || base.margenMm));
+            const fontSizePx = Math.max(8, Math.min(18, Number(raw?.fontSizePx ?? base.fontSizePx) || base.fontSizePx));
+            const lineHeight = Math.max(1.0, Math.min(1.8, Number(raw?.lineHeight ?? base.lineHeight) || base.lineHeight));
+            return { formato, anchoMm: base.anchoMm, margenMm, fontSizePx, lineHeight };
+        } catch (e) {
+            return { formato: "80mm", ...PERFILES_TICKET_TERMICO["80mm"] };
+        }
+    }
+
+    function sincronizarControlesTicketUI(cfg = leerConfigTicketTermico()) {
+        const selFmt = document.getElementById("cfgTicketFormato");
+        const inpFont = document.getElementById("cfgTicketFontSize");
+        const inpMargen = document.getElementById("cfgTicketMargen");
+        const lblVal = document.getElementById("cfgTicketFontValor");
+        if (selFmt) selFmt.value = cfg.formato;
+        if (inpFont) inpFont.value = String(cfg.fontSizePx);
+        if (inpMargen) inpMargen.value = String(cfg.margenMm);
+        if (lblVal) lblVal.textContent = `${cfg.fontSizePx}px`;
+    }
+
+    window.aplicarConfigTicketTermico = function(parcial = {}) {
+        const actual = leerConfigTicketTermico();
+        const formato = parcial.formato === "58mm" || parcial.formato === "80mm" ? parcial.formato : actual.formato;
+        const base = PERFILES_TICKET_TERMICO[formato];
+        const cfg = {
+            formato,
+            anchoMm: base.anchoMm,
+            margenMm: parcial.margenMm !== undefined ? Math.max(0, Math.min(8, Number(parcial.margenMm) || 0)) : actual.margenMm,
+            fontSizePx: parcial.fontSizePx !== undefined ? Math.max(8, Math.min(18, Number(parcial.fontSizePx) || 12)) : actual.fontSizePx,
+            lineHeight: parcial.lineHeight !== undefined ? Math.max(1.0, Math.min(1.8, Number(parcial.lineHeight) || 1.2)) : actual.lineHeight
+        };
+        if (parcial.formato && parcial.formato !== actual.formato && parcial.fontSizePx === undefined) {
+            cfg.fontSizePx = base.fontSizePx;
+        }
+        try { localStorage.setItem(CLAVE_CONFIG_TICKET, JSON.stringify(cfg)); } catch (e) {}
+
+        const anchoUtil = Math.max(40, cfg.anchoMm - (cfg.margenMm * 2));
+        document.documentElement.style.setProperty("--ticket-ancho-util", `${anchoUtil}mm`);
+        document.documentElement.style.setProperty("--ticket-font-size", `${cfg.fontSizePx}px`);
+        document.documentElement.style.setProperty("--ticket-line-height", String(cfg.lineHeight));
+
+        const styleEl = document.getElementById("estiloTicketDinamico");
+        if (styleEl) {
+            styleEl.textContent = `
+                @page termica { size: ${cfg.anchoMm}mm auto; margin: ${cfg.margenMm}mm; }
+                body.modo-impresion-termica #ticketImpresion {
+                    width: ${anchoUtil}mm !important;
+                    max-width: ${anchoUtil}mm !important;
+                    font-size: ${cfg.fontSizePx}px !important;
+                    line-height: ${cfg.lineHeight} !important;
+                }
+                body.modo-impresion-termica,
+                html:has(body.modo-impresion-termica) {
+                    width: ${anchoUtil}mm !important;
+                }
+            `;
+        }
+        sincronizarControlesTicketUI(cfg);
+        return cfg;
+    };
+
+    window.aplicarConfigTicketTermico();
 
     (function aplicarDatosFarmaciaComprobantes() {
         document.querySelectorAll('.empresa-nombre').forEach(el => el.textContent = DATOS_FARMACIA.nombre);
@@ -3443,6 +3595,7 @@
             document.getElementById('btnTabConf')?.classList.add('active');
             document.getElementById('tab-configuracion')?.classList.add('active');
             inicializarControlesLimpiezaAnual();
+            sincronizarControlesTicketUI();
         }
     };
 
@@ -3722,6 +3875,7 @@
             document.getElementById('cartaEfectivoTexto').innerText = `Q${efectivo.toFixed(2)}`;
             document.getElementById('cartaVueltoTexto').innerText = `Q${(efectivo - total).toFixed(2)}`;
 
+            if (tipoImpresion === 'termica') window.aplicarConfigTicketTermico();
             document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta', 'modo-impresion-pdf');
             document.body.classList.add(tipoImpresion === 'termica' ? 'modo-impresion-termica' : 'modo-impresion-carta');
             seleccionarClienteEnVenta("");
@@ -4319,4 +4473,4 @@
     }
 </script>
 </body>
-    </html>
+</html>
