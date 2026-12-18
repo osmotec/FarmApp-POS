@@ -17,7 +17,6 @@
             --sidebar-hover: #183B5E;
             --sidebar-text: #E2E8F0;
             --topbar-bg: #154360;
-            --topbar-offset: 56px;
             --app-bg: #F1F5F9;
             --card-bg: #FFFFFF;
             --subtle-bg: #F8FAFC;
@@ -70,6 +69,7 @@
             .tab-content.active { padding: 14px 12px 76px 12px; }
         }
 
+        /* Contenedor centrado de ancho controlado para acabado profesional */
         .vista-centrada {
             max-width: 980px;
             margin: 0 auto;
@@ -77,8 +77,11 @@
             min-width: 0;
         }
 
-        .pos-layout-grid { display: block; }
+        .pos-layout-grid {
+            display: block;
+        }
 
+        /* Ventana flotante del Ticket de Venta */
         .ticket-flotante-wrap {
             position: fixed;
             right: 16px;
@@ -104,12 +107,22 @@
             }
         }
 
-        .ticket-flotante-wrap.oculto { display: none; }
-        .ticket-flotante-wrap.minimizado { width: 280px; max-height: none; overflow: hidden; }
-        .ticket-flotante-wrap.minimizado .ticket-flotante-body { display: none; }
+        .ticket-flotante-wrap.oculto {
+            display: none;
+        }
+
+        .ticket-flotante-wrap.minimizado {
+            width: 280px;
+            max-height: none;
+            overflow: hidden;
+        }
+
+        .ticket-flotante-wrap.minimizado .ticket-flotante-body {
+            display: none;
+        }
 
         .ticket-flotante-wrap.maximizado {
-            top: var(--topbar-offset, 58px) !important;
+            top: 58px !important;
             left: 12px !important;
             right: 12px !important;
             bottom: 58px !important;
@@ -125,7 +138,9 @@
             min-height: 0;
         }
 
-        .ticket-flotante-wrap.maximizado .ticket-flotante-body .tabla-scroll { max-height: 48vh !important; }
+        .ticket-flotante-wrap.maximizado .ticket-flotante-body .tabla-scroll {
+            max-height: 48vh !important;
+        }
 
         .ticket-flotante-header {
             display: flex;
@@ -142,8 +157,13 @@
             flex-shrink: 0;
         }
 
-        .ticket-flotante-wrap.minimizado .ticket-flotante-header { border-radius: var(--radius-card); }
-        .ticket-flotante-header:active { cursor: grabbing; }
+        .ticket-flotante-wrap.minimizado .ticket-flotante-header {
+            border-radius: var(--radius-card);
+        }
+
+        .ticket-flotante-header:active {
+            cursor: grabbing;
+        }
 
         .ticket-flotante-header h3 {
             margin: 0;
@@ -155,7 +175,12 @@
             text-overflow: ellipsis;
         }
 
-        .ticket-flotante-controles { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+        .ticket-flotante-controles {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
 
         .btn-flotante-mini {
             background: rgba(255, 255, 255, 0.14);
@@ -169,7 +194,9 @@
             cursor: pointer;
         }
 
-        .btn-flotante-mini:hover { background: rgba(255, 255, 255, 0.28); }
+        .btn-flotante-mini:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
 
         .btn-burbuja-ticket {
             position: fixed;
@@ -190,10 +217,23 @@
             gap: 6px;
         }
 
-        @media (max-width: 899px) { .btn-burbuja-ticket { bottom: 62px; right: 12px; } }
-        .btn-burbuja-ticket.visible { display: inline-flex; }
+        @media (max-width: 899px) {
+            .btn-burbuja-ticket {
+                bottom: 62px;
+                right: 12px;
+            }
+        }
 
-        .app-shell { display: flex; width: 100%; min-height: 100vh; background: var(--app-bg); }
+        .btn-burbuja-ticket.visible {
+            display: inline-flex;
+        }
+
+        .app-shell {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            background: var(--app-bg);
+        }
 
         .sidebar {
             width: 224px;
@@ -207,7 +247,9 @@
             z-index: 9995;
         }
 
-        .sidebar.collapsed { margin-left: -224px; }
+        .sidebar.collapsed {
+            margin-left: -224px;
+        }
 
         .sidebar-brand {
             height: 52px;
@@ -224,7 +266,11 @@
             letter-spacing: 0.3px;
         }
 
-        .sidebar-brand-left { display: flex; align-items: center; gap: 8px; }
+        .sidebar-brand-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
         .sidebar-close-mobile {
             display: none;
@@ -273,8 +319,16 @@
             transition: background 0.12s ease, color 0.12s ease;
         }
 
-        .drawer-nav-btn:hover { background: var(--sidebar-hover); color: #FFFFFF; }
-        .drawer-nav-btn.active { background: var(--primary); color: #FFFFFF; font-weight: 600; }
+        .drawer-nav-btn:hover {
+            background: var(--sidebar-hover);
+            color: #FFFFFF;
+        }
+
+        .drawer-nav-btn.active {
+            background: var(--primary);
+            color: #FFFFFF;
+            font-weight: 600;
+        }
 
         .drawer-shortcuts {
             background: rgba(255, 255, 255, 0.04);
@@ -311,9 +365,15 @@
                 transform: translateX(-100%);
                 margin-left: 0 !important;
             }
-            .sidebar.abierto-mobile { transform: translateX(0); }
-            .sidebar-close-mobile { display: inline-block; }
-            #drawerBackdrop.abierto { display: block; }
+            .sidebar.abierto-mobile {
+                transform: translateX(0);
+            }
+            .sidebar-close-mobile {
+                display: inline-block;
+            }
+            #drawerBackdrop.abierto {
+                display: block;
+            }
         }
 
         .main-column {
@@ -322,14 +382,11 @@
             display: flex;
             flex-direction: column;
             background: var(--app-bg);
-            padding-top: var(--topbar-offset, 56px);
         }
 
         .win-topbar {
-            position: fixed;
+            position: sticky;
             top: 0;
-            left: 0;
-            right: 0;
             z-index: 9980;
             min-height: 52px;
             height: auto;
@@ -342,14 +399,15 @@
             padding: 6px 16px;
             border-bottom: 1px solid #0E2F44;
             flex-wrap: wrap;
+            flex-shrink: 0;
         }
 
-        @media (min-width: 900px) {
-            .win-topbar { left: 224px; }
-            .sidebar.collapsed ~ .main-column .win-topbar { left: 0; }
+        .win-topbar-left, .win-topbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
-
-        .win-topbar-left, .win-topbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
         .btn-hamburguesa {
             width: 34px;
@@ -438,13 +496,21 @@
         .win-top-btn-danger { background: var(--danger); border-color: #EF4444; color: #FFFFFF; }
         .win-top-btn-danger:hover { background: var(--danger-dark); }
 
-        #indicadorUsuarioAuth { color: #E2E8F0 !important; }
+        #indicadorUsuarioAuth {
+            color: #E2E8F0 !important;
+        }
 
-        h2, h3 { color: var(--text); margin: 0 0 12px 0; font-weight: 700; }
+        h2, h3 {
+            color: var(--text);
+            margin: 0 0 12px 0;
+            font-weight: 700;
+        }
+
         h3 { font-size: 0.94rem; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
+        /* Tarjetas profesionales estilo panel moderno */
         .form-section {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -468,6 +534,7 @@
 
         .subbloque-peligro {
             margin-top: 14px;
+            padding-top: 12px;
             border-top: 1px solid #E2E8F0;
             background: #FFFBFB;
             border: 1px solid #FECACA;
@@ -475,7 +542,13 @@
             padding: 12px 14px;
         }
 
-        .acciones-fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .acciones-fila {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
 
         .caja-buscar-venta-destacada {
             background: var(--primary-light);
@@ -586,7 +659,7 @@
             box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
         }
 
-        .row { display: flex; gap: 12px; min-width: 0; }
+        .row { display: flex; gap: 12px; }
         .col { flex: 1; min-width: 0; }
 
         .btn {
@@ -609,17 +682,32 @@
             transition: background-color 0.12s ease;
         }
 
-        .btn-bloque { width: 100%; }
+        .btn-bloque {
+            width: 100%;
+        }
+
         .btn:hover { background-color: var(--primary-dark); }
         .btn:disabled { background-color: #94A3B8 !important; border-color: #64748B !important; cursor: not-allowed; }
         .btn-camera { background-color: #334155; border-color: #1E293B; margin-bottom: 10px; }
         .btn-camera:hover { background-color: #1E293B; }
 
-        .btn-danger-solido { background-color: var(--danger); border-color: var(--danger-dark); color: #FFFFFF; }
-        .btn-danger-solido:hover { background-color: var(--danger-dark); }
+        .btn-danger-solido {
+            background-color: var(--danger);
+            border-color: var(--danger-dark);
+            color: #FFFFFF;
+        }
+        .btn-danger-solido:hover {
+            background-color: var(--danger-dark);
+        }
 
-        .btn-secundario-suave { background-color: var(--subtle-bg); border: 1px solid var(--border-strong); color: #1E293B; }
-        .btn-secundario-suave:hover { background-color: #E2E8F0; }
+        .btn-secundario-suave {
+            background-color: var(--subtle-bg);
+            border: 1px solid var(--border-strong);
+            color: #1E293B;
+        }
+        .btn-secundario-suave:hover {
+            background-color: #E2E8F0;
+        }
 
         .btn-sell, .btn-sell-box, .btn-edit, .btn-danger {
             color: #FFFFFF;
@@ -720,15 +808,31 @@
 
         @media (max-width: 640px) {
             .row { flex-direction: column; gap: 8px; }
-            .row > .col, .row > .form-section.col {
+
+            .row > .col,
+            .row > .form-section.col {
                 width: 100% !important;
                 min-width: 0 !important;
                 max-width: 100% !important;
             }
-            .form-section { padding: 12px 10px; }
-            table { font-size: 0.73rem; table-layout: auto; }
-            th, td { padding: 6px 5px; }
-            #tablaAgotados th:last-child, #tablaAgotados td:last-child { width: 44px; text-align: center; }
+
+            .form-section {
+                padding: 12px 10px;
+            }
+
+            table {
+                font-size: 0.74rem;
+            }
+
+            th, td {
+                padding: 6px 5px;
+            }
+
+            #tablaAgotados th:last-child,
+            #tablaAgotados td:last-child {
+                width: 44px;
+                text-align: center;
+            }
         }
 
         .badge-ok, .badge-warning, .badge-danger {
@@ -775,12 +879,27 @@
         }
 
         @media (min-width: 900px) {
-            .status-bar-bottom { left: 224px; }
-            .sidebar.collapsed ~ .main-column .status-bar-bottom { left: 0; }
+            .status-bar-bottom {
+                left: 224px;
+            }
+            .sidebar.collapsed ~ .main-column .status-bar-bottom {
+                left: 0;
+            }
         }
 
-        #syncStatus { font-weight: 600; color: #FFFFFF !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .footer-propiedad-barra { font-size: 0.72rem; color: #93C5FD; white-space: nowrap; }
+        #syncStatus {
+            font-weight: 600;
+            color: #FFFFFF !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .footer-propiedad-barra {
+            font-size: 0.72rem;
+            color: #93C5FD;
+            white-space: nowrap;
+        }
 
         #barraPendientesOffline {
             display: none;
@@ -796,7 +915,12 @@
             flex-shrink: 0;
         }
 
-        .footer-propiedad { text-align: center; font-size: 0.72rem; color: var(--muted); padding: 6px 8px 2px 8px; }
+        .footer-propiedad {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--muted);
+            padding: 6px 8px 2px 8px;
+        }
 
         #modalPin {
             position: fixed;
@@ -810,7 +934,14 @@
             overflow-y: auto;
         }
 
-        .pasti-login-stack { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 360px; gap: 8px; }
+        .pasti-login-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 360px;
+            gap: 8px;
+        }
 
         .pasti-card {
             background: #FFFFFF;
@@ -822,10 +953,18 @@
         }
 
         @keyframes pastibrincar {
-            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1.18); }
-            25% { transform: translateY(-7px) rotate(-3.5deg) scale(1.22); }
-            50% { transform: translateY(-2px) rotate(0deg) scale(1.19); }
-            75% { transform: translateY(-8px) rotate(3.5deg) scale(1.22); }
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg) scale(1.18);
+            }
+            25% {
+                transform: translateY(-7px) rotate(-3.5deg) scale(1.22);
+            }
+            50% {
+                transform: translateY(-2px) rotate(0deg) scale(1.19);
+            }
+            75% {
+                transform: translateY(-8px) rotate(3.5deg) scale(1.22);
+            }
         }
 
         .pasti-mascota-animada {
@@ -840,7 +979,9 @@
             will-change: transform;
         }
 
-        .pasti-card:hover .pasti-mascota-animada { animation-play-state: paused; }
+        .pasti-card:hover .pasti-mascota-animada {
+            animation-play-state: paused;
+        }
 
         .pasti-badge {
             display: inline-block;
@@ -863,8 +1004,21 @@
             text-align: center;
         }
 
-        .auth-box-separador { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); text-align: left; }
-        .auth-badge-estado { font-size: 0.74rem; padding: 5px 8px; border-radius: var(--radius-ctrl); margin-bottom: 8px; text-align: center; font-weight: 600; }
+        .auth-box-separador {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .auth-badge-estado {
+            font-size: 0.74rem;
+            padding: 5px 8px;
+            border-radius: var(--radius-ctrl);
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
 
         #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none; }
 
@@ -1091,7 +1245,7 @@
     </aside>
 
     <div class="main-column">
-        <header class="win-topbar" id="winTopbar">
+        <header class="win-topbar">
             <div class="win-topbar-left">
                 <button type="button" class="btn-hamburguesa" id="btnAbrirMenu" onclick="alternarMenuHamburguesa()" title="Abrir/ocultar menú lateral">☰</button>
                 <div class="win-topbar-title"><span>💊</span><span>FarmApp POS Pro</span></div>
@@ -1478,7 +1632,7 @@
                 </div>
 
                 <div class="form-section">
-                    <h3 class="tarjeta-titulo-izq">⚠️ Próximos a Vencer (less than or equal to 90 días)</h3>
+                    <h3 class="tarjeta-titulo-izq">⚠️ Próximos a Vencer (&le; 90 días)</h3>
                     <div class="tabla-scroll">
                         <table id="tablaProximosVencer">
                             <thead>
@@ -1494,7 +1648,7 @@
                 <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
                     <div class="form-section col" style="margin-bottom: 0; min-width: 0;">
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #EEF2F6; flex-wrap: wrap;">
-                            <h3 style="margin:0; font-size: 0.92rem;">❌ Agotados o Stock Bajo (less than or equal to 2)</h3>
+                            <h3 style="margin:0; font-size: 0.92rem;">❌ Agotados o Stock Bajo (&le; 2)</h3>
                             <button type="button" class="btn" style="background-color: #334155; border-color:#1E293B; padding: 5px 10px; font-size: 0.74rem;" onclick="enviarAgotadosWhatsApp()">📱 WhatsApp Agotados</button>
                         </div>
                         <div class="tabla-scroll">
@@ -1522,7 +1676,7 @@
 
                 <div class="form-section">
                     <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleSeccionOfertas()">
-                        <h3 style="margin:0; font-size: 0.92rem;">🏷️ Ofertas Flash (Próximos a Vencer less than or equal to 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.8rem;">▼</span></h3>
+                        <h3 style="margin:0; font-size: 0.92rem;">🏷️ Ofertas Flash (Próximos a Vencer &le; 60 días) <span id="iconoFlechaOfertas" style="font-size: 0.8rem;">▼</span></h3>
                         <button type="button" class="btn btn-secundario-suave" style="padding: 5px 11px; font-size: 0.76rem;" onclick="event.stopPropagation(); generarOfertasRecuperacion()">🔥 Generar Ofertas</button>
                     </div>
                     <div id="cuerpoOfertasRetractil" style="display: none; margin-top: 10px; border-top: 1px solid #EEF2F6; padding-top: 10px;">
@@ -1650,6 +1804,7 @@
     </div>
 </div>
 
+<!-- Ventana flotante del Ticket de Venta -->
 <div id="ticketFlotanteWrap" class="ticket-flotante-wrap" role="dialog" aria-label="Ticket de Venta flotante">
     <div id="ticketFlotanteHeader" class="ticket-flotante-header" ondblclick="maximizarTicketFlotante()">
         <h3>🧾 Ticket de Venta (<span id="etiquetaSucursalTicket">FarmApp POS Pro - Principal</span>)</h3>
@@ -1758,28 +1913,6 @@
         document.querySelectorAll('.empresa-contacto-barra').forEach(el => el.textContent = `WhatsApp: ${DATOS_FARMACIA.whatsapp} | NIT: ${DATOS_FARMACIA.nit}`);
     })();
 
-    function ajustarEspacioEncabezadoFijo() {
-        const topbar = document.getElementById('winTopbar');
-        const barraPend = document.getElementById('barraPendientesOffline');
-        if (!topbar) return;
-        const hTop = Math.ceil(topbar.getBoundingClientRect().height) || 52;
-        const hPend = (barraPend && getComputedStyle(barraPend).display !== 'none')
-            ? Math.ceil(barraPend.getBoundingClientRect().height)
-            : 0;
-        if (barraPend) barraPend.style.marginTop = '0px';
-        document.documentElement.style.setProperty('--topbar-offset', `${hTop + hPend + 4}px`);
-    }
-
-    window.addEventListener('resize', ajustarEspacioEncabezadoFijo);
-    window.addEventListener('load', ajustarEspacioEncabezadoFijo);
-    if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(ajustarEspacioEncabezadoFijo);
-        const topbarEl = document.getElementById('winTopbar');
-        const pendEl = document.getElementById('barraPendientesOffline');
-        if (topbarEl) ro.observe(topbarEl);
-        if (pendEl) ro.observe(pendEl);
-    }
-
     const firebaseConfig = {
       apiKey: "AIzaSyBluYSs6GjSuzTeP_N9yf9ARcjD6SJihLg",
       authDomain: "farmacia-d22e2.firebaseapp.com",
@@ -1868,7 +2001,6 @@
         const btnMax = document.getElementById('btnMaxTicket');
         const btnMin = document.getElementById('btnMinTicket');
         if (!wrap) return;
-        ajustarEspacioEncabezadoFijo();
         wrap.classList.remove('oculto');
         wrap.classList.remove('minimizado');
         if (btnMin) btnMin.innerText = '—';
@@ -1893,8 +2025,11 @@
     };
 
     (function estadoInicialTicketFlotante() {
-        window.alternarTicketFlotante(window.innerWidth >= 900);
-        ajustarEspacioEncabezadoFijo();
+        if (window.innerWidth < 900) {
+            window.alternarTicketFlotante(false);
+        } else {
+            window.alternarTicketFlotante(true);
+        }
     })();
 
     (function inicializarArrastreTicket() {
@@ -1928,14 +2063,25 @@
             wrap.style.top = `${y}px`;
         }
 
-        function terminarArrastre() { arrastrando = false; }
+        function terminarArrastre() {
+            arrastrando = false;
+        }
 
-        header.addEventListener('mousedown', (e) => { if (!e.target.closest('button')) iniciarArrastre(e.clientX, e.clientY); });
+        header.addEventListener('mousedown', (e) => {
+            if (e.target.closest('button')) return;
+            iniciarArrastre(e.clientX, e.clientY);
+        });
         document.addEventListener('mousemove', (e) => moverArrastre(e.clientX, e.clientY));
         document.addEventListener('mouseup', terminarArrastre);
 
-        header.addEventListener('touchstart', (e) => { if (!e.target.closest('button') && e.touches.length) iniciarArrastre(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-        document.addEventListener('touchmove', (e) => { if (e.touches.length) moverArrastre(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        header.addEventListener('touchstart', (e) => {
+            if (e.target.closest('button') || !e.touches.length) return;
+            iniciarArrastre(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        document.addEventListener('touchmove', (e) => {
+            if (!arrastrando || !e.touches.length) return;
+            moverArrastre(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
         document.addEventListener('touchend', terminarArrastre);
     })();
 
@@ -1968,7 +2114,9 @@
         const sidebar = document.getElementById('drawerMenu');
         if (!sidebar) return;
         if (window.innerWidth < 900) {
-            sidebar.classList.contains('abierto-mobile') ? window.cerrarMenuHamburguesa() : window.abrirMenuHamburguesa();
+            sidebar.classList.contains('abierto-mobile')
+                ? window.cerrarMenuHamburguesa()
+                : window.abrirMenuHamburguesa();
         } else {
             sidebar.classList.toggle('collapsed');
         }
@@ -1989,7 +2137,6 @@
         };
         const pill = document.getElementById('indicadorVistaActual');
         if (pill) pill.innerText = mapa[pestaña] || "🛒 Caja / Ventas";
-        ajustarEspacioEncabezadoFijo();
     }
 
     function actualizarEstadoAuthUI(user) {
@@ -1997,15 +2144,22 @@
         const indicadorCabecera = document.getElementById('indicadorUsuarioAuth');
         const btnSalirAuth = document.getElementById('btnCerrarSesionAuth');
         if (user && user.email) {
-            if (estadoModal) { estadoModal.innerText = `✅ Sesión activa: ${user.email}`; estadoModal.style.background = "#DCFCE7"; estadoModal.style.color = "#15803D"; }
+            if (estadoModal) {
+                estadoModal.innerText = `✅ Sesión activa: ${user.email}`;
+                estadoModal.style.background = "#DCFCE7";
+                estadoModal.style.color = "#15803D";
+            }
             if (indicadorCabecera) indicadorCabecera.innerText = `👤 ${user.email}`;
             if (btnSalirAuth) btnSalirAuth.style.display = 'inline-block';
         } else {
-            if (estadoModal) { estadoModal.innerText = "🔒 Sesión Firebase Auth: No iniciada"; estadoModal.style.background = "#FEF3C7"; estadoModal.style.color = "#92400E"; }
+            if (estadoModal) {
+                estadoModal.innerText = "🔒 Sesión Firebase Auth: No iniciada";
+                estadoModal.style.background = "#FEF3C7";
+                estadoModal.style.color = "#92400E";
+            }
             if (indicadorCabecera) indicadorCabecera.innerText = "";
             if (btnSalirAuth) btnSalirAuth.style.display = 'none';
         }
-        ajustarEspacioEncabezadoFijo();
     }
 
     window.manejarEnterAuth = (e) => { if (e?.key === 'Enter') { e.preventDefault(); window.iniciarSesionFirebaseAuth(); } };
@@ -2051,7 +2205,6 @@
             document.getElementById('modalPin').style.display = 'none';
             if (document.getElementById('grupoAdminMenu')) document.getElementById('grupoAdminMenu').style.display = 'block';
             if (document.getElementById('btnTabInv')) document.getElementById('btnTabInv').style.display = 'flex';
-            ajustarEspacioEncabezadoFijo();
         } else {
             alert("PIN incorrecto.");
         }
@@ -2307,7 +2460,6 @@
             barra.style.display = pendientes > 0 ? 'flex' : 'none';
             texto.innerHTML = `⏳ Ventas guardadas sin conexión pendientes de subir: <strong>${pendientes}</strong>`;
         }
-        ajustarEspacioEncabezadoFijo();
     }
 
     function actualizarEstadoConexionUI(mensajeExtra = "") {
@@ -2569,7 +2721,6 @@
             }
         }
         actualizarEtiquetasSucursal();
-        ajustarEspacioEncabezadoFijo();
     }
 
     window.filtrarSelectorSucursalesReporte = function() {
@@ -2752,10 +2903,7 @@
         if (pin === null) return;
         if (pin.trim() !== pinActualSistema) return alert("PIN incorrecto.");
 
-        const confirmarSucursal = confirm(`¿Seguro que deseas eliminar la sucursal "${nombreEliminar}"?`);
-        if (!confirmarSucursal) return;
-
-        const borrarDatos = confirm(`¿Eliminar también los productos y ventas de "${nombreEliminar}" en Firebase? (Cancelar = conservar historial, solo quitar sucursal)`);
+        const borrarDatos = confirm(`¿Eliminar también los productos y ventas de "${nombreEliminar}" en Firebase?`);
         let prodBorrados = 0, ventasBorradas = 0;
         if (borrarDatos) {
             prodBorrados = await borrarDocumentosPorSucursal("inventario_farmacia", nombreEliminar);
@@ -2861,7 +3009,9 @@
     function actualizarBadgeContadorCarrito() {
         const badge = document.getElementById('badgeContadorCarrito');
         const totalItems = obtenerTotalUnidadesCarrito();
-        if (badge) badge.innerText = totalItems === 1 ? "1 art." : `${totalItems} art.`;
+        if (badge) {
+            badge.innerText = totalItems === 1 ? "1 art." : `${totalItems} art.`;
+        }
         const rap = document.getElementById('contadorTicketRapido');
         if (rap) {
             rap.innerText = totalItems > 0
@@ -3635,7 +3785,7 @@
         document.getElementById('iconoFlechaOfertas').innerText = '▲';
         if (!ofertas.length) {
             document.getElementById('resultadoOfertasContainer').style.display = 'none';
-            return alert(`No hay productos próximos a vencer (60 días o menos) en "${sucursalReporteFiltro}".`);
+            return alert(`No hay productos próximos a vencer (<= 60 días) en "${sucursalReporteFiltro}".`);
         }
         let html = `<strong>🔥 OFERTAS FLASH (${sucursalReporteFiltro}):</strong><br><br>`;
         let wa = `🔥 *OFERTAS FLASH - ${sucursalReporteFiltro}* 🔥\n\n`;
@@ -4169,4 +4319,4 @@
     }
 </script>
 </body>
-</html>
+    </html>
