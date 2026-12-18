@@ -513,7 +513,6 @@
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        /* Tarjetas profesionales estilo panel moderno */
         .form-section {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -692,32 +691,17 @@
             transition: background-color 0.12s ease;
         }
 
-        .btn-bloque {
-            width: 100%;
-        }
-
+        .btn-bloque { width: 100%; }
         .btn:hover { background-color: var(--primary-dark); }
         .btn:disabled { background-color: #94A3B8 !important; border-color: #64748B !important; cursor: not-allowed; }
         .btn-camera { background-color: #334155; border-color: #1E293B; margin-bottom: 10px; }
         .btn-camera:hover { background-color: #1E293B; }
 
-        .btn-danger-solido {
-            background-color: var(--danger);
-            border-color: var(--danger-dark);
-            color: #FFFFFF;
-        }
-        .btn-danger-solido:hover {
-            background-color: var(--danger-dark);
-        }
+        .btn-danger-solido { background-color: var(--danger); border-color: var(--danger-dark); color: #FFFFFF; }
+        .btn-danger-solido:hover { background-color: var(--danger-dark); }
 
-        .btn-secundario-suave {
-            background-color: var(--subtle-bg);
-            border: 1px solid var(--border-strong);
-            color: #1E293B;
-        }
-        .btn-secundario-suave:hover {
-            background-color: #E2E8F0;
-        }
+        .btn-secundario-suave { background-color: var(--subtle-bg); border: 1px solid var(--border-strong); color: #1E293B; }
+        .btn-secundario-suave:hover { background-color: #E2E8F0; }
 
         .btn-sell, .btn-sell-box, .btn-edit, .btn-danger {
             color: #FFFFFF;
@@ -818,31 +802,11 @@
 
         @media (max-width: 640px) {
             .row { flex-direction: column; gap: 8px; }
-
-            .row > .col,
-            .row > .form-section.col {
-                width: 100% !important;
-                min-width: 0 !important;
-                max-width: 100% !important;
-            }
-
-            .form-section {
-                padding: 12px 10px;
-            }
-
-            table {
-                font-size: 0.74rem;
-            }
-
-            th, td {
-                padding: 6px 5px;
-            }
-
-            #tablaAgotados th:last-child,
-            #tablaAgotados td:last-child {
-                width: 44px;
-                text-align: center;
-            }
+            .row > .col, .row > .form-section.col { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+            .form-section { padding: 12px 10px; }
+            table { font-size: 0.74rem; }
+            th, td { padding: 6px 5px; }
+            #tablaAgotados th:last-child, #tablaAgotados td:last-child { width: 44px; text-align: center; }
         }
 
         .badge-ok, .badge-warning, .badge-danger {
@@ -889,12 +853,8 @@
         }
 
         @media (min-width: 900px) {
-            .status-bar-bottom {
-                left: 224px;
-            }
-            .sidebar.collapsed ~ .main-column .status-bar-bottom {
-                left: 0;
-            }
+            .status-bar-bottom { left: 224px; }
+            .sidebar.collapsed ~ .main-column .status-bar-bottom { left: 0; }
         }
 
         #syncStatus {
@@ -963,18 +923,10 @@
         }
 
         @keyframes pastibrincar {
-            0%, 100% {
-                transform: translateY(0px) rotate(0deg) scale(1.18);
-            }
-            25% {
-                transform: translateY(-7px) rotate(-3.5deg) scale(1.22);
-            }
-            50% {
-                transform: translateY(-2px) rotate(0deg) scale(1.19);
-            }
-            75% {
-                transform: translateY(-8px) rotate(3.5deg) scale(1.22);
-            }
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1.18); }
+            25% { transform: translateY(-7px) rotate(-3.5deg) scale(1.22); }
+            50% { transform: translateY(-2px) rotate(0deg) scale(1.19); }
+            75% { transform: translateY(-8px) rotate(3.5deg) scale(1.22); }
         }
 
         .pasti-mascota-animada {
@@ -989,9 +941,7 @@
             will-change: transform;
         }
 
-        .pasti-card:hover .pasti-mascota-animada {
-            animation-play-state: paused;
-        }
+        .pasti-card:hover .pasti-mascota-animada { animation-play-state: paused; }
 
         .pasti-badge {
             display: inline-block;
@@ -1046,16 +996,7 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #FFFFFF !important;
-                width: var(--ticket-ancho-util, 74mm) !important;
-                height: auto !important;
-                min-height: 0 !important;
-                overflow: visible !important;
-            }
-
-            html:has(body.modo-impresion-termica) {
-                margin: 0 !important;
-                padding: 0 !important;
-                width: var(--ticket-ancho-util, 74mm) !important;
+                width: auto !important;
                 height: auto !important;
                 min-height: 0 !important;
                 overflow: visible !important;
@@ -1066,7 +1007,7 @@
                 position: static !important;
                 width: var(--ticket-ancho-util, 74mm) !important;
                 max-width: var(--ticket-ancho-util, 74mm) !important;
-                margin: 0 !important;
+                margin: 0 auto !important;
                 padding: 0 !important;
                 box-sizing: border-box !important;
                 font-family: 'Courier New', Courier, monospace !important;
@@ -1074,16 +1015,16 @@
                 font-weight: 900 !important;
                 line-height: var(--ticket-line-height, 1.2) !important;
                 color: #000000 !important;
-                page-break-inside: avoid !important;
-                break-inside: avoid !important;
-                page-break-after: avoid !important;
-                break-after: avoid !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                break-inside: auto !important;
+                page-break-inside: auto !important;
             }
 
-            body.modo-impresion-termica #ticketImpresion > *,
             body.modo-impresion-termica #ticketContenidoItems > div {
-                page-break-inside: avoid !important;
                 break-inside: avoid !important;
+                page-break-inside: avoid !important;
             }
 
             body.modo-impresion-carta #facturaCartaImpresion {
@@ -1118,10 +1059,6 @@
             max-width: var(--ticket-ancho-util, 74mm) !important;
             font-size: var(--ticket-font-size, 12px) !important;
             line-height: var(--ticket-line-height, 1.2) !important;
-        }
-        body.modo-impresion-termica,
-        html:has(body.modo-impresion-termica) {
-            width: var(--ticket-ancho-util, 74mm) !important;
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
@@ -2043,10 +1980,6 @@
                     font-size: ${cfg.fontSizePx}px !important;
                     line-height: ${cfg.lineHeight} !important;
                 }
-                body.modo-impresion-termica,
-                html:has(body.modo-impresion-termica) {
-                    width: ${anchoUtil}mm !important;
-                }
             `;
         }
         sincronizarControlesTicketUI(cfg);
@@ -2054,6 +1987,21 @@
     };
 
     window.aplicarConfigTicketTermico();
+
+    function limpiarModoImpresion() {
+        document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta', 'modo-impresion-pdf');
+        document.documentElement.style.overflow = '';
+        document.documentElement.style.height = '';
+        document.body.style.overflow = '';
+        document.body.style.height = '';
+    }
+
+    window.addEventListener('afterprint', () => {
+        limpiarModoImpresion();
+        if (document.getElementById('tab-ventas')?.classList.contains('active')) {
+            document.getElementById('buscadorVentas')?.focus();
+        }
+    });
 
     (function aplicarDatosFarmaciaComprobantes() {
         document.querySelectorAll('.empresa-nombre').forEach(el => el.textContent = DATOS_FARMACIA.nombre);
@@ -2215,9 +2163,7 @@
             wrap.style.top = `${y}px`;
         }
 
-        function terminarArrastre() {
-            arrastrando = false;
-        }
+        function terminarArrastre() { arrastrando = false; }
 
         header.addEventListener('mousedown', (e) => {
             if (e.target.closest('button')) return;
@@ -3876,13 +3822,18 @@
             document.getElementById('cartaVueltoTexto').innerText = `Q${(efectivo - total).toFixed(2)}`;
 
             if (tipoImpresion === 'termica') window.aplicarConfigTicketTermico();
-            document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta', 'modo-impresion-pdf');
+            limpiarModoImpresion();
             document.body.classList.add(tipoImpresion === 'termica' ? 'modo-impresion-termica' : 'modo-impresion-carta');
             seleccionarClienteEnVenta("");
 
             setTimeout(() => {
                 try { window.print(); } catch (e) {}
-                if (document.getElementById('tab-ventas')?.classList.contains('active')) document.getElementById('buscadorVentas')?.focus();
+                setTimeout(() => {
+                    limpiarModoImpresion();
+                    if (document.getElementById('tab-ventas')?.classList.contains('active')) {
+                        document.getElementById('buscadorVentas')?.focus();
+                    }
+                }, 800);
             }, 100);
         }
 
@@ -4016,9 +3967,10 @@
         document.getElementById('pdfSubtituloFecha').innerText = "Generado el: " + new Date().toLocaleString();
         document.getElementById('pdfContenidoCuerpo').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#0F2942;color:#fff;"><th style="padding:6px;border:1px solid #ddd;">${esMes ? 'Mes / Año' : 'Fecha'}</th><th style="padding:6px;border:1px solid #ddd;">Productos Vendidos</th><th style="padding:6px;border:1px solid #ddd;">Venta Total</th><th style="padding:6px;border:1px solid #ddd;">Ganancia Neta</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
 
-        document.body.classList.remove('modo-impresion-termica', 'modo-impresion-carta');
+        limpiarModoImpresion();
         document.body.classList.add('modo-impresion-pdf');
         window.print();
+        setTimeout(limpiarModoImpresion, 800);
     };
 
     window.cargarParaEditar = function(id, codigo, nombre, usosClinicos, lote, estante, proveedor, tipoEmpaque, unidadesPorCaja, cantidad, precioCosto, precioVenta, vencimiento) {
