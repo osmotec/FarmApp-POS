@@ -985,7 +985,6 @@
         #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none; }
 
         @page { size: letter portrait; margin: 0.6cm; }
-        @page termica { size: 80mm 297mm; margin: 3mm; }
 
         @media print {
             .pasti-mascota-animada { animation: none !important; transform: none !important; }
@@ -994,8 +993,8 @@
             #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
 
             html, body,
-            html.imprimiendo-termica, html.imprimiendo-termica body,
-            body.modo-impresion-termica, body.modo-impresion-carta {
+            body.modo-impresion-termica, body.modo-impresion-carta, body.modo-impresion-pdf {
+                width: 100% !important;
                 height: auto !important;
                 min-height: 0 !important;
                 max-height: none !important;
@@ -1003,13 +1002,6 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #FFFFFF !important;
-            }
-
-            html.imprimiendo-termica,
-            html.imprimiendo-termica body,
-            body.modo-impresion-termica {
-                overflow-y: hidden !important;
-                page: termica;
             }
 
             body.modo-impresion-termica #ticketImpresion {
@@ -1029,8 +1021,8 @@
                 word-break: break-word !important;
                 break-inside: auto !important;
                 page-break-inside: auto !important;
-                break-after: auto !important;
-                page-break-after: auto !important;
+                break-after: avoid-page !important;
+                page-break-after: avoid !important;
             }
 
             body.modo-impresion-termica #ticketImpresion *,
@@ -1068,8 +1060,8 @@
                 color: #000000 !important;
                 background: #ffffff !important;
                 overflow: visible !important;
-                break-after: auto !important;
-                page-break-after: auto !important;
+                break-after: avoid-page !important;
+                page-break-after: avoid !important;
             }
 
             body.modo-impresion-carta #facturaCartaImpresion tr,
@@ -1091,13 +1083,8 @@
         }
     </style>
     <style id="estiloTicketDinamico">
-        @page termica { size: 80mm 297mm; margin: 3mm; }
+        @page termica { size: 80mm auto; margin: 3mm; }
         @media print {
-            html.imprimiendo-termica, html.imprimiendo-termica body {
-                height: auto !important;
-                min-height: 0 !important;
-                overflow: hidden !important;
-            }
             body.modo-impresion-termica #ticketImpresion {
                 width: var(--ticket-ancho-util, 74mm) !important;
                 max-width: var(--ticket-ancho-util, 74mm) !important;
@@ -2044,13 +2031,8 @@
         const styleEl = document.getElementById("estiloTicketDinamico");
         if (styleEl) {
             styleEl.textContent = `
-                @page termica { size: ${cfg.anchoMm}mm 297mm; margin: ${cfg.margenMm}mm; }
+                @page termica { size: ${cfg.anchoMm}mm auto; margin: ${cfg.margenMm}mm; }
                 @media print {
-                    html.imprimiendo-termica, html.imprimiendo-termica body {
-                        height: auto !important;
-                        min-height: 0 !important;
-                        overflow: hidden !important;
-                    }
                     body.modo-impresion-termica #ticketImpresion {
                         width: ${anchoUtil}mm !important;
                         max-width: ${anchoUtil}mm !important;
@@ -3921,8 +3903,6 @@
             limpiarModoImpresion();
             if (tipoImpresion === 'termica') {
                 document.documentElement.classList.add('imprimiendo-termica');
-                document.documentElement.style.overflowY = 'hidden';
-                document.body.style.overflowY = 'hidden';
             }
             document.body.classList.add(tipoImpresion === 'termica' ? 'modo-impresion-termica' : 'modo-impresion-carta');
             document.documentElement.style.minHeight = '0';
@@ -4521,44 +4501,34 @@
         ['btnDetener', 'btnDetenerVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     };
 
-    (function registrarServiceWorkerConAviso() {
-        if (!('serviceWorker' in navigator)) return;
+    if ('serviceWorker' in navigator) {
+        let regSW = null, recargandoPorSW = false;
         const banner = document.getElementById('bannerActualizacionSW');
         const btnAct = document.getElementById('btnAplicarActualizacionSW');
         const btnOcultar = document.getElementById('btnOcultarActualizacionSW');
-        let regPendiente = null, recargandoPorSW = false;
-
-        const mostrarBanner = (reg) => {
-            regPendiente = reg || regPendiente;
-            if (banner) { banner.classList.add('visible'); ajustarAlturaTopbar(); }
-        };
-
+        const mostrarBanner = (reg) => { regSW = reg || regSW; if (banner) banner.classList.add('visible'); };
         btnAct?.addEventListener('click', () => {
-            const worker = regPendiente?.waiting;
-            if (worker) { btnAct.disabled = true; btnAct.innerText = 'Actualizando...'; worker.postMessage({ type: 'SKIP_WAITING' }); }
-            else { window.location.reload(); }
+            const w = regSW?.waiting || navigator.serviceWorker.controller;
+            if (w && regSW?.waiting) { recargandoPorSW = true; regSW.waiting.postMessage({ type: 'SKIP_WAITING' }); }
+            else { recargandoPorSW = true; window.location.reload(); }
         });
-        btnOcultar?.addEventListener('click', () => { banner?.classList.remove('visible'); ajustarAlturaTopbar(); });
-
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (recargandoPorSW) return;
-            recargandoPorSW = true; window.location.reload();
-        });
-
-        window.addEventListener('load', async () => {
-            try {
-                const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+        btnOcultar?.addEventListener('click', () => banner?.classList.remove('visible'));
+        navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recargandoPorSW) { recargandoPorSW = true; window.location.reload(); } });
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+                regSW = reg;
                 if (reg.waiting) mostrarBanner(reg);
                 reg.addEventListener('updatefound', () => {
-                    const nw = reg.installing;
-                    nw?.addEventListener('statechange', () => {
-                        if (nw.state === 'installed' && navigator.serviceWorker.controller) mostrarBanner(reg);
+                    const inst = reg.installing;
+                    if (!inst) return;
+                    inst.addEventListener('statechange', () => {
+                        if (inst.state === 'installed' && navigator.serviceWorker.controller) mostrarBanner(reg);
                     });
                 });
                 reg.update().catch(() => {});
-            } catch (e) {}
+            }).catch(() => {});
         });
-    })();
+    }
 </script>
 </body>
 </html>
