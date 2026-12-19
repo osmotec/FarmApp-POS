@@ -209,6 +209,46 @@
 
         .btn-burbuja-ticket.visible { display: inline-flex; }
 
+        /* Aviso discreto de nueva versión del Service Worker */
+        .banner-actualizacion-sw {
+            position: fixed;
+            left: 50%;
+            bottom: 42px;
+            transform: translateX(-50%);
+            z-index: 9992;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: var(--sidebar-bg, #0F2942);
+            color: #FFFFFF;
+            border: 1px solid #60A5FA;
+            border-radius: 999px;
+            padding: 6px 12px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.32);
+            font-size: 0.78rem;
+            font-weight: 600;
+            max-width: calc(100vw - 24px);
+        }
+
+        .banner-actualizacion-sw.visible { display: inline-flex; }
+
+        .banner-actualizacion-sw button {
+            border: none;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-sw-recargar { background: #2563EB; color: #FFFFFF; }
+        .btn-sw-recargar:hover { background: #1D4ED8; }
+        .btn-sw-ocultar { background: rgba(255, 255, 255, 0.14); color: #E2E8F0; }
+
+        @media (max-width: 899px) {
+            .banner-actualizacion-sw { bottom: 62px; }
+        }
+
         .app-shell {
             display: flex;
             width: 100%;
@@ -950,7 +990,7 @@
         @media print {
             .pasti-mascota-animada { animation: none !important; transform: none !important; }
             #modalPin, #drawerBackdrop, .sidebar, .main-column,
-            #ticketFlotanteWrap, #btnBurbujaTicket,
+            #ticketFlotanteWrap, #btnBurbujaTicket, #bannerActualizacionSW,
             #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
 
             html, body,
@@ -1905,6 +1945,12 @@
     <span>🧾 Ticket</span>
     <span id="badgeContadorCarrito" style="background:#FFFFFF; color:var(--primary-dark); border-radius:999px; padding:1px 6px; font-size:0.7rem;">0 art.</span>
 </button>
+
+<div id="bannerActualizacionSW" class="banner-actualizacion-sw" role="status" aria-live="polite">
+    <span>🔄 Nueva versión de FarmApp POS Pro lista</span>
+    <button type="button" class="btn-sw-recargar" id="btnAplicarActualizacionSW">Actualizar</button>
+    <button type="button" class="btn-sw-ocultar" id="btnOcultarActualizacionSW" title="Ocultar aviso">✕</button>
+</div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -4467,17 +4513,62 @@
     };
 
     window.detenerEscaneo = function() {
-        clearInterval(intervaloDetectorNativo); intervaloDetectorNativo = null;
-        clearTimeout(timeoutEnfriamiento); enfriamientoEscaneo = false;
-        try { if (typeof Quagga !== 'undefined') Quagga.stop(); } catch (e) {}
+        if (intervaloDetectorNativo) { clearInterval(intervaloDetectorNativo); intervaloDetectorNativo = null; }
         if (streamEscanerActivo) { streamEscanerActivo.getTracks().forEach(t => t.stop()); streamEscanerActivo = null; }
+        try { if (typeof Quagga !== 'undefined') Quagga.stop(); } catch (e) {}
         ['interactive', 'interactiveVentas'].forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.innerHTML = ''; } });
         ['btnDetener', 'btnDetenerVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     };
 
     if ('serviceWorker' in navigator) {
+        let swWorkerEnEspera = null;
+        let recargandoPorSW = false;
+
+        const bannerSW = document.getElementById('bannerActualizacionSW');
+        const btnActualizarSW = document.getElementById('btnAplicarActualizacionSW');
+        const btnOcultarSW = document.getElementById('btnOcultarActualizacionSW');
+
+        function mostrarBannerActualizacionSW(worker) {
+            swWorkerEnEspera = worker || swWorkerEnEspera;
+            if (bannerSW) bannerSW.classList.add('visible');
+        }
+
+        btnActualizarSW?.addEventListener('click', () => {
+            if (swWorkerEnEspera) {
+                swWorkerEnEspera.postMessage({ type: 'SKIP_WAITING' });
+            } else {
+                window.location.reload();
+            }
+        });
+
+        btnOcultarSW?.addEventListener('click', () => {
+            bannerSW?.classList.remove('visible');
+        });
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (recargandoPorSW) return;
+            recargandoPorSW = true;
+            window.location.reload();
+        });
+
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => reg.update().catch(() => {})).catch(() => {});
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                .then((reg) => {
+                    if (reg.waiting) mostrarBannerActualizacionSW(reg.waiting);
+
+                    reg.addEventListener('updatefound', () => {
+                        const nuevoWorker = reg.installing;
+                        if (!nuevoWorker) return;
+                        nuevoWorker.addEventListener('statechange', () => {
+                            if (nuevoWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                mostrarBannerActualizacionSW(nuevoWorker);
+                            }
+                        });
+                    });
+
+                    reg.update().catch(() => {});
+                })
+                .catch(() => {});
         });
     }
 </script>
