@@ -17,6 +17,7 @@
             --sidebar-hover: #183B5E;
             --sidebar-text: #E2E8F0;
             --topbar-bg: #154360;
+            --topbar-h: 126px;
             --app-bg: #F1F5F9;
             --card-bg: #FFFFFF;
             --subtle-bg: #F8FAFC;
@@ -114,7 +115,7 @@
         .ticket-flotante-wrap.minimizado .ticket-flotante-body { display: none; }
 
         .ticket-flotante-wrap.maximizado {
-            top: 58px !important;
+            top: calc(var(--topbar-h, 58px) + 8px) !important;
             left: 12px !important;
             right: 12px !important;
             bottom: 58px !important;
@@ -330,6 +331,7 @@
                 height: 100vh;
                 transform: translateX(-100%);
                 margin-left: 0 !important;
+                z-index: 9996;
             }
             .sidebar.abierto-mobile { transform: translateX(0); }
             .sidebar-close-mobile { display: inline-block; }
@@ -342,24 +344,34 @@
             display: flex;
             flex-direction: column;
             background: var(--app-bg);
+            padding-top: var(--topbar-h, 126px);
         }
 
+        /* Barra superior fija en PC y móvil */
         .win-topbar {
-            position: sticky;
+            position: fixed;
             top: 0;
-            z-index: 9980;
+            left: 0;
+            right: 0;
+            z-index: 9984;
             min-height: 52px;
             height: auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 8px 10px;
             background: var(--topbar-bg);
             color: #FFFFFF;
-            padding: 6px 16px;
+            padding: 7px 14px;
             border-bottom: 1px solid #0E2F44;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
             flex-wrap: wrap;
             flex-shrink: 0;
+        }
+
+        @media (min-width: 900px) {
+            .win-topbar { left: 224px; }
+            .sidebar.collapsed ~ .main-column .win-topbar { left: 0; }
         }
 
         .win-topbar-left, .win-topbar-controls {
@@ -405,6 +417,7 @@
             font-size: 0.72rem;
             font-weight: 600;
             white-space: nowrap;
+            cursor: pointer;
         }
 
         .sucursal-top-wrap {
@@ -1231,11 +1244,11 @@
     </aside>
 
     <div class="main-column">
-        <header class="win-topbar">
+        <header class="win-topbar" id="topbarFija">
             <div class="win-topbar-left">
                 <button type="button" class="btn-hamburguesa" id="btnAbrirMenu" onclick="alternarMenuHamburguesa()" title="Abrir/ocultar menú lateral">☰</button>
                 <div class="win-topbar-title"><span>💊</span><span>FarmApp POS Pro</span></div>
-                <span class="win-vista-actual-pill" id="indicadorVistaActual">🛒 Caja / Ventas</span>
+                <button type="button" class="win-vista-actual-pill" id="indicadorVistaActual" onclick="seleccionarModuloDesdeMenu('clientes')" title="Ir a Clientes">👥 Clientes</button>
                 <div class="sucursal-top-wrap">
                     <label for="selectorSucursalActiva">🏪 Sucursal:</label>
                     <select id="selectorSucursalActiva" onchange="cambiarSucursalActiva(this.value)">
@@ -1916,6 +1929,20 @@
         "58mm": { anchoMm: 58, margenMm: 1.5, fontSizePx: 9.5, lineHeight: 1.18 }
     };
 
+    function ajustarAlturaTopbar() {
+        const topbar = document.getElementById('topbarFija');
+        if (!topbar) return;
+        const alto = Math.max(52, Math.ceil(topbar.getBoundingClientRect().height || topbar.offsetHeight || 52));
+        document.documentElement.style.setProperty('--topbar-h', `${alto}px`);
+    }
+
+    window.addEventListener('load', ajustarAlturaTopbar);
+    window.addEventListener('resize', ajustarAlturaTopbar);
+    if (typeof ResizeObserver !== 'undefined') {
+        const topbarEl = document.getElementById('topbarFija');
+        if (topbarEl) new ResizeObserver(ajustarAlturaTopbar).observe(topbarEl);
+    }
+
     function leerConfigTicketTermico() {
         try {
             const raw = JSON.parse(localStorage.getItem(CLAVE_CONFIG_TICKET) || "null");
@@ -2162,11 +2189,13 @@
 
         function moverArrastre(clientX, clientY) {
             if (!arrastrando) return;
+            const topbar = document.getElementById('topbarFija');
+            const margenSuperior = topbar ? Math.ceil(topbar.getBoundingClientRect().height) + 6 : 56;
             const margenInferior = window.innerWidth < 900 ? 64 : 42;
             const maxX = Math.max(8, window.innerWidth - wrap.offsetWidth - 8);
-            const maxY = Math.max(56, window.innerHeight - wrap.offsetHeight - margenInferior);
+            const maxY = Math.max(margenSuperior, window.innerHeight - wrap.offsetHeight - margenInferior);
             const x = Math.min(maxX, Math.max(8, clientX - offsetX));
-            const y = Math.min(maxY, Math.max(56, clientY - offsetY));
+            const y = Math.min(maxY, Math.max(margenSuperior, clientY - offsetY));
             wrap.style.left = `${x}px`;
             wrap.style.top = `${y}px`;
         }
@@ -2209,11 +2238,13 @@
         } else {
             sidebar?.classList.remove('collapsed');
         }
+        ajustarAlturaTopbar();
     };
 
     window.cerrarMenuHamburguesa = function() {
         document.getElementById('drawerMenu')?.classList.remove('abierto-mobile');
         document.getElementById('drawerBackdrop')?.classList.remove('abierto');
+        ajustarAlturaTopbar();
     };
 
     window.alternarMenuHamburguesa = function() {
@@ -2225,6 +2256,7 @@
                 : window.abrirMenuHamburguesa();
         } else {
             sidebar.classList.toggle('collapsed');
+            ajustarAlturaTopbar();
         }
     };
 
@@ -2234,15 +2266,15 @@
     };
 
     function actualizarIndicadorModulo(pestaña) {
-        const mapa = {
-            ventas: "🛒 Caja / Ventas",
-            inventario: "📦 Inventario",
-            clientes: "👥 Clientes",
-            reportes: "📊 Reportes y Corte",
-            configuracion: "⚙️ Sucursales y Ajustes"
-        };
         const pill = document.getElementById('indicadorVistaActual');
-        if (pill) pill.innerText = mapa[pestaña] || "🛒 Caja / Ventas";
+        if (!pill) return;
+        if (pestaña === 'clientes') {
+            pill.innerText = "🛒 Caja / Ventas";
+            pill.onclick = () => window.seleccionarModuloDesdeMenu('ventas');
+        } else {
+            pill.innerText = "👥 Clientes";
+            pill.onclick = () => window.seleccionarModuloDesdeMenu('clientes');
+        }
     }
 
     function actualizarEstadoAuthUI(user) {
@@ -2266,6 +2298,7 @@
             if (indicadorCabecera) indicadorCabecera.innerText = "";
             if (btnSalirAuth) btnSalirAuth.style.display = 'none';
         }
+        ajustarAlturaTopbar();
     }
 
     window.manejarEnterAuth = (e) => { if (e?.key === 'Enter') { e.preventDefault(); window.iniciarSesionFirebaseAuth(); } };
@@ -2282,6 +2315,7 @@
             await conTimeout(signInWithEmailAndPassword(auth, correo, password), 12000, "Tiempo agotado al iniciar sesión");
             document.getElementById('modalPin').style.display = 'none';
             document.getElementById('inputPasswordAuth').value = '';
+            ajustarAlturaTopbar();
         } catch (err) {
             alert(`No se pudo iniciar sesión: ${err.message || err}`);
         } finally {
@@ -2311,6 +2345,7 @@
             document.getElementById('modalPin').style.display = 'none';
             if (document.getElementById('grupoAdminMenu')) document.getElementById('grupoAdminMenu').style.display = 'block';
             if (document.getElementById('btnTabInv')) document.getElementById('btnTabInv').style.display = 'flex';
+            ajustarAlturaTopbar();
         } else {
             alert("PIN incorrecto.");
         }
@@ -2323,6 +2358,7 @@
         if (document.getElementById('grupoAdminMenu')) document.getElementById('grupoAdminMenu').style.display = 'none';
         if (document.getElementById('btnCerrarSesionAuth')) document.getElementById('btnCerrarSesionAuth').style.display = 'none';
         window.cambiarPestaña('ventas');
+        ajustarAlturaTopbar();
     };
 
     function obtenerFechaLocalISO(d = new Date()) {
@@ -2566,6 +2602,7 @@
             barra.style.display = pendientes > 0 ? 'flex' : 'none';
             texto.innerHTML = `⏳ Ventas guardadas sin conexión pendientes de subir: <strong>${pendientes}</strong>`;
         }
+        ajustarAlturaTopbar();
     }
 
     function actualizarEstadoConexionUI(mensajeExtra = "") {
@@ -2827,6 +2864,7 @@
             }
         }
         actualizarEtiquetasSucursal();
+        ajustarAlturaTopbar();
     }
 
     window.filtrarSelectorSucursalesReporte = function() {
@@ -2897,6 +2935,7 @@
         inventarioCompletoNube.length > 0 ? aplicarInventarioSucursalActual() : cargarInventarioDesdeCacheLocal(sucursalActual);
         if (sucursalReporteFiltro === sucursalActual) aplicarVentasSucursalReporte();
         actualizarResumenLimpiezaAnual();
+        ajustarAlturaTopbar();
     };
 
     window.cambiarSucursalReporte = function(nuevaSucursalRep) {
@@ -3551,6 +3590,7 @@
             inicializarControlesLimpiezaAnual();
             sincronizarControlesTicketUI();
         }
+        ajustarAlturaTopbar();
     };
 
     window.toggleUnidadesPorCaja = function() {
@@ -4432,20 +4472,12 @@
         try { if (typeof Quagga !== 'undefined') Quagga.stop(); } catch (e) {}
         if (streamEscanerActivo) { streamEscanerActivo.getTracks().forEach(t => t.stop()); streamEscanerActivo = null; }
         ['interactive', 'interactiveVentas'].forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.innerHTML = ''; } });
-        ['btnDetener', 'btnDetenerVentas'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = 'none'; });
+        ['btnDetener', 'btnDetenerVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     };
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-                .then((reg) => reg.update())
-                .catch(() => {});
-        });
-        let recargandoPorSw = false;
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (recargandoPorSw) return;
-            recargandoPorSw = true;
-            window.location.reload();
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => reg.update().catch(() => {})).catch(() => {});
         });
     }
 </script>
