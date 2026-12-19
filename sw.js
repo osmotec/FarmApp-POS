@@ -1,4 +1,4 @@
-const CACHE_NAME = "farmapp-pos-pro-v1.0.2-20261218";
+const CACHE_NAME = "farmapp-pos-pro-v1.0.3-20261218-ui";
 const ASSETS = [
   "./",
   "./index.html",
@@ -45,7 +45,6 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith("/index.html");
 
   if (esHtml) {
-    // Red primero para que los cambios de impresión entren de inmediato; respaldo en caché sin conexión
     event.respondWith(
       fetch(event.request)
         .then((respuesta) => {
