@@ -1,4 +1,4 @@
-const CACHE_NAME = "farmapp-pos-pro-v1.0.4-20261218-footer";
+const CACHE_NAME = "farmapp-pos-pro-v1.0.5-20261218-slate";
 const ASSETS = [
   "./",
   "./index.html",
