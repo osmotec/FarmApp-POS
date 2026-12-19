@@ -1918,6 +1918,8 @@
                 <input type="number" id="montoEfectivo" placeholder="0.00" step="0.01" oninput="calcularVuelto()" onkeydown="manejarEnterEfectivo(event)">
                 <div class="billetes-rapidos">
                     <button type="button" class="btn-billete" onclick="asignarEfectivoRapido('exacto')">Exacto</button>
+                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(5)">Q5</button>
+                    <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(10)">Q10</button>
                     <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(20)">Q20</button>
                     <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(50)">Q50</button>
                     <button type="button" class="btn-billete" onclick="asignarEfectivoRapido(100)">Q100</button>
@@ -4492,85 +4494,71 @@
 
             if ('BarcodeDetector' in window) {
                 const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'codabar', 'itf'] });
+                let ocupada = false;
                 intervaloDetectorNativo = setInterval(async () => {
-                    if (!streamEscanerActivo || videoEl.readyState < 2) return;
-                    try { const res = await detector.detect(videoEl); if (res?.[0]?.rawValue) aplicarCodigoEscaneado(res[0].rawValue); } catch (e) {}
-                }, 220);
-                return;
-            }
-            if (typeof Quagga !== 'undefined') {
+                    if (ocupada || !streamEscanerActivo || videoEl.readyState < 2) return;
+                    ocupada = true;
+                    try { const cods = await detector.detect(videoEl); if (cods?.length) aplicarCodigoEscaneado(cods[0].rawValue); }
+                    catch (e) {} finally { ocupada = false; }
+                }, 260);
+            } else if (typeof Quagga !== 'undefined') {
                 Quagga.init({
-                    inputStream: { name: "Live", type: "LiveStream", target: viewport, constraints: { facingMode: "environment" } },
-                    decoder: { readers: ["ean_reader", "ean_8_reader", "code_128_reader", "code_39_reader", "upc_reader", "upc_e_reader"] },
+                    inputStream: { type: "LiveStream", target: viewport, constraints: { facingMode: "environment" } },
+                    decoder: { readers: ["ean_reader", "code_128_reader", "ean_8_reader", "code_39_reader", "upc_reader"] },
                     locate: true
                 }, (err) => { if (!err) Quagga.start(); });
-                Quagga.onDetected((r) => { if (r?.codeResult?.code) aplicarCodigoEscaneado(r.codeResult.code); });
+                Quagga.onDetected((r) => aplicarCodigoEscaneado(r?.codeResult?.code));
             }
-        } catch (err) {
-            window.detenerEscaneo();
-            alert("No se pudo abrir la cámara.");
-        }
+        } catch (e) { window.detenerEscaneo(); alert("No se pudo abrir la cámara."); }
     };
 
     window.detenerEscaneo = function() {
-        if (intervaloDetectorNativo) { clearInterval(intervaloDetectorNativo); intervaloDetectorNativo = null; }
+        clearInterval(intervaloDetectorNativo); intervaloDetectorNativo = null;
+        enfriamientoEscaneo = false; clearTimeout(timeoutEnfriamiento);
         if (streamEscanerActivo) { streamEscanerActivo.getTracks().forEach(t => t.stop()); streamEscanerActivo = null; }
-        try { if (typeof Quagga !== 'undefined') Quagga.stop(); } catch (e) {}
+        if (typeof Quagga !== 'undefined') { try { Quagga.stop(); } catch (e) {} }
         ['interactive', 'interactiveVentas'].forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.innerHTML = ''; } });
         ['btnDetener', 'btnDetenerVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     };
 
-    if ('serviceWorker' in navigator) {
-        let swWorkerEnEspera = null;
-        let recargandoPorSW = false;
+    (function registrarServiceWorkerConAviso() {
+        if (!('serviceWorker' in navigator)) return;
+        const banner = document.getElementById('bannerActualizacionSW');
+        const btnAct = document.getElementById('btnAplicarActualizacionSW');
+        const btnOcultar = document.getElementById('btnOcultarActualizacionSW');
+        let regPendiente = null, recargandoPorSW = false;
 
-        const bannerSW = document.getElementById('bannerActualizacionSW');
-        const btnActualizarSW = document.getElementById('btnAplicarActualizacionSW');
-        const btnOcultarSW = document.getElementById('btnOcultarActualizacionSW');
+        const mostrarBanner = (reg) => {
+            regPendiente = reg || regPendiente;
+            if (banner) { banner.classList.add('visible'); ajustarAlturaTopbar(); }
+        };
 
-        function mostrarBannerActualizacionSW(worker) {
-            swWorkerEnEspera = worker || swWorkerEnEspera;
-            if (bannerSW) bannerSW.classList.add('visible');
-        }
-
-        btnActualizarSW?.addEventListener('click', () => {
-            if (swWorkerEnEspera) {
-                swWorkerEnEspera.postMessage({ type: 'SKIP_WAITING' });
-            } else {
-                window.location.reload();
-            }
+        btnAct?.addEventListener('click', () => {
+            const worker = regPendiente?.waiting;
+            if (worker) { btnAct.disabled = true; btnAct.innerText = 'Actualizando...'; worker.postMessage({ type: 'SKIP_WAITING' }); }
+            else { window.location.reload(); }
         });
-
-        btnOcultarSW?.addEventListener('click', () => {
-            bannerSW?.classList.remove('visible');
-        });
+        btnOcultar?.addEventListener('click', () => { banner?.classList.remove('visible'); ajustarAlturaTopbar(); });
 
         navigator.serviceWorker.addEventListener('controllerchange', () => {
             if (recargandoPorSW) return;
-            recargandoPorSW = true;
-            window.location.reload();
+            recargandoPorSW = true; window.location.reload();
         });
 
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-                .then((reg) => {
-                    if (reg.waiting) mostrarBannerActualizacionSW(reg.waiting);
-
-                    reg.addEventListener('updatefound', () => {
-                        const nuevoWorker = reg.installing;
-                        if (!nuevoWorker) return;
-                        nuevoWorker.addEventListener('statechange', () => {
-                            if (nuevoWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                mostrarBannerActualizacionSW(nuevoWorker);
-                            }
-                        });
+        window.addEventListener('load', async () => {
+            try {
+                const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+                if (reg.waiting) mostrarBanner(reg);
+                reg.addEventListener('updatefound', () => {
+                    const nw = reg.installing;
+                    nw?.addEventListener('statechange', () => {
+                        if (nw.state === 'installed' && navigator.serviceWorker.controller) mostrarBanner(reg);
                     });
-
-                    reg.update().catch(() => {});
-                })
-                .catch(() => {});
+                });
+                reg.update().catch(() => {});
+            } catch (e) {}
         });
-    }
+    })();
 </script>
 </body>
 </html>
