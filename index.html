@@ -1122,26 +1122,27 @@
             .pasti-mascota-animada { animation: none !important; transform: none !important; }
             #modalPin, #drawerBackdrop, .sidebar, .main-column,
             #ticketFlotanteWrap, #btnBurbujaTicket, #bannerActualizacionSW,
-            #ticketImpresion, #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
+            #facturaCartaImpresion, #reportePdfImpresion { display: none !important; }
 
-            html, body,
-            body.modo-impresion-termica, body.modo-impresion-carta, body.modo-impresion-pdf {
+            html, body {
                 width: 100% !important;
                 height: auto !important;
                 min-height: 0 !important;
-                max-height: none !important;
-                overflow: visible !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                overflow: hidden !important;
                 background: #FFFFFF !important;
             }
 
             body.modo-impresion-termica #ticketImpresion {
                 display: block !important;
-                position: static !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
                 width: var(--ticket-ancho-util, 74mm) !important;
                 max-width: var(--ticket-ancho-util, 74mm) !important;
-                margin: 0 auto !important;
+                margin: 0 !important;
                 padding: 0 !important;
                 box-sizing: border-box !important;
                 font-family: 'Courier New', Courier, monospace !important;
@@ -1149,11 +1150,9 @@
                 font-weight: 900 !important;
                 line-height: var(--ticket-line-height, 1.2) !important;
                 color: #000000 !important;
-                overflow-wrap: anywhere !important;
-                word-break: break-word !important;
-                break-inside: auto !important;
-                page-break-inside: auto !important;
-                break-after: avoid-page !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                break-after: avoid !important;
                 page-break-after: avoid !important;
             }
 
@@ -1165,24 +1164,13 @@
                 word-break: break-word !important;
             }
 
-            body.modo-impresion-termica #ticketContenidoItems > div {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-            }
-
-            body.modo-impresion-termica #ticketImpresion > *:last-child,
-            body.modo-impresion-carta #facturaCartaImpresion > *:last-child {
-                margin-bottom: 0 !important;
-                padding-bottom: 0 !important;
-            }
+            body.modo-impresion-carta #ticketImpresion { display: none !important; }
 
             body.modo-impresion-carta #facturaCartaImpresion {
                 display: block !important;
                 position: static !important;
                 width: 100% !important;
                 max-width: 19.4cm !important;
-                height: auto !important;
-                max-height: none !important;
                 margin: 0 auto !important;
                 padding: 0.15cm 0.25cm !important;
                 box-sizing: border-box !important;
@@ -1191,16 +1179,12 @@
                 line-height: 1.2 !important;
                 color: #000000 !important;
                 background: #ffffff !important;
-                overflow: visible !important;
-                break-after: avoid-page !important;
+                break-after: avoid !important;
                 page-break-after: avoid !important;
             }
 
-            body.modo-impresion-carta #facturaCartaImpresion tr,
-            body.modo-impresion-carta #facturaCartaImpresion > div:last-child {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-            }
+            body.modo-impresion-pdf #ticketImpresion,
+            body.modo-impresion-pdf #facturaCartaImpresion { display: none !important; }
 
             body.modo-impresion-pdf #reportePdfImpresion {
                 display: block !important;
@@ -1218,6 +1202,7 @@
         @page termica { size: 80mm auto; margin: 3mm; }
         @media print {
             body.modo-impresion-termica #ticketImpresion {
+                page: termica;
                 width: var(--ticket-ancho-util, 74mm) !important;
                 max-width: var(--ticket-ancho-util, 74mm) !important;
                 font-size: var(--ticket-font-size, 12px) !important;
@@ -2179,6 +2164,7 @@
                 @page termica { size: ${cfg.anchoMm}mm auto; margin: ${cfg.margenMm}mm; }
                 @media print {
                     body.modo-impresion-termica #ticketImpresion {
+                        page: termica;
                         width: ${anchoUtil}mm !important;
                         max-width: ${anchoUtil}mm !important;
                         font-size: ${cfg.fontSizePx}px !important;
@@ -4585,99 +4571,124 @@
             if (!audioCtxBeep) audioCtxBeep = new Ctx();
             if (audioCtxBeep.state === 'suspended') audioCtxBeep.resume();
             const osc = audioCtxBeep.createOscillator(), gain = audioCtxBeep.createGain();
-            osc.type = 'sine'; osc.frequency.setValueAtTime(1046, audioCtxBeep.currentTime);
-            gain.gain.setValueAtTime(0.08, audioCtxBeep.currentTime);
+            osc.type = 'sine'; osc.frequency.value = 1046; gain.gain.value = 0.08;
             osc.connect(gain); gain.connect(audioCtxBeep.destination);
             osc.start(); osc.stop(audioCtxBeep.currentTime + 0.09);
         } catch (e) {}
     }
 
-    window.iniciarEscanerCamera = async function(modo) {
-        modoEscanerActual = modo;
-        const esInv = modo === 'inventario';
-        const viewport = document.getElementById(esInv ? 'interactive' : 'interactiveVentas');
-        document.getElementById(esInv ? 'btnDetener' : 'btnDetenerVentas').style.display = 'inline-flex';
-        viewport.style.display = 'block';
-        detenerEscaneo(true);
-        try {
-            if (!navigator.mediaDevices?.getUserMedia) throw new Error("Cámara no disponible.");
-            streamEscanerActivo = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
-            let video = viewport.querySelector('video');
-            if (!video) { video = document.createElement('video'); video.playsInline = true; video.muted = true; video.autoplay = true; viewport.innerHTML = ''; viewport.appendChild(video); }
-            video.srcObject = streamEscanerActivo;
-            await video.play();
-            if ('BarcodeDetector' in window) {
-                const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
-                intervaloDetectorNativo = setInterval(async () => {
-                    if (enfriamientoEscaneo || video.readyState < 2) return;
-                    try { const codes = await det.detect(video); if (codes?.length) procesarCodigoDetectado(codes[0].rawValue); } catch (e) {}
-                }, 220);
-            } else if (typeof Quagga !== 'undefined') {
-                Quagga.init({ inputStream: { type: "LiveStream", target: viewport, constraints: { facingMode: "environment" } }, decoder: { readers: ["ean_reader", "code_128_reader", "ean_8_reader", "code_39_reader"] }, locate: true }, (err) => { if (!err) Quagga.start(); });
-                Quagga.onDetected((res) => { const c = res?.codeResult?.code; if (c) procesarCodigoDetectado(c); });
-            }
-        } catch (err) { alert("No se pudo iniciar la cámara: " + (err.message || err)); detenerEscaneo(); }
-    };
+    function procesarCodigoEscaneado(code) {
+        const codigoLimpio = (code || '').trim();
+        if (!codigoLimpio || enfriamientoEscaneo) return;
+        enfriamientoEscaneo = true; reproducirBeepEscaneo();
+        if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) {} }
+        clearTimeout(timeoutEnfriamiento);
+        timeoutEnfriamiento = setTimeout(() => { enfriamientoEscaneo = false; }, 1200);
 
-    function procesarCodigoDetectado(codigo) {
-        const limpio = String(codigo || '').trim();
-        if (!limpio || enfriamientoEscaneo) return;
-        enfriamientoEscaneo = true; clearTimeout(timeoutEnfriamiento);
-        timeoutEnfriamiento = setTimeout(() => { enfriamientoEscaneo = false; }, 1400);
-        reproducirBeepEscaneo();
         if (modoEscanerActual === 'inventario') {
-            document.getElementById('codigoBarras').value = limpio;
+            document.getElementById('codigoBarras').value = codigoLimpio;
             detenerEscaneo();
+            document.getElementById('nombreProducto')?.focus();
         } else {
-            const p = mapaPorCodigo.get(limpio);
-            if (p) { agregarAlCarrito(p.id, 'Unidad'); detenerEscaneo(); }
-            else { document.getElementById('buscadorVentas').value = limpio; filtrarProductosVentasConDebounce(); detenerEscaneo(); }
+            const encontrado = mapaPorCodigo.get(codigoLimpio) || inventarioGlobal.find(p => String(p.codigo || '').trim() === codigoLimpio);
+            if (encontrado) {
+                agregarAlCarrito(encontrado.id, 'Unidad');
+                document.getElementById('buscadorVentas').value = '';
+                renderizarVentas(inventarioGlobal);
+            } else {
+                alert(`Código "${codigoLimpio}" no encontrado en ${sucursalActual}.`);
+            }
         }
     }
 
-    window.detenerEscaneo = function(soloLimpiar = false) {
-        if (intervaloDetectorNativo) { clearInterval(intervaloDetectorNativo); intervaloDetectorNativo = null; }
-        try { if (typeof Quagga !== 'undefined') { Quagga.offDetected(); Quagga.stop(); } } catch (e) {}
-        if (streamEscanerActivo) { streamEscanerActivo.getTracks().forEach(t => t.stop()); streamEscanerActivo = null; }
-        enfriamientoEscaneo = false; clearTimeout(timeoutEnfriamiento);
-        if (!soloLimpiar) {
-            ['interactive', 'interactiveVentas'].forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.innerHTML = ''; } });
-            ['btnDetener', 'btnDetenerVentas'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = 'none'; });
+    window.iniciarEscanerCamera = async function(modo) {
+        modoEscanerActual = modo;
+        detenerEscaneo();
+        const contId = modo === 'inventario' ? 'interactive' : 'interactiveVentas';
+        const btnDetId = modo === 'inventario' ? 'btnDetener' : 'btnDetenerVentas';
+        const cont = document.getElementById(contId);
+        if (!cont) return;
+        cont.style.display = 'block';
+        if (document.getElementById(btnDetId)) document.getElementById(btnDetId).style.display = 'inline-flex';
+
+        if ('BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia) {
+            try {
+                const formatos = ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'codabar', 'itf'];
+                let detector;
+                try { detector = new BarcodeDetector({ formats: formatos }); } catch (e) { detector = new BarcodeDetector(); }
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+                streamEscanerActivo = stream;
+                const video = document.createElement('video');
+                video.setAttribute('playsinline', 'true'); video.setAttribute('autoplay', 'true'); video.muted = true;
+                video.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+                video.srcObject = stream;
+                cont.innerHTML = ''; cont.appendChild(video);
+                await video.play();
+                intervaloDetectorNativo = setInterval(async () => {
+                    if (enfriamientoEscaneo || video.readyState < 2) return;
+                    try { const cods = await detector.detect(video); if (cods?.length && cods[0].rawValue) procesarCodigoEscaneado(cods[0].rawValue); } catch (e) {}
+                }, 220);
+                return;
+            } catch (e) { detenerSoloStreamsCamara(); }
         }
+
+        if (typeof Quagga !== 'undefined') {
+            Quagga.init({
+                inputStream: { name: "Live", type: "LiveStream", target: cont, constraints: { facingMode: "environment" } },
+                decoder: { readers: ["ean_reader", "code_128_reader", "ean_8_reader", "code_39_reader", "upc_reader", "upc_e_reader"] },
+                locate: true
+            }, (err) => {
+                if (err) return alert("Error cámara: " + err);
+                Quagga.start();
+            });
+            Quagga.offDetected();
+            Quagga.onDetected((res) => { const c = res?.codeResult?.code; if (c) procesarCodigoEscaneado(c); });
+        }
+    };
+
+    function detenerSoloStreamsCamara() {
+        clearInterval(intervaloDetectorNativo); intervaloDetectorNativo = null;
+        if (streamEscanerActivo) { streamEscanerActivo.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); streamEscanerActivo = null; }
+    }
+
+    window.detenerEscaneo = function() {
+        detenerSoloStreamsCamara();
+        clearTimeout(timeoutEnfriamiento); enfriamientoEscaneo = false;
+        try { if (typeof Quagga !== 'undefined') { Quagga.offDetected(); Quagga.stop(); } } catch (e) {}
+        ['interactive', 'interactiveVentas'].forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.innerHTML = ''; } });
+        ['btnDetener', 'btnDetenerVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     };
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
+            let swEsperando = null, recargandoPorSW = false;
             const banner = document.getElementById('bannerActualizacionSW');
-            const btnRecargar = document.getElementById('btnAplicarActualizacionSW');
+            const btnAct = document.getElementById('btnAplicarActualizacionSW');
             const btnOcultar = document.getElementById('btnOcultarActualizacionSW');
-            let workerEsperando = null, recargandoPorSW = false;
+            const mostrarBanner = (worker) => { if (!worker) return; swEsperando = worker; banner?.classList.add('visible'); };
 
-            function mostrarBannerActualizacion(worker) {
-                workerEsperando = worker || workerEsperando;
-                if (banner) banner.classList.add('visible');
-            }
-            btnOcultar?.addEventListener('click', () => banner?.classList.remove('visible'));
-            btnRecargar?.addEventListener('click', () => {
-                const target = workerEsperando || navigator.serviceWorker.controller;
-                if (target) target.postMessage({ type: 'SKIP_WAITING' });
-                else window.location.reload();
+            btnAct?.addEventListener('click', () => {
+                if (swEsperando) { swEsperando.postMessage({ type: 'SKIP_WAITING' }); }
+                else { recargandoPorSW = true; window.location.reload(); }
             });
+            btnOcultar?.addEventListener('click', () => banner?.classList.remove('visible'));
+
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 if (recargandoPorSW) return;
                 recargandoPorSW = true;
                 window.location.reload();
             });
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-                reg.update().catch(() => {});
-                if (reg.waiting) mostrarBannerActualizacion(reg.waiting);
+
+            navigator.serviceWorker.register('./sw.js').then((reg) => {
+                if (reg.waiting) mostrarBanner(reg.waiting);
                 reg.addEventListener('updatefound', () => {
-                    const nuevo = reg.installing;
-                    if (!nuevo) return;
-                    nuevo.addEventListener('statechange', () => {
-                        if (nuevo.state === 'installed' && navigator.serviceWorker.controller) mostrarBannerActualizacion(nuevo);
+                    const nw = reg.installing;
+                    if (!nw) return;
+                    nw.addEventListener('statechange', () => {
+                        if (nw.state === 'installed' && navigator.serviceWorker.controller) mostrarBanner(nw);
                     });
                 });
+                reg.update().catch(() => {});
             }).catch(() => {});
         });
     }
