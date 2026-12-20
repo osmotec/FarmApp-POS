@@ -1,15 +1,17 @@
-const CACHE_NAME = "farmapp-pos-pro-v1.0.6-20261218-print1";
-const ASSETS = [
+const CACHE_NAME = "farmapp-pos-v1.2";
+
+const ARCHIVOS_ESTATICOS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
+  "./icon-512.png",
   "./pasti.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ARCHIVOS_ESTATICOS))
   );
   self.skipWaiting();
 });
@@ -34,37 +36,52 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const req = event.request;
+  if (req.method !== "GET") return;
 
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  const url = new URL(req.url);
 
-  const esHtml =
-    event.request.mode === "navigate" ||
-    url.pathname.endsWith("/") ||
-    url.pathname.endsWith("/index.html");
+  // Nunca cachear Firebase, Auth, Firestore, Google APIs ni Gemini
+  const esApiExterna =
+    url.hostname.includes("googleapis.com") ||
+    url.hostname.includes("firebaseio.com") ||
+    url.hostname.includes("gstatic.com") ||
+    url.hostname.includes("generativelanguage.googleapis.com");
 
-  if (esHtml) {
+  if (esApiExterna) return;
+
+  // Para navegaciones / index.html: network-first con respaldo en caché
+  if (req.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname === "/") {
     event.respondWith(
-      fetch(event.request)
-        .then((respuesta) => {
-          const copia = respuesta.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copia));
-          return respuesta;
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copia = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copia));
+          }
+          return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
     );
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((respuesta) => {
-        const copia = respuesta.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copia));
-        return respuesta;
-      });
-    })
-  );
+  // Para recursos estáticos del mismo origen: cache-first con actualización en segundo plano
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const red = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copia = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copia));
+            }
+            return res;
+          })
+          .catch(() => cached);
+
+        return cached || red;
+      })
+    );
+  }
 });
