@@ -2288,6 +2288,25 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
 
+    function obtenerClaveCacheVentas(suc) {
+        return `farmapp_ventas_cache_${encodeURIComponent(suc)}`;
+    }
+
+    function guardarCacheVentasLocal(suc, lista) {
+        try {
+            localStorage.setItem(obtenerClaveCacheVentas(suc), JSON.stringify((lista || []).slice(0, 500)));
+        } catch (e) {}
+    }
+
+    function leerCacheVentasLocal(suc) {
+        try {
+            const p = JSON.parse(localStorage.getItem(obtenerClaveCacheVentas(suc)) || "[]");
+            return Array.isArray(p) ? p : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
     window.alternarTicketFlotante = function(forzarEstado) {
         const wrap = document.getElementById('ticketFlotanteWrap');
         const burbuja = document.getElementById('btnBurbujaTicket');
@@ -2844,6 +2863,7 @@
         sincronizarCorteHoyDesdeVentas(ventasHistoricasGlobal);
         if (document.getElementById('tab-reportes')?.classList.contains('active')) {
             renderizarReportesDiariosYMensuales(ventasHistoricasGlobal);
+            renderizarMasVendidos(inventarioReporteFiltrado, null);
         }
     }
 
@@ -3077,6 +3097,26 @@
         });
     }
 
+    function procesarSnapshotVentas(snap, sucObjetivo, fechaCorte) {
+        const lista = [];
+        snap.forEach(d => {
+            const data = d.data() || {};
+            const fechaNorm = data.fecha || (data.fechaHora ? String(data.fechaHora).slice(0, 10) : "");
+            if (fechaNorm && fechaNorm < fechaCorte) return;
+            lista.push({
+                id: d.id,
+                ...data,
+                sucursal: normalizarSucursalDoc(data),
+                fecha: fechaNorm,
+                mes: data.mes || (fechaNorm ? fechaNorm.slice(0, 7) : "")
+            });
+        });
+        ventasCompletasNube = lista;
+        guardarCacheVentasLocal(sucObjetivo, lista);
+        aplicarVentasSucursalReporte();
+        actualizarResumenLimpiezaAnual();
+    }
+
     function suscribirVentasCompletas(nombreSucursal = sucursalReporteFiltro) {
         if (!db) return;
         const sucObjetivo = nombreSucursal || sucursalActual;
@@ -3085,30 +3125,41 @@
         if (unsubscribeVentas) unsubscribeVentas();
         sucursalVentasSuscrita = sucObjetivo;
 
+        const cached = leerCacheVentasLocal(sucObjetivo);
+        if (cached.length > 0 && ventasCompletasNube.length === 0) {
+            ventasCompletasNube = cached;
+            aplicarVentasSucursalReporte();
+        }
+
         const qVentas = query(
             collection(db, "ventas_farmacia"),
             where("sucursal", "==", sucObjetivo),
             where("fecha", ">=", fechaCorte)
         );
 
-        unsubscribeVentas = onSnapshot(qVentas, (snap) => {
-            const lista = [];
-            snap.forEach(d => {
-                const data = d.data() || {};
-                const fechaNorm = data.fecha || (data.fechaHora ? String(data.fechaHora).slice(0, 10) : "");
-                lista.push({
-                    id: d.id, ...data,
-                    sucursal: normalizarSucursalDoc(data),
-                    fecha: fechaNorm,
-                    mes: data.mes || (fechaNorm ? fechaNorm.slice(0, 7) : "")
-                });
-            });
-            ventasCompletasNube = lista;
-            aplicarVentasSucursalReporte();
-            actualizarResumenLimpiezaAnual();
-        }, (err) => {
-            console.warn("Error suscribiendo ventas filtradas (revisar índice compuesto sucursal+fecha):", err);
-        });
+        unsubscribeVentas = onSnapshot(
+            qVentas,
+            (snap) => procesarSnapshotVentas(snap, sucObjetivo, fechaCorte),
+            (err) => {
+                console.warn("Fallback ventas sin índice compuesto:", err);
+                const qFallback = query(
+                    collection(db, "ventas_farmacia"),
+                    where("sucursal", "==", sucObjetivo)
+                );
+                if (unsubscribeVentas) unsubscribeVentas();
+                unsubscribeVentas = onSnapshot(
+                    qFallback,
+                    (snap) => procesarSnapshotVentas(snap, sucObjetivo, fechaCorte),
+                    (err2) => {
+                        console.error("Error definitivo al leer ventas_farmacia:", err2);
+                        const tbodyHoy = document.getElementById('listaResumenVentas');
+                        if (tbodyHoy && ventasHistoricasGlobal.length === 0) {
+                            tbodyHoy.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--danger);">Error al cargar ventas (${escapeHtml(err2?.code || 'firestore')}). Revisa consola o reglas.</td></tr>`;
+                        }
+                    }
+                );
+            }
+        );
     }
 
     window.cambiarSucursalActiva = function(nuevaSucursal) {
@@ -3157,6 +3208,11 @@
             renderizarSelectoresSucursales();
         }
         cargarInventarioDesdeCacheLocal(sucursalActual);
+        const cachedVentas = leerCacheVentasLocal(sucursalReporteFiltro);
+        if (cachedVentas.length > 0) {
+            ventasCompletasNube = cachedVentas;
+            aplicarVentasSucursalReporte();
+        }
         actualizarEstadoConexionUI();
         if (!db) return;
 
@@ -3252,6 +3308,7 @@
         guardarCacheSucursalesLocal(sucursalesDisponibles);
         await setDoc(doc(db, "configuracion", "sucursales"), { lista: sucursalesDisponibles });
         localStorage.removeItem(obtenerClaveCacheInventario(nombreEliminar));
+        localStorage.removeItem(obtenerClaveCacheVentas(nombreEliminar));
 
         if (sucursalReporteFiltro === nombreEliminar) sucursalReporteFiltro = sucursalesDisponibles[0];
         if (sucursalActual === nombreEliminar) {
@@ -4524,9 +4581,8 @@
         if (!prox.length) return (tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No hay productos próximos a vencer. 🎉</td></tr>`);
         const frag = document.createDocumentFragment();
         prox.forEach(p => {
-            const badge = p.dias < 0 ? `<span class="badge-danger">VENCIDO (${Math.abs(p.dias)}d)</span>` : (p.dias <= 30 ? `<span class="badge-danger">${p.dias} días</span>` : `<span class="badge-warning">${p.dias} días</span>`);
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td>${escapeHtml(p.nombre)}</td><td>Lote: ${escapeHtml(p.lote)}<br><small>Vence: ${escapeHtml(p.vencimiento)}</small></td><td>${badge}</td>`;
+            tr.innerHTML = `<td>${escapeHtml(p.nombre)}</td><td>Lote: ${escapeHtml(p.lote)}<br><small>Vence: ${escapeHtml(p.vencimiento)}</small></td><td><span class="${p.dias < 0 ? 'badge-danger' : 'badge-warning'}">${p.dias < 0 ? `Vencido (${Math.abs(p.dias)}d)` : `${p.dias} días`}</span></td>`;
             frag.appendChild(tr);
         });
         tbody.innerHTML = ''; tbody.appendChild(frag);
@@ -4539,95 +4595,78 @@
         const lista = q ? (listaBase || []).filter(p => (p._busqueda || "").includes(q)) : (listaBase || []);
         if (!lista.length) return (tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No hay productos.</td></tr>`);
         const frag = document.createDocumentFragment();
-        lista.slice(0, 150).forEach(p => {
+        lista.slice(0, 80).forEach(p => {
             const info = obtenerPreciosYFactorProducto(p);
-            const ganU = info.precioUnidad - info.costoUnidad;
+            const gU = info.precioUnidad - info.costoUnidad;
+            const gC = info.precioCaja - info.costoCaja;
+            const costoTxt = info.tieneVentaPorCaja ? `C: Q${info.costoCaja.toFixed(2)} / V: Q${info.precioCaja.toFixed(2)}` : `C: Q${info.costoUnidad.toFixed(2)} / V: Q${info.precioUnidad.toFixed(2)}`;
+            const ganTxt = info.tieneVentaPorCaja ? `Unid: <strong style="color:${gU >= 0 ? 'var(--primary-dark)' : 'var(--danger)'};">Q${gU.toFixed(2)}</strong><br><small>Caja: Q${gC.toFixed(2)}</small>` : `<strong style="color:${gU >= 0 ? 'var(--primary-dark)' : 'var(--danger)'};">Q${gU.toFixed(2)}</strong>`;
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td><strong>${escapeHtml(p.nombre)}</strong><br><small>${escapeHtml(p.codigo || '')}</small></td><td>Costo: Q${info.costoUnidad.toFixed(2)}<br>Venta: Q${info.precioUnidad.toFixed(2)}</td><td><strong style="color:${ganU >= 0 ? 'var(--success)' : 'var(--danger)'};">Q${ganU.toFixed(2)}</strong></td>`;
+            tr.innerHTML = `<td><strong>${escapeHtml(p.nombre)}</strong><br><small>${escapeHtml(p.codigo)}</small></td><td><small>${costoTxt}</small></td><td>${ganTxt}</td>`;
             frag.appendChild(tr);
         });
         tbody.innerHTML = ''; tbody.appendChild(frag);
     };
 
-    window.filtrarProductosConDebounce = function() {
+    window.filtrarProductosConDebounce = () => {
         clearTimeout(timeoutBusquedaInv);
         timeoutBusquedaInv = setTimeout(() => {
-            const q = (document.getElementById('buscador').value || "").trim().toLowerCase();
-            renderizarInventario(q ? inventarioGlobal.filter(p => p._busqueda.includes(q)) : inventarioGlobal);
-        }, 120);
+            const t = (document.getElementById('buscador')?.value || "").trim().toLowerCase();
+            renderizarInventario(t ? inventarioGlobal.filter(p => (p._busqueda || "").includes(t)) : inventarioGlobal);
+        }, 90);
     };
 
-    window.chequearEnterBuscadorInventario = function(e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            clearTimeout(timeoutBusquedaInv);
-            const inp = document.getElementById('buscador');
-            if (inp) inp.value = '';
-            limiteActualInventario = LIMITE_FILAS_TABLA;
-            renderizarInventario(inventarioGlobal);
-        }
+    window.chequearEnterBuscadorInventario = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); e.target.value = ''; limiteActualInventario = LIMITE_FILAS_TABLA; renderizarInventario(inventarioGlobal); }
     };
 
-    window.filtrarProductosVentasConDebounce = function() {
+    window.filtrarProductosVentasConDebounce = () => {
         clearTimeout(timeoutBusquedaVentas);
         timeoutBusquedaVentas = setTimeout(() => {
-            const q = (document.getElementById('buscadorVentas').value || "").trim().toLowerCase();
-            ultimoFiltroVentas = q;
+            const t = (document.getElementById('buscadorVentas')?.value || "").trim().toLowerCase();
+            ultimoFiltroVentas = t;
             indiceSeleccionVenta = 0;
-            renderizarVentas(obtenerListaFiltradaVentas(q));
-        }, 120);
+            renderizarVentas(obtenerListaFiltradaVentas(t));
+        }, 70);
     };
 
-    window.chequearEnterBuscadorVentas = function(e) {
+    window.chequearEnterBuscadorVentas = (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); return moverSeleccionVentas(1); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); return moverSeleccionVentas(-1); }
         if (e.key === 'Enter') {
             e.preventDefault();
-            clearTimeout(timeoutBusquedaVentas);
-            const inp = document.getElementById('buscadorVentas');
-            const q = (inp?.value || "").trim();
+            const q = (document.getElementById('buscadorVentas')?.value || "").trim();
             if (!q) return;
             const matchExacto = mapaPorCodigo.get(q);
-            const lista = matchExacto ? [matchExacto] : obtenerListaFiltradaVentas(q);
-            const objetivo = lista[indiceSeleccionVenta] || lista[0];
-            if (objetivo) {
-                agregarAlCarrito(objetivo.id, 'Unidad');
-                if (inp) inp.value = '';
-                ultimoFiltroVentas = '';
-                indiceSeleccionVenta = 0;
+            const lista = obtenerListaFiltradaVentas(q);
+            const elegido = matchExacto || lista[indiceSeleccionVenta] || lista[0];
+            if (elegido) {
+                agregarAlCarrito(elegido.id, 'Unidad');
+                window.alternarTicketFlotante(true);
+                e.target.value = ''; ultimoFiltroVentas = ''; indiceSeleccionVenta = 0;
                 renderizarVentas(inventarioGlobal);
-                inp?.focus();
+            } else {
+                alert("Producto no encontrado en esta sucursal.");
             }
         }
     };
 
     document.addEventListener('keydown', (e) => {
-        const modalPin = document.getElementById('modalPin');
-        if (modalPin && modalPin.style.display !== 'none') return;
-
         if (e.key === 'F2') {
             e.preventDefault();
-            window.cambiarPestaña('ventas');
-            const inp = document.getElementById('buscadorVentas');
-            inp?.focus(); inp?.select();
-            return;
-        }
-        if (e.key === 'F9' || e.key === 'F10') {
+            if (!document.getElementById('tab-ventas')?.classList.contains('active')) window.cambiarPestaña('ventas');
+            document.getElementById('buscadorVentas')?.focus();
+            document.getElementById('buscadorVentas')?.select();
+        } else if (e.key === 'F9') {
             e.preventDefault();
-            if (!procesandoVenta) cobrarEImprimir(e.key === 'F9' ? 'termica' : 'carta');
-            return;
-        }
-        if (!document.getElementById('tab-ventas')?.classList.contains('active')) return;
-        const tag = document.activeElement?.tagName;
-        const enBuscadorVentas = document.activeElement?.id === 'buscadorVentas';
-
-        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && (enBuscadorVentas || tag === 'BODY')) {
+            if (!procesandoVenta) cobrarEImprimir('termica');
+        } else if (e.key === 'F10') {
             e.preventDefault();
-            moverSeleccionVentas(e.key === 'ArrowDown' ? 1 : -1);
-            return;
-        }
-        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-        if ((e.key === '+' || e.key === '=' || e.key === '-') && carrito.length > 0) {
-            e.preventDefault();
-            cambiarCantidadCarrito(indiceCarritoSeleccionado, (e.key === '-' ? -1 : 1));
+            if (!procesandoVenta) cobrarEImprimir('carta');
+        } else if ((e.key === '+' || e.key === '=') && document.getElementById('tab-ventas')?.classList.contains('active') && document.activeElement?.tagName !== 'INPUT' && carrito.length) {
+            e.preventDefault(); cambiarCantidadCarrito(indiceCarritoSeleccionado, 1);
+        } else if (e.key === '-' && document.getElementById('tab-ventas')?.classList.contains('active') && document.activeElement?.tagName !== 'INPUT' && carrito.length) {
+            e.preventDefault(); cambiarCantidadCarrito(indiceCarritoSeleccionado, -1);
         }
     });
 
@@ -4638,125 +4677,127 @@
             if (!audioCtxBeep) audioCtxBeep = new Ctx();
             if (audioCtxBeep.state === 'suspended') audioCtxBeep.resume();
             const osc = audioCtxBeep.createOscillator();
-            const gain = audioCtxBeep.createGain();
-            osc.type = 'sine'; osc.frequency.value = 1046;
-            gain.gain.setValueAtTime(0.12, audioCtxBeep.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtxBeep.currentTime + 0.12);
-            osc.connect(gain); gain.connect(audioCtxBeep.destination);
+            const g = audioCtxBeep.createGain();
+            osc.type = 'sine'; osc.frequency.value = 1120;
+            g.gain.setValueAtTime(0.08, audioCtxBeep.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtxBeep.currentTime + 0.12);
+            osc.connect(g); g.connect(audioCtxBeep.destination);
             osc.start(); osc.stop(audioCtxBeep.currentTime + 0.13);
         } catch (e) {}
     }
 
-    function procesarCodigoDetectado(codigoCrudo) {
-        const codigo = String(codigoCrudo || "").trim();
-        if (!codigo || enfriamientoEscaneo) return;
+    function procesarCodigoEscaneado(codigo) {
+        const limpio = String(codigo || "").trim();
+        if (!limpio || enfriamientoEscaneo) return;
         enfriamientoEscaneo = true;
-        clearTimeout(timeoutEnfriamiento);
-        timeoutEnfriamiento = setTimeout(() => { enfriamientoEscaneo = false; }, 1200);
         reproducirBeepEscaneo();
+        clearTimeout(timeoutEnfriamiento);
+        timeoutEnfriamiento = setTimeout(() => { enfriamientoEscaneo = false; }, 1100);
 
         if (modoEscanerActual === 'inventario') {
-            document.getElementById('codigoBarras').value = codigo;
+            document.getElementById('codigoBarras').value = limpio;
+            window.detenerEscaneo();
+            document.getElementById('nombreProducto')?.focus();
+            return;
+        }
+        const prod = mapaPorCodigo.get(limpio) || inventarioGlobal.find(p => String(p.codigo || "").trim() === limpio);
+        if (prod) {
+            agregarAlCarrito(prod.id, 'Unidad');
+            window.alternarTicketFlotante(true);
             window.detenerEscaneo();
         } else {
-            const match = mapaPorCodigo.get(codigo) || inventarioGlobal.find(p => String(p.codigo || "").trim().toLowerCase() === codigo.toLowerCase());
-            if (match) {
-                agregarAlCarrito(match.id, 'Unidad');
-                window.detenerEscaneo();
-            } else {
-                const inp = document.getElementById('buscadorVentas');
-                if (inp) { inp.value = codigo; window.filtrarProductosVentasConDebounce(); }
-                window.detenerEscaneo();
-            }
+            document.getElementById('buscadorVentas').value = limpio;
+            filtrarProductosVentasConDebounce();
+            alert(`Código "${limpio}" no encontrado en ${sucursalActual}.`);
         }
     }
 
-    window.iniciarEscanerCamera = async function(modo = 'inventario') {
+    window.iniciarEscanerCamera = async function(modo) {
         modoEscanerActual = modo;
-        const esVentas = modo === 'ventas';
-        const viewport = document.getElementById(esVentas ? 'interactiveVentas' : 'interactive');
-        const btnDetener = document.getElementById(esVentas ? 'btnDetenerVentas' : 'btnDetener');
-        if (!viewport) return;
         window.detenerEscaneo();
-        viewport.style.display = 'block';
-        if (btnDetener) btnDetener.style.display = 'inline-flex';
+        const esInv = modo === 'inventario';
+        const vp = document.getElementById(esInv ? 'interactive' : 'interactiveVentas');
+        const btnDet = document.getElementById(esInv ? 'btnDetener' : 'btnDetenerVentas');
+        if (!vp) return;
+        vp.style.display = 'block';
+        if (btnDet) btnDet.style.display = 'inline-flex';
+        enfriamientoEscaneo = false;
 
-        if (navigator.mediaDevices?.getUserMedia) {
+        if ('BarcodeDetector' in window) {
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
                 streamEscanerActivo = stream;
                 const video = document.createElement('video');
-                video.setAttribute('playsinline', 'true'); video.muted = true; video.srcObject = stream;
-                video.style.cssText = 'width:100%;height:100%;object-fit:cover;';
-                viewport.innerHTML = ''; viewport.appendChild(video);
+                video.setAttribute('playsinline', ''); video.muted = true; video.srcObject = stream;
+                vp.innerHTML = ''; vp.appendChild(video);
                 await video.play();
-
-                if ('BarcodeDetector' in window) {
-                    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e'] });
-                    intervaloDetectorNativo = setInterval(async () => {
-                        if (enfriamientoEscaneo || video.readyState < 2) return;
-                        try { const codes = await detector.detect(video); if (codes?.[0]?.rawValue) procesarCodigoDetectado(codes[0].rawValue); } catch (e) {}
-                    }, 260);
-                    return;
-                }
+                const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e'] });
+                intervaloDetectorNativo = setInterval(async () => {
+                    if (enfriamientoEscaneo || video.readyState < 2) return;
+                    try { const cods = await detector.detect(video); if (cods?.length && cods[0].rawValue) procesarCodigoEscaneado(cods[0].rawValue); } catch (e) {}
+                }, 260);
+                return;
             } catch (e) {}
         }
 
         if (typeof Quagga !== 'undefined') {
             Quagga.init({
-                inputStream: { type: "LiveStream", target: viewport, constraints: { facingMode: "environment" } },
+                inputStream: { type: "LiveStream", target: vp, constraints: { facingMode: "environment" } },
                 decoder: { readers: ["ean_reader", "code_128_reader", "ean_8_reader", "code_39_reader", "upc_reader"] },
                 locate: true
             }, (err) => {
-                if (err) { viewport.style.display = 'none'; if (btnDetener) btnDetener.style.display = 'none'; return alert("No se pudo iniciar la cámara."); }
+                if (err) return alert("Error cámara: " + err.message);
                 Quagga.start();
+                Quagga.onDetected((d) => { const c = d?.codeResult?.code; if (c) procesarCodigoEscaneado(c); });
             });
-            Quagga.offDetected();
-            Quagga.onDetected((d) => { if (d?.codeResult?.code) procesarCodigoDetectado(d.codeResult.code); });
         }
     };
 
     window.detenerEscaneo = function() {
         clearInterval(intervaloDetectorNativo); intervaloDetectorNativo = null;
+        clearTimeout(timeoutEnfriamiento); enfriamientoEscaneo = false;
         if (streamEscanerActivo) { streamEscanerActivo.getTracks().forEach(t => t.stop()); streamEscanerActivo = null; }
-        try { if (typeof Quagga !== 'undefined') Quagga.stop(); } catch (e) {}
+        if (typeof Quagga !== 'undefined') { try { Quagga.stop(); } catch (e) {} }
         ['interactive', 'interactiveVentas'].forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.innerHTML = ''; } });
         ['btnDetener', 'btnDetenerVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     };
 
-    if ('serviceWorker' in navigator) {
-        let swRegistroPendiente = null, recargandoPorSW = false;
-        const bannerSW = document.getElementById('bannerActualizacionSW');
-        const btnActSW = document.getElementById('btnAplicarActualizacionSW');
-        const btnOcultarSW = document.getElementById('btnOcultarActualizacionSW');
+    (function registrarServiceWorkerPWA() {
+        if (!('serviceWorker' in navigator)) return;
+        const banner = document.getElementById('bannerActualizacionSW');
+        const btnRec = document.getElementById('btnAplicarActualizacionSW');
+        const btnOcu = document.getElementById('btnOcultarActualizacionSW');
+        let workerEnEspera = null;
 
-        function mostrarBannerActualizacionSW(reg) {
-            swRegistroPendiente = reg || swRegistroPendiente;
-            if (bannerSW) bannerSW.classList.add('visible');
-        }
-        btnActSW?.addEventListener('click', () => {
-            const worker = swRegistroPendiente?.waiting;
-            if (worker) { recargandoPorSW = true; worker.postMessage({ type: 'SKIP_WAITING' }); }
+        const mostrarBanner = (reg) => {
+            workerEnEspera = reg?.waiting || workerEnEspera;
+            if (banner) banner.classList.add('visible');
+        };
+        if (btnOcu) btnOcu.addEventListener('click', () => banner?.classList.remove('visible'));
+        if (btnRec) btnRec.addEventListener('click', () => {
+            if (workerEnEspera) workerEnEspera.postMessage({ type: 'SKIP_WAITING' });
             else window.location.reload();
         });
-        btnOcultarSW?.addEventListener('click', () => bannerSW?.classList.remove('visible'));
-        navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recargandoPorSW) return; recargandoPorSW = false; window.location.reload(); });
 
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-                if (reg.waiting) mostrarBannerActualizacionSW(reg);
+        let recargandoPorSW = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (recargandoPorSW) return;
+            recargandoPorSW = true;
+            window.location.reload();
+        });
+
+        window.addEventListener('load', async () => {
+            try {
+                const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+                if (reg.waiting) mostrarBanner(reg);
                 reg.addEventListener('updatefound', () => {
                     const nw = reg.installing;
                     if (!nw) return;
-                    nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) mostrarBannerActualizacionSW(reg); });
+                    nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) mostrarBanner(reg); });
                 });
-            }).catch(() => {});
+            } catch (e) {}
         });
-    }
-
-    actualizarEtiquetasSucursal();
-    actualizarIndicadorModulo('ventas');
-    ajustarAlturaTopbar();
+    })();
 </script>
 </body>
 </html>
