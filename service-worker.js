@@ -1,4 +1,4 @@
-const CACHE_NAME = 'farmapp-pos-v1.4';
+const CACHE_NAME = 'farmapp-pos-v1.3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -39,12 +39,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Dejar pasar peticiones a Firebase, CDN o APIs externas sin cachearlas aquí
+  // Dejar pasar peticiones a Firebase, CDN y APIs externas sin cachear aquí
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Para index.html y navegación: primero red (network-first), respaldo en caché
+  // index.html y navegación: primero red, respaldo en caché
   if (event.request.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
     event.respondWith(
       fetch(event.request)
@@ -53,20 +53,27 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           return response;
         })
-        .catch(() => caches.match(event.request).then((res) => res || caches.match('./index.html')))
+        .catch(() =>
+          caches.match(event.request).then((res) => res || caches.match('./index.html'))
+        )
     );
     return;
   }
 
-  // Para el resto de archivos locales (imágenes, manifest, etc.): caché primero
+  // Archivos locales (imágenes, manifest): caché primero con actualización en segundo plano
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return response;
-      });
+      const fetchPromise = fetch(event.request)
+        .then((response) => {
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(() => cached);
+
+      return cached || fetchPromise;
     })
   );
 });
