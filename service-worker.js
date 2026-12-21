@@ -1,79 +1,85 @@
-const CACHE_NAME = "farmapp-pos-pro-v1.2-20261220";
+const CACHE_NAME = "farmapp-pos-pro-v1.2";
 
 const ASSETS_ESTATICOS = [
-    "./",
-    "./index.html",
-    "./manifest.json",
-    "./icon-192.png",
-    "./icon-512.png",
-    "./pasti.png"
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./pasti.png",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_ESTATICOS))
-    );
-    self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(ASSETS_ESTATICOS.map((url) => cache.add(url)))
+    )
+  );
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-    event.waitUntil(
-        caches.keys().then((keys) =>
-            Promise.all(
-                keys
-                    .filter((key) => key !== CACHE_NAME)
-                    .map((key) => caches.delete(key))
-            )
-        ).then(() => self.clients.claim())
-    );
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
 });
 
 self.addEventListener("message", (event) => {
-    if (event.data && event.data.type === "SKIP_WAITING") {
-        self.skipWaiting();
-    }
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("fetch", (event) => {
-    const req = event.request;
-    if (req.method !== "GET") return;
+  const req = event.request;
+  if (req.method !== "GET") return;
 
-    const url = new URL(req.url);
-    const esMismoOrigen = url.origin === self.location.origin;
+  const url = new URL(req.url);
 
-    // Nunca interceptar Firebase, Firestore, Auth, CDNs externos ni APIs
-    if (!esMismoOrigen) return;
+  // Nunca cachear llamadas a Firebase, Firestore, Auth, APIs ni CDNs externos
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.includes("firestore.googleapis.com") ||
+    url.pathname.includes("generativelanguage.googleapis.com")
+  ) {
+    return;
+  }
 
-    // HTML / navegación: Network-first para que los cambios de index.html entren rápido,
-    // con fallback a caché si estás sin conexión.
-    if (req.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname === "/") {
-        event.respondWith(
-            fetch(req)
-                .then((resp) => {
-                    if (resp && resp.ok) {
-                        const copia = resp.clone();
-                        caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copia));
-                    }
-                    return resp;
-                })
-                .catch(() => caches.match("./index.html").then((cached) => cached || caches.match("./")))
-        );
-        return;
-    }
-
-    // Estáticos locales (iconos, manifest, pasti.png): Stale-While-Revalidate
+  // HTML / navegación: Network-first para recibir cambios rápidos en GitHub Pages
+  if (req.mode === "navigate" || req.destination === "document") {
     event.respondWith(
-        caches.match(req).then((cached) => {
-            const red = fetch(req)
-                .then((resp) => {
-                    if (resp && resp.ok) {
-                        const copia = resp.clone();
-                        caches.open(CACHE_NAME).then((cache) => cache.put(req, copia));
-                    }
-                    return resp;
-                })
-                .catch(() => cached);
-            return cached || red;
+      fetch(req)
+        .then((res) => {
+          const copia = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copia));
+          return res;
         })
+        .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
     );
+    return;
+  }
+
+  // Imágenes, manifest y estáticos locales: Cache-first con actualización en segundo plano
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const red = fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copia = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copia));
+          }
+          return res;
+        })
+        .catch(() => cached);
+
+      return cached || red;
+    })
+  );
 });
