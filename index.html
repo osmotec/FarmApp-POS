@@ -3261,19 +3261,19 @@
 
     function guardarCacheInventarioLocal(suc, lista) {
         try {
-            const sucNorm = limpiarNombreSucursal(suc);
+            const sucNorm = limpiarNombreSucursal(suc).toLowerCase();
             const aislada = (lista || [])
-                .filter(item => normalizarSucursalDoc(item) === sucNorm)
-                .map(({ _busqueda, _optimista, ...rest }) => ({ ...rest, sucursal: sucNorm }));
-            localStorage.setItem(obtenerClaveCacheInventario(sucNorm), JSON.stringify(aislada));
+                .filter(item => normalizarSucursalDoc(item).toLowerCase() === sucNorm)
+                .map(({ _busqueda, _optimista, ...rest }) => ({ ...rest, sucursal: limpiarNombreSucursal(suc) }));
+            localStorage.setItem(obtenerClaveCacheInventario(suc), JSON.stringify(aislada));
         } catch (e) {}
     }
 
     function leerCacheInventarioLocal(suc) {
         try {
-            const sucNorm = limpiarNombreSucursal(suc);
-            const p = JSON.parse(localStorage.getItem(obtenerClaveCacheInventario(sucNorm)) || "[]");
-            return Array.isArray(p) ? p.filter(item => normalizarSucursalDoc(item) === sucNorm) : [];
+            const sucNorm = limpiarNombreSucursal(suc).toLowerCase();
+            const p = JSON.parse(localStorage.getItem(obtenerClaveCacheInventario(suc)) || "[]");
+            return Array.isArray(p) ? p.filter(item => normalizarSucursalDoc(item).toLowerCase() === sucNorm) : [];
         } catch (e) { return []; }
     }
 
@@ -3339,8 +3339,8 @@
     }
 
     function filtrarInventarioPorSucursalDesdeCompleta(nombreSucursal) {
-        const sucObjetivo = limpiarNombreSucursal(nombreSucursal) || SUCURSAL_DEFAULT;
-        return inventarioCompletoNube.filter(p => normalizarSucursalDoc(p) === sucObjetivo);
+        const sucObjetivo = (limpiarNombreSucursal(nombreSucursal) || SUCURSAL_DEFAULT).toLowerCase();
+        return inventarioCompletoNube.filter(p => normalizarSucursalDoc(p).toLowerCase() === sucObjetivo);
     }
 
     function obtenerListaFiltradaVentas(textoFiltro) {
@@ -3366,7 +3366,7 @@
         indexarInventarioEnMemoria(listaSucursal);
         guardarCacheInventarioLocal(sucursalActual, listaSucursal);
 
-        if (limpiarNombreSucursal(sucursalReporteFiltro) === limpiarNombreSucursal(sucursalActual)) {
+        if (limpiarNombreSucursal(sucursalReporteFiltro).toLowerCase() === limpiarNombreSucursal(sucursalActual).toLowerCase()) {
             inventarioReporteFiltrado = listaSucursal;
             if (document.getElementById('tab-reportes')?.classList.contains('active')) actualizarReportesInventario(inventarioReporteFiltrado);
         }
@@ -3383,9 +3383,9 @@
     }
 
     function aplicarVentasSucursalReporte() {
-        const sucRep = limpiarNombreSucursal(sucursalReporteFiltro) || SUCURSAL_DEFAULT;
-        const ventasSuc = ventasCompletasNube.filter(v => normalizarSucursalDoc(v) === sucRep);
-        const pendSuc = leerVentasPendientes().filter(v => normalizarSucursalDoc(v) === sucRep);
+        const sucRep = (limpiarNombreSucursal(sucursalReporteFiltro) || SUCURSAL_DEFAULT).toLowerCase();
+        const ventasSuc = ventasCompletasNube.filter(v => normalizarSucursalDoc(v).toLowerCase() === sucRep);
+        const pendSuc = leerVentasPendientes().filter(v => normalizarSucursalDoc(v).toLowerCase() === sucRep);
         ventasHistoricasGlobal = [...pendSuc, ...ventasSuc].sort((a, b) =>
             String(b.fechaHora || b.fecha || "").localeCompare(String(a.fechaHora || a.fecha || ""))
         );
@@ -3406,7 +3406,7 @@
             return { ...raw, sucursal: sucDoc, usosClinicos: usosNorm, _busqueda: construirTextoBusquedaProducto({ ...raw, usosClinicos: usosNorm }, sucDoc) };
         });
         indexarInventarioEnMemoria(preparados);
-        if (limpiarNombreSucursal(sucursalReporteFiltro) === sucNorm) inventarioReporteFiltrado = preparados;
+        if (limpiarNombreSucursal(sucursalReporteFiltro).toLowerCase() === sucNorm.toLowerCase()) inventarioReporteFiltrado = preparados;
         if (document.getElementById('tab-ventas')?.classList.contains('active')) renderizarVentas(inventarioGlobal);
         if (document.getElementById('tab-inventario')?.classList.contains('active')) {
             renderizarInventario(inventarioGlobal);
@@ -3532,7 +3532,7 @@
         const data = docSnap.data();
         const sucursalNorm = normalizarSucursalDoc(data);
         const usosNorm = data.usosClinicos ? String(data.usosClinicos).trim() : "";
-        const item = { id: docSnap.id, ...data, sucursal: sucNorm, usosClinicos: usosNorm, _optimista: false };
+        const item = { id: docSnap.id, ...data, sucursal: sucursalNorm, usosClinicos: usosNorm, _optimista: false };
         item._busqueda = construirTextoBusquedaProducto({ ...item, usosClinicos: usosNorm }, sucNorm);
         return item;
     }
@@ -3625,17 +3625,27 @@
     function suscribirInventarioCompleto() {
         if (!db) return;
         if (unsubscribeInventario) unsubscribeInventario();
-        unsubscribeInventario = onSnapshot(collection(db, "inventario_farmacia"), (snap) => {
-            inventarioCompletoNube = fusionarInventarioSinDuplicados(snap.docs);
-            aplicarInventarioSucursalActual();
-            if (leerVentasPendientes().length > 0 && navigator.onLine) sincronizarVentasPendientes(false);
-        }, () => {
-            if (!cargarInventarioDesdeCacheLocal(sucursalActual)) {
+        unsubscribeInventario = onSnapshot(
+            collection(db, "inventario_farmacia"),
+            (snap) => {
+                inventarioCompletoNube = fusionarInventarioSinDuplicados(snap.docs);
+                aplicarInventarioSucursalActual();
+                if (leerVentasPendientes().length > 0 && navigator.onLine) sincronizarVentasPendientes(false);
+            },
+            (err) => {
+                console.error("Error en onSnapshot inventario_farmacia:", err);
+                const cargoCache = cargarInventarioDesdeCacheLocal(sucursalActual);
                 const s = document.getElementById('syncStatus');
-                if (s) { s.innerHTML = `Sin conexión · ${escapeHtml(sucursalActual)}: 0`; s.style.color = "#FCA5A5"; }
+                const codigo = err?.code || "error";
+                if (s) {
+                    s.innerHTML = cargoCache
+                        ? `Caché local (${escapeHtml(codigo)}) · ${escapeHtml(sucursalActual)}: ${inventarioGlobal.length}`
+                        : `Sin acceso a inventario (${escapeHtml(codigo)}) · Revisa reglas/Auth`;
+                    s.style.color = "#FCA5A5";
+                }
                 document.querySelector('.status-bar-bottom')?.classList.add('offline');
             }
-        });
+        );
     }
 
     function procesarSnapshotVentas(snap, sucObjetivo, fechaCorte) {
@@ -3643,7 +3653,7 @@
         snap.forEach(d => {
             const data = d.data() || {};
             const sucDoc = normalizarSucursalDoc(data);
-            if (sucDoc !== sucObjetivo) return;
+            if (sucDoc.toLowerCase() !== sucObjetivo.toLowerCase()) return;
             const fechaNorm = data.fecha || (data.fechaHora ? String(data.fechaHora).slice(0, 10) : "");
             if (fechaNorm && fechaNorm < fechaCorte) return;
             lista.push({
@@ -3734,7 +3744,7 @@
         actualizarEtiquetasSucursal();
         if (inventarioCompletoNube.length > 0) {
             inventarioReporteFiltrado = filtrarInventarioPorSucursalDesdeCompleta(sucursalReporteFiltro);
-        } else if (sucursalReporteFiltro === sucursalActual) {
+        } else if (sucursalReporteFiltro.toLowerCase() === sucursalActual.toLowerCase()) {
             inventarioReporteFiltrado = inventarioGlobal;
         }
         suscribirVentasCompletas(sucursalReporteFiltro);
@@ -3892,7 +3902,7 @@
         }
         const filtradas = (ventasCompletasNube || []).filter(v => {
             const f = String(v.fecha || (v.fechaHora ? v.fechaHora.slice(0, 10) : ""));
-            return f.startsWith(`${anio}-`) && (alcance === "ACTUAL" ? normalizarSucursalDoc(v) === sucursalActual : true);
+            return f.startsWith(`${anio}-`) && (alcance === "ACTUAL" ? normalizarSucursalDoc(v).toLowerCase() === sucursalActual.toLowerCase() : true);
         });
         let totalMonto = 0, totalGan = 0;
         filtradas.forEach(v => { if (v.estado !== 'anulada') { totalMonto += Number(v.total) || 0; totalGan += Number(v.ganancia) || 0; } });
@@ -3912,7 +3922,7 @@
         if (btn) { btn.disabled = true; btn.innerText = "⏳ Procesando..."; }
         try {
             const snap = await conTimeout(getDocs(query(collection(db, "ventas_farmacia"), where("fecha", ">=", `${anio}-01-01`), where("fecha", "<=", `${anio}-12-31`))), 15000, "Tiempo agotado");
-            const objetivo = snap.docs.filter(d => alcance === "ACTUAL" ? normalizarSucursalDoc(d.data()) === sucursalActual : true);
+            const objetivo = snap.docs.filter(d => alcance === "ACTUAL" ? normalizarSucursalDoc(d.data()).toLowerCase() === sucursalActual.toLowerCase() : true);
             if (objetivo.length === 0) return alert(`No hay registros del año ${anio}.`);
             if (!confirm(`Se respaldarán en Excel y eliminarán ${objetivo.length.toLocaleString()} ventas del año ${anio}. ¿Continuar?`)) return;
 
@@ -4389,7 +4399,7 @@
             document.getElementById('btnTabRep')?.classList.add('active');
             document.getElementById('tab-reportes')?.classList.add('active');
             if (inventarioCompletoNube.length > 0) inventarioReporteFiltrado = filtrarInventarioPorSucursalDesdeCompleta(sucursalReporteFiltro);
-            else if (sucursalReporteFiltro === sucursalActual) inventarioReporteFiltrado = inventarioGlobal;
+            else if (sucursalReporteFiltro.toLowerCase() === sucursalActual.toLowerCase()) inventarioReporteFiltrado = inventarioGlobal;
             suscribirVentasCompletas(sucursalReporteFiltro);
             aplicarVentasSucursalReporte();
             actualizarReportesInventario(inventarioReporteFiltrado);
@@ -4635,7 +4645,7 @@
         const frag = document.createDocumentFragment();
 
         if (!lista.length) {
-            const otrasSucursales = inventarioCompletoNube.filter(p => normalizarSucursalDoc(p) !== sucursalActual).length;
+            const otrasSucursales = inventarioCompletoNube.filter(p => normalizarSucursalDoc(p).toLowerCase() !== sucursalActual.toLowerCase()).length;
             const msgExtra = otrasSucursales > 0
                 ? `<br><small>Hay ${otrasSucursales} producto(s) asignados a otras sucursales.</small>`
                 : "";
@@ -4840,195 +4850,183 @@
 
         const existe = carrito.find(i => i.id === id && i.modoVenta === (esCaja ? 'Caja' : 'Unidad'));
         const reqActual = carrito.filter(i => i.id === id).reduce((s, i) => s + i.unidadesTotales, 0);
-        if (reqActual + factor > stockDisp) return alert(`Stock insuficiente para ${prod.nombre}.`);
+        if (reqActual + factor > stockDisp) return alert(`Stock insuficiente para "${prod.nombre}".`);
 
-        if (existe) { existe.cantidadReq++; existe.unidadesTotales += factor; }
-        else carrito.push({ id: prod.id, codigo: prod.codigo, nombre: prod.nombre, modoVenta: esCaja ? 'Caja' : 'Unidad', factor, cantidadReq: 1, unidadesTotales: factor, precio, costo, estante: prod.estante || 'General' });
-        indiceCarritoSeleccionado = existe ? carrito.indexOf(existe) : carrito.length - 1;
+        if (existe) { existe.cantidadReq += 1; existe.unidadesTotales += factor; }
+        else carrito.push({ id: prod.id, nombre: prod.nombre, modoVenta: esCaja ? 'Caja' : 'Unidad', factorUnidades: factor, cantidadReq: 1, unidadesTotales: factor, precio, costo });
+
+        window.alternarTicketFlotante(true);
+        renderizarCarrito();
+    };
+
+    window.cambiarCantidadCarrito = function(index, delta) {
+        const item = carrito[index];
+        if (!item) return;
+        const prod = mapaInventario.get(item.id);
+        const nueva = item.cantidadReq + delta;
+        if (nueva <= 0) { carrito.splice(index, 1); indiceCarritoSeleccionado = Math.max(0, Math.min(indiceCarritoSeleccionado, carrito.length - 1)); renderizarCarrito(); return; }
+        const reqOtros = carrito.filter((x, i) => x.id === item.id && i !== index).reduce((s, x) => s + x.unidadesTotales, 0);
+        if (reqOtros + (nueva * item.factorUnidades) > (Number(prod?.cantidad) || 0)) return alert("Stock insuficiente.");
+        item.cantidadReq = nueva; item.unidadesTotales = nueva * item.factorUnidades;
         renderizarCarrito();
     };
 
     function renderizarCarrito() {
         const tbody = document.getElementById('listaCarrito');
-        const total = calcularTotalCarritoNumerico();
+        let total = 0;
         if (!carrito.length) {
             tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">El carrito está vacío</td></tr>`;
-            document.getElementById('totalCarrito').innerText = "Q0.00";
-            actualizarBadgeContadorCarrito(); calcularVuelto(); return;
+            document.getElementById('totalCarrito').innerText = 'Q0.00';
+            actualizarBadgeContadorCarrito();
+            calcularVuelto();
+            return;
         }
-        if (indiceCarritoSeleccionado >= carrito.length) indiceCarritoSeleccionado = carrito.length - 1;
         const frag = document.createDocumentFragment();
         carrito.forEach((item, idx) => {
+            const sub = item.precio * item.cantidadReq;
+            total += sub;
             const tr = document.createElement('tr');
             if (idx === indiceCarritoSeleccionado) tr.classList.add('fila-carrito-seleccionada');
             tr.onclick = () => { indiceCarritoSeleccionado = idx; renderizarCarrito(); };
             tr.innerHTML = `
-                <td>${escapeHtml(item.nombre)} ${item.modoVenta === 'Caja' ? '<span class="badge-warning">Caja</span>' : ''}</td>
-                <td>
-                    <div style="display:flex;align-items:center;gap:3px;">
-                        <button type="button" class="btn-qty" onclick="event.stopPropagation();cambiarCantidadCarrito(${idx},-1)">-</button>
-                        <strong>${item.cantidadReq}</strong>
-                        <button type="button" class="btn-qty" onclick="event.stopPropagation();cambiarCantidadCarrito(${idx},1)">+</button>
-                    </div>
+                <td>${escapeHtml(item.nombre)} ${item.modoVenta === 'Caja' ? '<span class="badge-ok">Caja</span>' : ''}</td>
+                <td style="white-space:nowrap;">
+                    <button type="button" class="btn-qty" onclick="event.stopPropagation(); cambiarCantidadCarrito(${idx},-1)">-</button>
+                    <strong style="margin:0 4px;">${item.cantidadReq}</strong>
+                    <button type="button" class="btn-qty" onclick="event.stopPropagation(); cambiarCantidadCarrito(${idx},1)">+</button>
                 </td>
-                <td>Q${(item.precio * item.cantidadReq).toFixed(2)}</td>
-                <td><button type="button" class="btn-danger" style="padding:3px 6px;" onclick="event.stopPropagation();quitarDelCarrito(${idx})">X</button></td>`;
+                <td>Q${sub.toFixed(2)}</td>
+                <td><button type="button" class="btn-danger" onclick="event.stopPropagation(); quitarDelCarrito(${idx})">X</button></td>`;
             frag.appendChild(tr);
         });
-        tbody.innerHTML = ''; tbody.appendChild(frag);
+        tbody.innerHTML = '';
+        tbody.appendChild(frag);
         document.getElementById('totalCarrito').innerText = `Q${total.toFixed(2)}`;
-        actualizarBadgeContadorCarrito(); calcularVuelto();
+        actualizarBadgeContadorCarrito();
+        calcularVuelto();
     }
 
-    window.cambiarCantidadCarrito = function(idx, delta) {
-        const item = carrito[idx];
-        if (!item) return;
-        const nueva = item.cantidadReq + delta;
-        if (nueva <= 0) return quitarDelCarrito(idx);
-        const prod = mapaInventario.get(item.id);
-        const stockDisp = prod ? (Number(prod.cantidad) || 0) : item.unidadesTotales;
-        const otros = carrito.filter((x, i) => i !== idx && x.id === item.id).reduce((s, x) => s + x.unidadesTotales, 0);
-        if (otros + nueva * item.factor > stockDisp) return alert("Stock insuficiente.");
-        item.cantidadReq = nueva; item.unidadesTotales = nueva * item.factor;
-        renderizarCarrito();
-    };
-
-    window.quitarDelCarrito = (idx) => { carrito.splice(idx, 1); renderizarCarrito(); };
+    window.quitarDelCarrito = (i) => { carrito.splice(i, 1); renderizarCarrito(); };
 
     window.calcularVuelto = function() {
         const total = calcularTotalCarritoNumerico();
-        const ef = parseFloat(document.getElementById('montoEfectivo').value) || 0;
+        const ef = parseFloat(document.getElementById('montoEfectivo')?.value) || 0;
         const lbl = document.getElementById('textoVuelto');
-        if (ef === 0 && total === 0) { lbl.innerText = "Q0.00"; lbl.style.color = "var(--primary-dark)"; return; }
-        const dif = ef - total;
-        if (dif < 0) { lbl.innerText = `Falta Q${Math.abs(dif).toFixed(2)}`; lbl.style.color = "var(--danger)"; }
-        else { lbl.innerText = `Q${dif.toFixed(2)}`; lbl.style.color = "var(--primary-dark)"; }
+        if (!lbl) return;
+        if (ef === 0 && total === 0) { lbl.innerText = "Q0.00"; lbl.style.color = "var(--primary-dark)"; }
+        else if (ef < total) { lbl.innerText = `Falta Q${(total - ef).toFixed(2)}`; lbl.style.color = "var(--danger)"; }
+        else { lbl.innerText = `Q${(ef - total).toFixed(2)}`; lbl.style.color = "var(--success)"; }
     };
-
-    function prepararComprobantes(items, total, efectivo, vuelto, fechaStr, cli = clienteSeleccionadoVenta) {
-        const nom = cli?.nombre || "Consumidor Final";
-        const nit = cli?.nit || "CF";
-        const dir = cli?.direccion || "";
-        const correo = cli?.correo || "";
-        const cfg = leerConfigTicketTermico();
-        const anchoChars = cfg.formato === "58mm" ? 28 : 38;
-        const sep = "-".repeat(anchoChars);
-
-        document.getElementById('ticketSucursalNombre').innerText = sucursalActual;
-        document.getElementById('ticketFechaHora').innerText = fechaStr;
-        document.getElementById('ticketClienteNombre').innerText = nom;
-        document.getElementById('ticketClienteNit').innerText = nit;
-        document.getElementById('ticketContenidoItems').innerHTML = items.map(i => {
-            const sub = (i.precio * i.cantidadReq).toFixed(2);
-            const etiqueta = i.modoVenta === 'Caja' ? `${i.nombre} [Caja]` : i.nombre;
-            const cantLinea = `${i.cantidadReq} x Q${Number(i.precio).toFixed(2)}`;
-            const espacios = Math.max(1, anchoChars - cantLinea.length - (`Q${sub}`).length);
-            return `<div style="margin-bottom:2px;">${escapeHtml(etiqueta)}</div><div style="white-space:pre;">${escapeHtml(cantLinea + " ".repeat(espacios) + "Q" + sub)}</div><div style="white-space:pre;">${escapeHtml(sep)}</div>`;
-        }).join('');
-        document.getElementById('ticketTotalTexto').innerText = `TOTAL: Q${total.toFixed(2)}`;
-        document.getElementById('ticketEfectivoTexto').innerText = `EFECTIVO: Q${efectivo.toFixed(2)}`;
-        document.getElementById('ticketVueltoTexto').innerText = `CAMBIO: Q${vuelto.toFixed(2)}`;
-
-        document.getElementById('cartaSucursalNombre').innerText = `Sucursal: ${sucursalActual}`;
-        document.getElementById('cartaFechaHora').innerText = fechaStr;
-        document.getElementById('cartaClienteNombre').innerText = nom;
-        document.getElementById('cartaClienteNit').innerText = nit;
-        document.getElementById('cartaClienteDireccionWrap').style.display = dir ? 'inline' : 'none';
-        document.getElementById('cartaClienteDireccion').innerText = dir;
-        document.getElementById('cartaClienteCorreoWrap').style.display = correo ? 'inline' : 'none';
-        document.getElementById('cartaClienteCorreo').innerText = correo;
-        document.getElementById('cartaContenidoItems').innerHTML = items.map(i => {
-            const sub = i.precio * i.cantidadReq;
-            return `<tr><td style="padding:4px 6px;border:1px solid #ddd;">${escapeHtml(i.nombre)}${i.modoVenta === 'Caja' ? ' (Caja)' : ''}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:center;">${i.cantidadReq}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:right;">Q${i.precio.toFixed(2)}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:right;">Q${sub.toFixed(2)}</td></tr>`;
-        }).join('');
-        document.getElementById('cartaTotalTexto').innerText = `Q${total.toFixed(2)}`;
-        document.getElementById('cartaEfectivoTexto').innerText = `Q${efectivo.toFixed(2)}`;
-        document.getElementById('cartaVueltoTexto').innerText = `Q${vuelto.toFixed(2)}`;
-    }
 
     window.cobrarEImprimir = async function(formato) {
         if (procesandoVenta) return;
         if (!carrito.length) return alert("El carrito está vacío.");
-        const total = calcularTotalCarritoNumerico();
-        const efectivo = parseFloat(document.getElementById('montoEfectivo').value) || 0;
+        sincronizarClienteVentaManual();
+
+        let total = 0, ganancia = 0;
+        const resumen = [], detalleItems = [], descuentos = new Map();
+
+        for (const item of carrito) {
+            const sub = item.precio * item.cantidadReq;
+            total += sub;
+            ganancia += (item.precio - item.costo) * item.cantidadReq;
+            resumen.push(`${item.nombre}${item.modoVenta === 'Caja' ? ' [Caja]' : ''} (x${item.cantidadReq})`);
+            detalleItems.push({ prodId: item.id, nombre: item.nombre, modoVenta: item.modoVenta, cantidad: item.cantidadReq, unidades: item.unidadesTotales, precio: item.precio, subtotal: sub });
+            const prev = descuentos.get(item.id) || { unidades: 0, nombre: item.nombre };
+            prev.unidades += item.unidadesTotales;
+            descuentos.set(item.id, prev);
+        }
+
+        const efectivo = parseFloat(document.getElementById('montoEfectivo')?.value) || 0;
         if (efectivo < total) return alert(`Efectivo insuficiente. Faltan Q${(total - efectivo).toFixed(2)}.`);
+        const vuelto = efectivo - total;
+
+        const ahora = new Date();
+        const fechaIso = obtenerFechaLocalISO(ahora);
+        const horaStr = ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const ventaDoc = {
+            sucursal: sucursalActual, fecha: fechaIso, mes: obtenerMesLocalISO(ahora),
+            fechaHora: ahora.toISOString(), hora: horaStr,
+            clienteId: clienteSeleccionadoVenta.id || "", clienteNombre: clienteSeleccionadoVenta.nombre || "Consumidor Final",
+            clienteNit: clienteSeleccionadoVenta.nit || "CF", clienteDireccion: clienteSeleccionadoVenta.direccion || "", clienteCorreo: clienteSeleccionadoVenta.correo || "",
+            productos: resumen.join(", "), detalleItems, total, ganancia, efectivo, vuelto, estado: "activa"
+        };
 
         procesandoVenta = true;
         const btnT = document.getElementById('btnCobrarTermica'), btnC = document.getElementById('btnCobrarCarta');
         if (btnT) btnT.disabled = true; if (btnC) btnC.disabled = true;
 
+        let guardadaEnNube = false;
         try {
-            const descuentos = new Map();
-            let ganancia = 0;
-            const detalleItems = [], resumenTxt = [];
-            for (const item of carrito) {
-                const prod = mapaInventario.get(item.id);
-                if (!prod || (Number(prod.cantidad) || 0) < item.unidadesTotales) throw new Error(`Stock insuficiente para ${item.nombre}.`);
-                ganancia += (item.precio - item.costo) * item.cantidadReq;
-                resumenTxt.push(`${item.nombre}${item.modoVenta === 'Caja' ? ' [Caja]' : ''} (${item.cantidadReq})`);
-                detalleItems.push({ prodId: item.id, nombre: item.nombre, modoVenta: item.modoVenta, cantidad: item.cantidadReq, unidades: item.unidadesTotales, subtotal: item.precio * item.cantidadReq });
-                const prev = descuentos.get(item.id) || { unidades: 0 };
-                descuentos.set(item.id, { unidades: prev.unidades + item.unidadesTotales });
-            }
-
-            const ahora = new Date();
-            const fechaIso = obtenerFechaLocalISO(ahora), mesIso = obtenerMesLocalISO(ahora);
-            const horaStr = ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            const fechaCompleta = `${fechaIso} ${horaStr}`;
-            const clienteActual = { ...clienteSeleccionadoVenta };
-            const itemsVenta = carrito.map(i => ({ ...i }));
-            const vuelto = efectivo - total;
-
-            const ventaDoc = {
-                sucursal: sucursalActual, fecha: fechaIso, mes: mesIso, hora: horaStr, fechaHora: fechaCompleta,
-                clienteNombre: clienteActual.nombre || "Consumidor Final", clienteNit: clienteActual.nit || "CF",
-                productos: resumenTxt.join(', '), detalleItems, total, efectivo, vuelto, ganancia, estado: "activa"
-            };
-
-            let guardadaEnNube = false;
             if (navigator.onLine && db) {
-                try {
-                    await aplicarVentaEnTransaccion(ventaDoc, descuentos);
-                    guardadaEnNube = true;
-                    dispararDestelloSync();
-                } catch (errTx) {
-                    if (/Stock insuficiente/i.test(errTx?.message || "")) throw errTx;
-                }
-            }
-
-            if (!guardadaEnNube) {
+                await aplicarVentaEnTransaccion(ventaDoc, descuentos);
+                guardadaEnNube = true;
+                dispararDestelloSync();
+            } else {
+                const pend = leerVentasPendientes();
                 const idLocal = `pend_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                const arrDesc = Array.from(descuentos.entries()).map(([prodId, info]) => ({ prodId, unidades: info.unidades }));
-                guardarVentasPendientes([...leerVentasPendientes(), { idLocal, ...ventaDoc, descuentos: arrDesc }]);
+                pend.push({ ...ventaDoc, idLocal, descuentos: Array.from(descuentos.entries()).map(([prodId, info]) => ({ prodId, unidades: info.unidades })) });
+                guardarVentasPendientes(pend);
                 inventarioCompletoNube = inventarioCompletoNube.map(p => {
-                    const d = descuentos.get(p.id);
-                    return d ? { ...p, cantidad: Math.max(0, (Number(p.cantidad) || 0) - d.unidades) } : p;
+                    const desc = descuentos.get(p.id);
+                    if (!desc) return p;
+                    const nStock = Math.max(0, (Number(p.cantidad) || 0) - desc.unidades);
+                    return { ...p, cantidad: nStock, vendidos: (Number(p.vendidos) || 0) + desc.unidades };
                 });
                 aplicarInventarioSucursalActual();
-                aplicarVentasSucursalReporte();
+                alert("Sin conexión: venta guardada localmente y descontada del stock. Se subirá al recuperar Internet.");
             }
-
-            prepararComprobantes(itemsVenta, total, efectivo, vuelto, fechaCompleta, clienteActual);
-            carrito = [];
-            document.getElementById('montoEfectivo').value = '';
-            seleccionarClienteEnVenta("");
-            renderizarCarrito();
-
-            limpiarModoImpresion();
-            if (formato === 'termica') {
-                document.documentElement.classList.add('imprimiendo-termica');
-                document.body.classList.add('modo-impresion-termica');
-            } else {
-                document.body.classList.add('modo-impresion-carta');
-            }
-            window.print();
-        } catch (e) {
-            alert(e.message || "Error al procesar la venta.");
-        } finally {
+        } catch (err) {
             procesandoVenta = false;
             if (btnT) btnT.disabled = false; if (btnC) btnC.disabled = false;
+            return alert(`No se pudo completar la venta: ${err.message || err}`);
         }
+
+        if (guardadaEnNube && limpiarNombreSucursal(sucursalReporteFiltro).toLowerCase() === limpiarNombreSucursal(sucursalActual).toLowerCase()) {
+            ventasCompletasNube = [{ id: `tmp_${Date.now()}`, ...ventaDoc }, ...ventasCompletasNube];
+            aplicarVentasSucursalReporte();
+        }
+
+        if (formato === 'carta') prepararComprobanteCarta(ventaDoc, detalleItems, total, efectivo, vuelto);
+        else prepararTicketTermico(ventaDoc, detalleItems, total, efectivo, vuelto);
+
+        carrito = []; renderizarCarrito();
+        document.getElementById('montoEfectivo').value = '';
+        document.getElementById('textoVuelto').innerText = 'Q0.00';
+        seleccionarClienteEnVenta("");
+
+        limpiarModoImpresion();
+        if (formato === 'carta') {
+            document.body.classList.add('modo-impresion-carta');
+        } else {
+            document.documentElement.classList.add('imprimiendo-termica');
+            document.body.classList.add('modo-impresion-termica');
+        }
+        window.print();
+        setTimeout(() => { limpiarModoImpresion(); procesandoVenta = false; if (btnT) btnT.disabled = false; if (btnC) btnC.disabled = false; }, 1200);
     };
+
+    function prepararTicketTermico(ventaDoc, items, total, efectivo, vuelto) {
+        document.getElementById('ticketSucursalNombre').innerText = ventaDoc.sucursal;
+        document.getElementById('ticketFechaHora').innerText = `${ventaDoc.fecha} ${ventaDoc.hora}`;
+        document.getElementById('ticketClienteNombre').innerText = ventaDoc.clienteNombre;
+        document.getElementById('ticketClienteNit').innerText = ventaDoc.clienteNit;
+        document.getElementById('ticketContenidoItems').innerHTML = items.map(i => `<div>${escapeHtml(i.nombre)} x${i.cantidad} — Q${i.subtotal.toFixed(2)}</div>`).join('');
+        document.getElementById('ticketTotalTexto').innerText = `TOTAL: Q${total.toFixed(2)}`;
+        document.getElementById('ticketEfectivoTexto').innerText = `EFECTIVO: Q${efectivo.toFixed(2)}`;
+        document.getElementById('ticketVueltoTexto').innerText = `VUELTO: Q${vuelto.toFixed(2)}`;
+    }
+
+    function prepararComprobanteCarta(ventaDoc, items, total, efectivo, vuelto) {
+        document.getElementById('cartaSucursalNombre').innerText = `Sucursal: ${ventaDoc.sucursal}`;
+        document.getElementById('cartaFechaHora').innerText = `${ventaDoc.fecha} ${ventaDoc.hora}`;
+        document.getElementById('cartaClienteNombre').innerText = ventaDoc.clienteNombre;
+        document.getElementById('cartaClienteNit').innerText = ventaDoc.clienteNit;
+        document.getElementById('cartaContenidoItems').innerHTML = items.map(i => `<tr><td style="padding:4px 6px;border:1px solid #ddd;">${escapeHtml(i.nombre)}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:center;">${i.cantidad}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:right;">Q${i.precio.toFixed(2)}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:right;">Q${i.subtotal.toFixed(2)}</td></tr>`).join('');
+        document.getElementById('cartaTotalTexto').innerText = `Q${total.toFixed(2)}`;
+        document.getElementById('cartaEfectivoTexto').innerText = `Q${efectivo.toFixed(2)}`;
+        document.getElementById('cartaVueltoTexto').innerText = `Q${vuelto.toFixed(2)}`;
+    }
 
     function renderizarResumenVentasHoy() {
         const tbody = document.getElementById('listaResumenVentas');
@@ -5037,205 +5035,190 @@
             tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Aún no hay ventas registradas hoy.</td></tr>`;
             return;
         }
-        tbody.innerHTML = historialVentasDia.map(v => {
+        const frag = document.createDocumentFragment();
+        historialVentasDia.forEach(v => {
             const anulada = v.estado === 'anulada';
-            return `<tr style="${anulada ? 'opacity:0.55;text-decoration:line-through;' : ''}">
-                <td><strong>#${v.numero}</strong><br><small>${escapeHtml(v.hora)}</small></td>
-                <td>${escapeHtml(v.productos)}${anulada ? ' <span class="badge-danger">ANULADA</span>' : ''}</td>
-                <td><strong>Q${v.total.toFixed(2)}</strong><br><small>Gan: Q${v.ganancia.toFixed(2)}</small></td>
-                <td>${anulada ? '<span class="badge-danger">Anulada</span>' : `<button type="button" class="btn-danger" onclick="anularVentaHoy('${escaparJsString(v.id)}','${escaparJsString(v.idLocal)}')">Anular</button>`}</td>
-            </tr>`;
-        }).join('');
-    }
-
-    function agruparVentas(lista, campo) {
-        const map = new Map();
-        lista.forEach(v => {
-            if (v.estado === 'anulada') return;
-            const clave = v[campo] || (v.fechaHora ? String(v.fechaHora).slice(0, campo === 'mes' ? 7 : 10) : '');
-            if (!clave) return;
-            const actual = map.get(clave) || { clave, productosCant: 0, total: 0, ganancia: 0 };
-            const cantItems = Array.isArray(v.detalleItems) ? v.detalleItems.reduce((s, d) => s + (Number(d.cantidad) || 0), 0) : 1;
-            actual.productosCant += cantItems; actual.total += Number(v.total) || 0; actual.ganancia += Number(v.ganancia) || 0;
-            map.set(clave, actual);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>#${v.numero}</strong><br><small>${escapeHtml(v.hora || '')}</small></td>
+                <td>${escapeHtml(v.productos || '')} ${anulada ? '<span class="badge-danger">ANULADA</span>' : ''}</td>
+                <td><strong>Q${(v.total || 0).toFixed(2)}</strong><br><small>Gan: Q${(v.ganancia || 0).toFixed(2)}</small></td>
+                <td>${anulada ? '<span class="badge-danger">Anulada</span>' : `<button type="button" class="btn-danger" onclick="anularVentaHoy('${escaparJsString(v.id)}','${escaparJsString(v.idLocal)}')">Anular</button>`}</td>`;
+            frag.appendChild(tr);
         });
-        return Array.from(map.values()).sort((a, b) => b.clave.localeCompare(a.clave));
+        tbody.innerHTML = '';
+        tbody.appendChild(frag);
     }
 
-    function renderizarReportesDiariosYMensuales(lista) {
-        const dias = agruparVentas(lista, 'fecha'), meses = agruparVentas(lista, 'mes');
-        document.getElementById('listaVentasPorDia').innerHTML = dias.length
-            ? dias.map(d => `<tr><td><strong>${escapeHtml(d.clave)}</strong></td><td>${d.productosCant}</td><td><strong>Q${d.total.toFixed(2)}</strong><br><small>Gan: Q${d.ganancia.toFixed(2)}</small></td></tr>`).join('')
-            : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No hay registros.</td></tr>`;
-        document.getElementById('listaVentasPorMes').innerHTML = meses.length
-            ? meses.map(m => `<tr><td><strong>${escapeHtml(m.clave)}</strong></td><td>${m.productosCant}</td><td><strong>Q${m.total.toFixed(2)}</strong><br><small>Gan: Q${m.ganancia.toFixed(2)}</small></td></tr>`).join('')
-            : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No hay registros.</td></tr>`;
+    function renderizarReportesDiariosYMensuales(ventas) {
+        const porDia = new Map(), porMes = new Map();
+        ventas.forEach(v => {
+            if (v.estado === 'anulada') return;
+            const fecha = v.fecha || (v.fechaHora ? String(v.fechaHora).slice(0, 10) : "");
+            if (!fecha) return;
+            const mes = fecha.slice(0, 7);
+            const cant = (Array.isArray(v.detalleItems) ? v.detalleItems : []).reduce((s, d) => s + (Number(d.cantidad) || 0), 0) || 1;
+            const dObj = porDia.get(fecha) || { fecha, cant: 0, venta: 0, ganancia: 0 };
+            dObj.cant += cant; dObj.venta += Number(v.total) || 0; dObj.ganancia += Number(v.ganancia) || 0;
+            porDia.set(fecha, dObj);
+            const mObj = porMes.get(mes) || { mes, cant: 0, venta: 0, ganancia: 0 };
+            mObj.cant += cant; mObj.venta += Number(v.total) || 0; mObj.ganancia += Number(v.ganancia) || 0;
+            porMes.set(mes, mObj);
+        });
+
+        const tbodyDia = document.getElementById('listaVentasPorDia');
+        const dias = Array.from(porDia.values()).sort((a, b) => b.fecha.localeCompare(a.fecha));
+        tbodyDia.innerHTML = dias.length ? dias.map(d => `<tr><td><strong>${escapeHtml(d.fecha)}</strong></td><td>${d.cant}</td><td><strong>Q${d.venta.toFixed(2)}</strong><br><small>Gan: Q${d.ganancia.toFixed(2)}</small></td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Sin registros.</td></tr>`;
+
+        const tbodyMes = document.getElementById('listaVentasPorMes');
+        const meses = Array.from(porMes.values()).sort((a, b) => b.mes.localeCompare(a.mes));
+        tbodyMes.innerHTML = meses.length ? meses.map(m => `<tr><td><strong>${escapeHtml(m.mes)}</strong></td><td>${m.cant}</td><td><strong>Q${m.venta.toFixed(2)}</strong><br><small>Gan: Q${m.ganancia.toFixed(2)}</small></td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Sin registros.</td></tr>`;
     }
-
-    window.exportarPdfAgrupado = function(tipo) {
-        const datos = agruparVentas(ventasHistoricasGlobal, tipo === 'dia' ? 'fecha' : 'mes');
-        if (!datos.length) return alert("No hay datos para exportar.");
-        document.getElementById('pdfTituloReporte').innerText = tipo === 'dia' ? `REPORTE DIARIO — ${sucursalReporteFiltro}` : `REPORTE MENSUAL — ${sucursalReporteFiltro}`;
-        document.getElementById('pdfSubtituloFecha').innerText = `Generado: ${new Date().toLocaleString()}`;
-        let tV = 0, tG = 0;
-        const filas = datos.map(d => { tV += d.total; tG += d.ganancia; return `<tr><td style="padding:6px;border:1px solid #ccc;">${escapeHtml(d.clave)}</td><td style="padding:6px;border:1px solid #ccc;text-align:center;">${d.productosCant}</td><td style="padding:6px;border:1px solid #ccc;text-align:right;">Q${d.total.toFixed(2)}</td><td style="padding:6px;border:1px solid #ccc;text-align:right;">Q${d.ganancia.toFixed(2)}</td></tr>`; }).join('');
-        document.getElementById('pdfContenidoCuerpo').innerHTML = `<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#0F2942;color:#fff;"><th style="padding:6px;border:1px solid #ccc;">Periodo</th><th style="padding:6px;border:1px solid #ccc;">Productos</th><th style="padding:6px;border:1px solid #ccc;">Ventas</th><th style="padding:6px;border:1px solid #ccc;">Ganancia</th></tr></thead><tbody>${filas}</tbody></table><p style="margin-top:10px;text-align:right;"><strong>Total Ventas: Q${tV.toFixed(2)} | Ganancia: Q${tG.toFixed(2)}</strong></p>`;
-        limpiarModoImpresion();
-        document.body.classList.add('modo-impresion-pdf');
-        window.print();
-    };
-
-    window.aplicarFiltroFechas = function() {
-        const desde = document.getElementById('filtroFechaDesde').value, hasta = document.getElementById('filtroFechaHasta').value;
-        if (!desde || !hasta) return alert("Selecciona ambas fechas.");
-        let tV = 0, tG = 0;
-        ventasHistoricasGlobal.forEach(v => { if (v.estado !== 'anulada' && v.fecha >= desde && v.fecha <= hasta) { tV += Number(v.total) || 0; tG += Number(v.ganancia) || 0; } });
-        document.getElementById('filtroTotalVenta').innerText = `Q${tV.toFixed(2)}`;
-        document.getElementById('filtroTotalGanancia').innerText = `Q${tG.toFixed(2)}`;
-        document.getElementById('resultadoFiltroContainer').style.display = 'block';
-    };
-
-    window.limpiarFiltroFechas = () => { document.getElementById('filtroFechaDesde').value = ''; document.getElementById('filtroFechaHasta').value = ''; document.getElementById('resultadoFiltroContainer').style.display = 'none'; };
 
     function actualizarReportesInventario(lista) {
         const hoy = hoyMedianoche();
         const prox = [], agot = [];
         lista.forEach(p => {
-            const c = Number(p.cantidad) || 0;
-            if (c <= 2) agot.push(p);
+            const cant = Number(p.cantidad) || 0;
+            if (cant <= 2) agot.push(p);
             if (p.vencimiento) {
                 const dias = Math.ceil((new Date(p.vencimiento + "T00:00:00") - hoy) / 86400000);
                 if (dias <= 90) prox.push({ ...p, dias });
             }
         });
         prox.sort((a, b) => a.dias - b.dias);
-        document.getElementById('listaProximosVencer').innerHTML = prox.length
-            ? prox.map(p => `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td>${escapeHtml(p.lote || 'N/D')} / ${escapeHtml(p.vencimiento)}</td><td><span class="${p.dias < 0 ? 'badge-danger' : 'badge-warning'}">${p.dias < 0 ? `Vencido (${Math.abs(p.dias)}d)` : `${p.dias} días`}</span></td></tr>`).join('')
-            : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No hay productos próximos a vencer. 🎉</td></tr>`;
-
-        document.getElementById('listaAgotados').innerHTML = agot.length
-            ? agot.map(p => `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td>${escapeHtml(formatearStockDetallado(p))} · <span class="ubicacion-badge">📍 ${escapeHtml(p.estante || 'General')}</span></td><td><button type="button" class="btn-edit" onclick="cargarParaEditar('${escaparJsString(p.id)}','${escaparJsString(p.codigo)}','${escaparJsString(p.nombre)}','${escaparJsString(p.usosClinicos || '')}','${escaparJsString(p.lote)}','${escaparJsString(p.estante)}','${escaparJsString(p.proveedor || '')}','${escaparJsString(p.tipoEmpaque || 'Unidad')}',${p.unidadesPorCaja || 1},${p.cantidad},${p.precioCosto},${p.precioVenta},'${escaparJsString(p.vencimiento)}')">Reponer</button></td></tr>`).join('')
-            : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Sin productos agotados.</td></tr>`;
-
+        document.getElementById('listaProximosVencer').innerHTML = prox.length ? prox.map(p => `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td>${escapeHtml(p.lote || 'N/D')} / ${escapeHtml(p.vencimiento)}</td><td><span class="${p.dias < 0 ? 'badge-danger' : 'badge-warning'}">${p.dias < 0 ? 'VENCIDO' : p.dias + ' d'}</span></td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Sin productos próximos a vencer. 🎉</td></tr>`;
+        document.getElementById('listaAgotados').innerHTML = agot.length ? agot.map(p => `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td>${p.cantidad || 0} u. · <span class="ubicacion-badge">📍 ${escapeHtml(p.estante || 'General')}</span></td><td><button type="button" class="btn-sell" onclick="solicitarReposicionWhatsApp('${escaparJsString(p.nombre)}','${escaparJsString(p.lote || 'N/D')}')">Pedir</button></td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Sin agotados.</td></tr>`;
         renderizarMasVendidos(lista, null);
-        filtrarGananciaPorProducto(lista);
+        if (!document.getElementById('cuerpoGananciaUnitaria')?.style.display || document.getElementById('cuerpoGananciaUnitaria').style.display !== 'none') filtrarGananciaPorProducto(lista);
     }
 
-    function renderizarMasVendidos(lista, ventasLista) {
+    function renderizarMasVendidos(lista, ventas) {
         const tbody = document.getElementById('listaMasVendidos');
         if (!tbody) return;
-        let items = [];
-        if (Array.isArray(ventasLista) && ventasLista.length > 0) {
-            const cont = new Map();
-            ventasLista.forEach(v => {
-                if (v.estado === 'anulada') return;
-                (Array.isArray(v.detalleItems) ? v.detalleItems : []).forEach(d => {
-                    const k = String(d.nombre || '').trim();
-                    if (k) cont.set(k, (cont.get(k) || 0) + (Number(d.cantidad) || 0));
-                });
-            });
-            items = Array.from(cont.entries()).map(([nombre, vendidos]) => ({ nombre, vendidos, estante: mapaInventario.get(nombre)?.estante || 'General' }));
-        } else {
-            items = lista.filter(p => (Number(p.vendidos) || 0) > 0).map(p => ({ nombre: p.nombre, vendidos: Number(p.vendidos) || 0, estante: p.estante || 'General' }));
-        }
-        items.sort((a, b) => b.vendidos - a.vendidos);
-        tbody.innerHTML = items.length
-            ? items.slice(0, 15).map(i => `<tr><td><strong>${escapeHtml(i.nombre)}</strong></td><td><span class="badge-ok">${i.vendidos}</span></td><td><span class="ubicacion-badge">📍 ${escapeHtml(i.estante)}</span></td></tr>`).join('')
-            : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Sin ventas registradas aún.</td></tr>`;
+        const orden = [...lista].sort((a, b) => (Number(b.vendidos) || 0) - (Number(a.vendidos) || 0)).filter(p => (Number(p.vendidos) || 0) > 0).slice(0, 10);
+        tbody.innerHTML = orden.length ? orden.map(p => `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td><strong>${p.vendidos || 0}</strong></td><td><span class="ubicacion-badge">📍 ${escapeHtml(p.estante || 'General')}</span></td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Sin ventas registradas aún.</td></tr>`;
     }
 
     window.filtrarGananciaPorProducto = function(listaBase = inventarioReporteFiltrado) {
+        const tbody = document.getElementById('listaGananciaProductos');
+        if (!tbody) return;
         const q = (document.getElementById('buscadorGananciaProducto')?.value || "").trim().toLowerCase();
-        const lista = q ? listaBase.filter(p => `${p.nombre} ${p.codigo}`.toLowerCase().includes(q)) : listaBase;
-        document.getElementById('listaGananciaProductos').innerHTML = lista.slice(0, 100).map(p => {
+        const lista = q ? listaBase.filter(p => `${p.nombre || ''} ${p.codigo || ''}`.toLowerCase().includes(q)) : listaBase;
+        tbody.innerHTML = lista.slice(0, 60).map(p => {
             const info = obtenerPreciosYFactorProducto(p);
             const gan = info.precioUnidad - info.costoUnidad;
             return `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td>C: Q${info.costoUnidad.toFixed(2)} / V: Q${info.precioUnidad.toFixed(2)}</td><td><strong style="color:${gan >= 0 ? 'var(--success)' : 'var(--danger)'};">Q${gan.toFixed(2)}</strong></td></tr>`;
         }).join('') || `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Sin coincidencias.</td></tr>`;
     };
 
-    window.enviarAgotadosWhatsApp = function() {
-        const agot = inventarioReporteFiltrado.filter(p => (Number(p.cantidad) || 0) <= 2);
-        if (!agot.length) return alert("No hay productos agotados o con stock bajo.");
-        const txt = `📋 *REPOSICIÓN — ${sucursalReporteFiltro}*\n` + agot.map(p => `• ${p.nombre} (${formatearStockDetallado(p)})`).join('\n');
-        window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+    window.aplicarFiltroFechas = function() {
+        const d = document.getElementById('filtroFechaDesde').value, h = document.getElementById('filtroFechaHasta').value;
+        if (!d || !h) return alert("Selecciona Desde y Hasta.");
+        let tot = 0, gan = 0;
+        ventasHistoricasGlobal.forEach(v => { if (v.estado !== 'anulada' && v.fecha >= d && v.fecha <= h) { tot += Number(v.total) || 0; gan += Number(v.ganancia) || 0; } });
+        document.getElementById('filtroTotalVenta').innerText = `Q${tot.toFixed(2)}`;
+        document.getElementById('filtroTotalGanancia').innerText = `Q${gan.toFixed(2)}`;
+        document.getElementById('resultadoFiltroContainer').style.display = 'block';
     };
 
-    window.generarOfertasRecuperacion = function() {
+    window.limpiarFiltroFechas = () => { document.getElementById('filtroFechaDesde').value = ''; document.getElementById('filtroFechaHasta').value = ''; document.getElementById('resultadoFiltroContainer').style.display = 'none'; };
+
+    window.exportarPdfAgrupado = function(modo) {
+        const mapa = new Map();
+        ventasHistoricasGlobal.forEach(v => {
+            if (v.estado === 'anulada') return;
+            const clave = modo === 'mes' ? (v.fecha || '').slice(0, 7) : (v.fecha || '');
+            if (!clave) return;
+            const cur = mapa.get(clave) || { clave, venta: 0, ganancia: 0, tx: 0 };
+            cur.venta += Number(v.total) || 0; cur.ganancia += Number(v.ganancia) || 0; cur.tx += 1;
+            mapa.set(clave, cur);
+        });
+        const filas = Array.from(mapa.values()).sort((a, b) => b.clave.localeCompare(a.clave));
+        document.getElementById('pdfTituloReporte').innerText = `REPORTE ${modo === 'mes' ? 'MENSUAL' : 'DIARIO'} — ${sucursalReporteFiltro}`;
+        document.getElementById('pdfSubtituloFecha').innerText = `Generado: ${new Date().toLocaleString()}`;
+        document.getElementById('pdfContenidoCuerpo').innerHTML = `<table style="width:100%;border-collapse:collapse;"><thead><tr><th style="border:1px solid #000;padding:6px;">Periodo</th><th style="border:1px solid #000;padding:6px;">Ventas</th><th style="border:1px solid #000;padding:6px;">Total</th><th style="border:1px solid #000;padding:6px;">Ganancia</th></tr></thead><tbody>${filas.map(f => `<tr><td style="border:1px solid #000;padding:6px;">${escapeHtml(f.clave)}</td><td style="border:1px solid #000;padding:6px;">${f.tx}</td><td style="border:1px solid #000;padding:6px;">Q${f.venta.toFixed(2)}</td><td style="border:1px solid #000;padding:6px;">Q${f.ganancia.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
+        limpiarModoImpresion(); document.body.classList.add('modo-impresion-pdf'); window.print(); setTimeout(limpiarModoImpresion, 800);
+    };
+
+    window.solicitarReposicionWhatsApp = (nombre, lote) => window.open(`https://wa.me/?text=${encodeURIComponent(`Hola, favor cotizar reposición para *${nombre}* (Lote: ${lote}) - ${sucursalActual}.`)}`, '_blank');
+    window.enviarAgotadosWhatsApp = () => {
+        const agot = inventarioReporteFiltrado.filter(p => (Number(p.cantidad) || 0) <= 2);
+        if (!agot.length) return alert("No hay agotados.");
+        window.open(`https://wa.me/?text=${encodeURIComponent(`*Agotados / Stock bajo (${sucursalActual}):*\n` + agot.map(p => `- ${p.nombre} (${p.cantidad || 0} u.)`).join('\n'))}`, '_blank');
+    };
+    window.generarOfertasRecuperacion = () => {
         const hoy = hoyMedianoche();
-        const cand = inventarioReporteFiltrado.filter(p => {
-            if ((Number(p.cantidad) || 0) <= 0 || !p.vencimiento) return false;
-            const d = Math.ceil((new Date(p.vencimiento + "T00:00:00") - hoy) / 86400000);
-            return d >= 0 && d <= 60;
-        });
-        const cont = document.getElementById('resultadoOfertasContainer'), txtDiv = document.getElementById('contenidoOfertasTexto');
+        const ofertas = inventarioReporteFiltrado.filter(p => (Number(p.cantidad) || 0) > 0 && p.vencimiento && Math.ceil((new Date(p.vencimiento + "T00:00:00") - hoy) / 86400000) <= 60);
+        const cont = document.getElementById('resultadoOfertasContainer'), txt = document.getElementById('contenidoOfertasTexto');
         document.getElementById('cuerpoOfertasRetractil').style.display = 'block';
-        document.getElementById('iconoFlechaOfertas').innerText = '▲';
-        if (!cand.length) {
-            txtDiv.innerHTML = "No hay productos por vencer en menos de o igual a 60 días.";
-            cont.style.display = 'block'; textoUltimasOfertasGeneradas = ""; return;
-        }
-        const lineas = cand.map(p => {
-            const info = obtenerPreciosYFactorProducto(p);
-            return `• ${p.nombre}: Q${info.precioUnidad.toFixed(2)} → *Q${(info.precioUnidad * 0.8).toFixed(2)}* (Vence ${p.vencimiento})`;
-        });
-        textoUltimasOfertasGeneradas = `🏷️ *OFERTAS FLASH — ${sucursalReporteFiltro}*\n` + lineas.join('\n');
-        txtDiv.innerHTML = lineas.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+        if (!ofertas.length) { txt.innerHTML = "No hay productos por vencer en 60 días."; cont.style.display = 'block'; textoUltimasOfertasGeneradas = ""; return; }
+        textoUltimasOfertasGeneradas = `*Ofertas Flash (${sucursalActual}):*\n` + ofertas.map(p => `- ${p.nombre}: Q${(obtenerPreciosYFactorProducto(p).precioUnidad * 0.8).toFixed(2)} (vence ${p.vencimiento})`).join('\n');
+        txt.innerHTML = textoUltimasOfertasGeneradas.replace(/\n/g, '<br>');
         cont.style.display = 'block';
     };
+    window.enviarOfertasWhatsApp = () => { if (textoUltimasOfertasGeneradas) window.open(`https://wa.me/?text=${encodeURIComponent(textoUltimasOfertasGeneradas)}`, '_blank'); };
 
-    window.enviarOfertasWhatsApp = () => { if (!textoUltimasOfertasGeneradas) return alert("Genera las ofertas primero."); window.open(`https://wa.me/?text=${encodeURIComponent(textoUltimasOfertasGeneradas)}`, '_blank'); };
-
-    function reproducirBeep() {
+    function reproducirBeepEscaneo() {
         try {
-            if (!audioCtxBeep) audioCtxBeep = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = audioCtxBeep.createOscillator(), g = audioCtxBeep.createGain();
-            osc.frequency.value = 1050; g.gain.value = 0.08;
-            osc.connect(g); g.connect(audioCtxBeep.destination);
-            osc.start(); osc.stop(audioCtxBeep.currentTime + 0.09);
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtxBeep) audioCtxBeep = new Ctx();
+            const osc = audioCtxBeep.createOscillator(), gain = audioCtxBeep.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(1046, audioCtxBeep.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtxBeep.currentTime);
+            osc.connect(gain); gain.connect(audioCtxBeep.destination);
+            osc.start(); osc.stop(audioCtxBeep.currentTime + 0.12);
         } catch (e) {}
     }
 
-    function manejarCodigoDetectado(codigo) {
-        if (enfriamientoEscaneo) return;
-        enfriamientoEscaneo = true; reproducirBeep();
+    function procesarCodigoEscaneado(codigo) {
+        const limpio = String(codigo || '').trim();
+        if (!limpio || enfriamientoEscaneo) return;
+        enfriamientoEscaneo = true; reproducirBeepEscaneo();
         if (modoEscanerActual === 'inventario') {
-            document.getElementById('codigoBarras').value = codigo;
+            document.getElementById('codigoBarras').value = limpio;
             window.abrirModalEditarProducto();
+            window.detenerEscaneo();
         } else {
-            const prod = mapaPorCodigo.get(codigo) || inventarioGlobal.find(p => String(p.codigo || '').trim() === codigo);
-            if (prod) agregarAlCarrito(prod.id, 'Unidad');
-            else { document.getElementById('buscadorVentas').value = codigo; filtrarProductosVentasConDebounce(); }
+            const prod = mapaPorCodigo.get(limpio);
+            if (prod) { agregarAlCarrito(prod.id, 'Unidad'); window.detenerEscaneo(); }
+            else { document.getElementById('buscadorVentas').value = limpio; filtrarProductosVentasConDebounce(); }
         }
-        window.detenerEscaneo();
         clearTimeout(timeoutEnfriamiento);
         timeoutEnfriamiento = setTimeout(() => { enfriamientoEscaneo = false; }, 1200);
     }
 
     window.iniciarEscanerCamera = async function(modo) {
         modoEscanerActual = modo;
+        const esInv = modo === 'inventario';
+        const cont = document.getElementById(esInv ? 'interactive' : 'interactiveVentas');
+        const btnDet = document.getElementById(esInv ? 'btnDetener' : 'btnDetenerVentas');
         window.detenerEscaneo();
-        const vp = document.getElementById(modo === 'inventario' ? 'interactive' : 'interactiveVentas');
-        const btnDet = document.getElementById(modo === 'inventario' ? 'btnDetener' : 'btnDetenerVentas');
-        vp.style.display = 'block'; btnDet.style.display = 'block';
+        cont.style.display = 'block'; btnDet.style.display = 'inline-flex';
         try {
-            streamEscanerActivo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            const video = document.createElement('video');
-            video.srcObject = streamEscanerActivo; video.setAttribute('playsinline', ''); video.muted = true;
-            vp.innerHTML = ''; vp.appendChild(video); await video.play();
-            if ('BarcodeDetector' in window) {
-                const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e'] });
+            if ('BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia) {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+                streamEscanerActivo = stream;
+                const video = document.createElement('video');
+                video.srcObject = stream; video.setAttribute('playsinline', 'true'); video.muted = true;
+                video.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+                cont.innerHTML = ''; cont.appendChild(video); await video.play();
+                const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
                 intervaloDetectorNativo = setInterval(async () => {
-                    try { const codes = await det.detect(video); if (codes?.length && codes[0].rawValue) manejarCodigoDetectado(codes[0].rawValue.trim()); } catch (e) {}
+                    if (enfriamientoEscaneo || video.readyState < 2) return;
+                    try { const codes = await detector.detect(video); if (codes?.length) procesarCodigoEscaneado(codes[0].rawValue); } catch (e) {}
                 }, 260);
-            } else if (typeof Quagga !== 'undefined') {
-                Quagga.init({ inputStream: { type: 'LiveStream', target: vp, constraints: { facingMode: 'environment' } }, decoder: { readers: ['ean_reader', 'code_128_reader', 'upc_reader'] } }, (err) => {
-                    if (err) return;
-                    Quagga.start();
-                    Quagga.onDetected((res) => { const c = res?.codeResult?.code; if (c) manejarCodigoDetectado(String(c).trim()); });
-                });
+                return;
             }
-        } catch (e) { alert("No se pudo iniciar la cámara."); window.detenerEscaneo(); }
+        } catch (e) {}
+        if (typeof Quagga !== 'undefined') {
+            Quagga.init({ inputStream: { name: "Live", type: "LiveStream", target: cont, constraints: { facingMode: "environment" } }, decoder: { readers: ["ean_reader", "code_128_reader", "upc_reader"] } }, (err) => {
+                if (err) { alert("No se pudo iniciar la cámara."); window.detenerEscaneo(); return; }
+                Quagga.start();
+            });
+            Quagga.onDetected((d) => procesarCodigoEscaneado(d?.codeResult?.code));
+        }
     };
 
     window.detenerEscaneo = function() {
@@ -5246,7 +5229,7 @@
         ['btnDetener', 'btnDetenerVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     };
 
-    function registrarServiceWorkerConAviso() {
+    (function registrarServiceWorkerPWA() {
         if (!('serviceWorker' in navigator)) return;
         const banner = document.getElementById('bannerActualizacionSW');
         const btnAct = document.getElementById('btnAplicarActualizacionSW');
@@ -5269,23 +5252,21 @@
 
         window.addEventListener('load', async () => {
             try {
-                const reg = await navigator.serviceWorker.register('./sw.js');
-                regPendiente = reg;
-                if (reg.waiting) banner?.classList.add('visible');
+                const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+                if (reg.waiting) { regPendiente = reg; banner?.classList.add('visible'); }
                 reg.addEventListener('updatefound', () => {
-                    const nuevoSW = reg.installing;
-                    if (!nuevoSW) return;
-                    nuevoSW.addEventListener('statechange', () => {
-                        if (nuevoSW.state === 'installed' && navigator.serviceWorker.controller) {
+                    const nw = reg.installing;
+                    if (!nw) return;
+                    nw.addEventListener('statechange', () => {
+                        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
                             regPendiente = reg;
                             banner?.classList.add('visible');
                         }
                     });
                 });
-            } catch (e) {}
+            } catch (err) {}
         });
-    }
-    registrarServiceWorkerConAviso();
+    })();
 </script>
 </body>
 </html>
