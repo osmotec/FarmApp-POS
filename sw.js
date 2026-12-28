@@ -1,82 +1,84 @@
-const CACHE_NAME = 'farmapp-pos-v1.5';
-const ASSETS_TO_CACHE = [
-    './',
-    './index.html',
-    './manifest.json',
-    './icon-192.png',
-    './icon-512.png',
-    './pasti.png'
+const CACHE_NAME = "farmapp-pos-pro-v1.6";
+
+const ASSETS_ESTATICOS = [
+    "./",
+    "./index.html",
+    "./manifest.json",
+    "./pasti.png",
+    "./icon-192.png"
 ];
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return Promise.allSettled(
-                ASSETS_TO_CACHE.map((url) => cache.add(url))
-            );
-        })
+        caches.open(CACHE_NAME).then((cache) =>
+            Promise.allSettled(
+                ASSETS_ESTATICOS.map((url) =>
+                    cache.add(new Request(url, { cache: "reload" }))
+                )
+            )
+        )
     );
+    self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
     event.waitUntil(
-        caches.keys().then((keys) => {
-            return Promise.all(
+        caches.keys().then((keys) =>
+            Promise.all(
                 keys
                     .filter((key) => key !== CACHE_NAME)
                     .map((key) => caches.delete(key))
-            );
-        }).then(() => self.clients.claim())
+            )
+        ).then(() => self.clients.claim())
     );
 });
 
-self.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'SKIP_WAITING') {
+self.addEventListener("message", (event) => {
+    if (event.data && event.data.type === "SKIP_WAITING") {
         self.skipWaiting();
     }
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
     const req = event.request;
-    if (req.method !== 'GET') return;
+    if (req.method !== "GET") return;
 
     const url = new URL(req.url);
 
-    // No interceptar Firebase, Firestore, Auth ni APIs externas de IA
-    if (
-        url.hostname.includes('googleapis.com') ||
-        url.hostname.includes('firebaseio.com') ||
-        url.hostname.includes('gstatic.com') ||
-        url.hostname.includes('google-analytics.com')
-    ) {
-        return;
-    }
+    // No interceptar llamadas a Firebase, Google APIs, CDNs ni otros orígenes
+    if (url.origin !== self.location.origin) return;
 
-    // Para navegaciones (index.html): red primero, caché como respaldo
-    if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+    // Navegación / HTML: Network-First para que los cambios en index.html se vean rápido
+    if (req.mode === "navigate" || req.destination === "document") {
         event.respondWith(
             fetch(req)
                 .then((res) => {
-                    const copy = res.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+                    if (res && res.ok) {
+                        const copia = res.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copia));
+                    }
                     return res;
                 })
-                .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+                .catch(() =>
+                    caches.match(req).then((cached) => cached || caches.match("./index.html"))
+                )
         );
         return;
     }
 
-    // Para recursos locales (iconos, manifest, pasti.png): caché primero, red después
-    if (url.origin === self.location.origin) {
-        event.respondWith(
-            caches.match(req).then((cached) => {
-                if (cached) return cached;
-                return fetch(req).then((res) => {
-                    const copy = res.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+    // Recursos estáticos propios (manifest, iconos, mascota): Stale-While-Revalidate
+    event.respondWith(
+        caches.match(req).then((cached) => {
+            const red = fetch(req)
+                .then((res) => {
+                    if (res && res.ok) {
+                        const copia = res.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(req, copia));
+                    }
                     return res;
-                });
-            })
-        );
-    }
+                })
+                .catch(() => cached);
+            return cached || red;
+        })
+    );
 });
