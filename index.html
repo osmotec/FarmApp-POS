@@ -5077,93 +5077,101 @@
 
     window.descargarRespaldoInventario = function() {
         const datos = inventarioGlobal.map(({ _busqueda, _optimista, ...resto }) => resto);
-        const blob = new Blob([JSON.stringify({ fechaRespaldo: new Date().toISOString(), sucursal: sucursalActual, totalProductos: datos.length, productos: datos }, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify({ sucursal: sucursalActual, fechaExportacion: new Date().toISOString(), totalProductos: datos.length, productos: datos }, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = `Respaldo_${sucursalActual.replace(/\s+/g, '_')}_${obtenerFechaLocalISO()}.json`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        a.href = url;
+        a.download = `Respaldo_${sucursalActual.replace(/[^a-zA-Z0-9_-]/g, '_')}_${obtenerFechaLocalISO()}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     };
 
     window.cargarRespaldoInventario = async function() {
         const input = document.getElementById('archivoRespaldo');
-        if (!input?.files?.length) return window.mostrarAvisoFarmApp("Selecciona un archivo .json.", "error");
+        const archivo = input.files?.[0];
+        if (!archivo) return window.mostrarAvisoFarmApp("Selecciona un archivo .json de respaldo.", "error");
         const btn = document.getElementById('btnCargarRespaldo');
         btn.disabled = true; btn.innerText = "Restaurando...";
         try {
-            const parsed = JSON.parse(await input.files[0].text());
-            const lista = Array.isArray(parsed) ? parsed : (parsed.productos || []);
-            if (!Array.isArray(lista) || lista.length === 0) throw new Error("El archivo no contiene productos válidos.");
+            const parsed = JSON.parse(await archivo.text());
+            const productos = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.productos) ? parsed.productos : null);
+            if (!productos || productos.length === 0) throw new Error("El archivo no contiene productos válidos.");
+            const res = await abrirDialogoFarmApp({
+                titulo: "📤 Restaurar Respaldo",
+                mensaje: `Se restaurarán ${productos.length} producto(s) en "${sucursalActual}".`,
+                peligro: true
+            });
+            if (!res || !res.valor) return;
+
             let batch = writeBatch(db), ops = 0, importados = 0;
-            for (const p of lista) {
-                const { id, _busqueda, _optimista, ...clean } = p;
-                const payload = { ...clean, sucursal: sucursalActual, cantidad: Number(clean.cantidad) || 0, precioCosto: Number(clean.precioCosto) || 0, precioVenta: Number(clean.precioVenta) || 0, vendidos: Number(clean.vendidos) || 0, actualizado: new Date().toISOString() };
-                const ref = (id && typeof id === "string" && !id.startsWith("temp_")) ? doc(db, "inventario_farmacia", id) : doc(collection(db, "inventario_farmacia"));
-                batch.set(ref, payload, { merge: true }); ops++; importados++;
+            const mapaExistentes = new Map(inventarioGlobal.map(p => [String(p.codigo || "").trim().toLowerCase(), p]));
+            for (const item of productos) {
+                const datosLimpios = {
+                    codigo: String(item.codigo || "").trim(),
+                    nombre: String(item.nombre || "Sin nombre").trim(),
+                    usosClinicos: String(item.usosClinicos || "").trim(),
+                    lote: String(item.lote || "").trim(),
+                    estante: String(item.estante || "").trim(),
+                    proveedor: normalizarClaveProveedor(item.proveedor),
+                    tipoEmpaque: item.tipoEmpaque === 'Caja' ? 'Caja' : 'Unidad',
+                    unidadesPorCaja: Math.max(1, parseInt(item.unidadesPorCaja) || 1),
+                    precioCosto: Number(item.precioCosto) || 0,
+                    precioVenta: Number(item.precioVenta) || 0,
+                    precioUnidad: Number(item.precioUnidad) || 0,
+                    precioCaja: Number(item.precioCaja) || 0,
+                    costoUnitario: Number(item.costoUnitario) || 0,
+                    costoCaja: Number(item.costoCaja) || 0,
+                    cantidad: Number(item.cantidad) || 0,
+                    vencimiento: String(item.vencimiento || "").trim(),
+                    vendidos: Number(item.vendidos) || 0,
+                    sucursal: sucursalActual,
+                    actualizado: new Date().toISOString()
+                };
+                const existente = datosLimpios.codigo ? mapaExistentes.get(datosLimpios.codigo.toLowerCase()) : null;
+                if (existente) batch.update(doc(db, "inventario_farmacia", existente.id), datosLimpios);
+                else batch.set(doc(collection(db, "inventario_farmacia")), datosLimpios);
+                importados++; ops++;
                 if (ops === 450) { await batch.commit(); batch = writeBatch(db); ops = 0; }
             }
             if (ops > 0) await batch.commit();
-            window.mostrarAvisoFarmApp(`Respaldo restaurado: ${importados} producto(s).`, "ok");
             input.value = "";
-        } catch (err) { window.mostrarAvisoFarmApp(`Error: ${err.message || err}`, "error"); }
+            window.mostrarAvisoFarmApp(`Respaldo restaurado: ${importados} producto(s) en ${sucursalActual}.`, "ok");
+        } catch (err) { window.mostrarAvisoFarmApp(`Error al restaurar: ${err.message || err}`, "error"); }
         finally { btn.disabled = false; btn.innerText = "📤 Restaurar / Cargar Respaldo"; }
     };
 
-    window.cambiarPestaña = function(pestaña) {
-        if (pestaña !== 'inventario' && pestaña !== 'ventas') window.detenerEscaneo();
-        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.drawer-nav-btn').forEach(el => el.classList.remove('active'));
-        const mapa = { inventario: 'btnTabInv', ventas: 'btnTabVentas', clientes: 'btnTabClientes', proveedores: 'btnTabProveedores', reportes: 'btnTabRep', configuracion: 'btnTabConf' };
-        document.getElementById(`tab-${pestaña}`)?.classList.add('active');
-        document.getElementById(mapa[pestaña])?.classList.add('active');
-        actualizarIndicadorModulo(pestaña);
-        actualizarEtiquetasSucursal();
-
-        if (pestanaPermiteTicket(pestaña)) {
-            window.alternarTicketFlotante(window.innerWidth >= 900 ? ticketPreferenciaVisible : false);
-        } else {
-            window.alternarTicketFlotante(false);
-        }
-
-        if (pestaña === 'ventas') {
-            refrescarTablaVentasSinPerderPosicion((document.getElementById('buscadorVentas')?.value || "").trim().toLowerCase() || ultimoFiltroVentas);
-            actualizarContadorTicketRapido();
-            setTimeout(() => document.getElementById('buscadorVentas')?.focus(), 50);
-        } else if (pestaña === 'inventario') {
-            renderizarInventario(inventarioGlobal);
-            actualizarResumenInventario(inventarioGlobal);
-        } else if (pestaña === 'clientes') {
-            actualizarControlesClientesUI();
-            renderizarDirectorioClientes();
-        } else if (pestaña === 'proveedores') {
-            renderizarProveedores();
-        } else if (pestaña === 'reportes') {
-            renderizarSelectoresSucursales(document.getElementById('buscadorSucursalReporte')?.value || "");
-            inventarioReporteFiltrado = inventarioCompletoNube.length > 0
-                ? filtrarInventarioPorSucursalDesdeCompleta(sucursalReporteFiltro)
-                : inventarioGlobal;
-            suscribirVentasCompletas(sucursalReporteFiltro);
-            actualizarReportesInventario(inventarioReporteFiltrado);
-            aplicarVentasSucursalReporte();
-        } else if (pestaña === 'configuracion') {
-            renderizarSelectoresSucursales();
-            sincronizarControlesTicketUI();
-            inicializarControlesLimpiezaAnual();
-        }
-        ajustarAlturaTopbar();
+    window.exportarInventarioExcel = function() {
+        if (!inventarioGlobal.length) return window.mostrarAvisoFarmApp("No hay productos para exportar.", "error");
+        if (typeof XLSX === "undefined") return window.mostrarAvisoFarmApp("Librería Excel no cargada.", "error");
+        const datosExcel = inventarioGlobal.map((p, idx) => {
+            const info = obtenerPreciosYFactorProducto(p);
+            return {
+                "No.": idx + 1, "Sucursal": sucursalActual, "Código": p.codigo || "", "Producto": p.nombre || "",
+                "Usos Clínicos": p.usosClinicos || "", "Empaque": info.tipoEmpaque, "Unid./Caja": info.unidPorCaja,
+                "Stock (Unid.)": Number(p.cantidad) || 0, "Costo Unit. (Q)": info.costoUnidad.toFixed(2),
+                "Venta Unit. (Q)": info.precioUnidad.toFixed(2), "Costo Caja (Q)": info.costoCaja.toFixed(2),
+                "Venta Caja (Q)": info.precioCaja.toFixed(2), "Lote": p.lote || "", "Estante": p.estante || "",
+                "Proveedor": normalizarClaveProveedor(p.proveedor), "Vencimiento": p.vencimiento || "", "Vendidos": Number(p.vendidos) || 0
+            };
+        });
+        const ws = XLSX.utils.json_to_sheet(datosExcel);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Inventario");
+        XLSX.writeFile(wb, `Inventario_${sucursalActual.replace(/[^a-zA-Z0-9_-]/g, '_')}_${obtenerFechaLocalISO()}.xlsx`);
     };
 
     window.toggleUnidadesPorCaja = function() {
-        const esCaja = document.getElementById('tipoEmpaque').value === 'Caja';
-        const editando = Boolean(document.getElementById('editandoId').value);
+        const tipo = document.getElementById('tipoEmpaque').value;
+        const esCaja = tipo === 'Caja';
+        const idEdicion = document.getElementById('editandoId').value;
         document.getElementById('grupoUnidadesCaja').style.display = esCaja ? 'block' : 'none';
-        document.getElementById('ayudaCantidadCaja').style.display = (esCaja && !editando) ? 'block' : 'none';
-        document.getElementById('labelCosto').innerText = esCaja ? 'Precio Costo por Caja (Q):' : 'Precio Costo (Q):';
-        document.getElementById('labelVenta').innerText = esCaja ? 'Precio Venta por Caja (Q):' : 'Precio Venta (Q):';
-        document.getElementById('labelCantidad').innerText = (esCaja && !editando) ? 'Cantidad en Cajas (Stock inicial):' : 'Cantidad en Stock (Unidades):';
+        document.getElementById('ayudaCantidadCaja').style.display = esCaja && !idEdicion ? 'block' : 'none';
+        document.getElementById('labelCosto').innerText = esCaja ? "Precio Costo de la Caja (Q):" : "Precio Costo (Q):";
+        document.getElementById('labelVenta').innerText = esCaja ? "Precio Venta de la Caja (Q):" : "Precio Venta (Q):";
+        document.getElementById('labelCantidad').innerText = esCaja && !idEdicion ? "Cantidad de Cajas en Stock:" : "Cantidad en Stock (Unidades):";
     };
 
     window.guardarProductoEnNube = async function() {
-        const idEdicion = document.getElementById('editandoId').value;
         const codigo = document.getElementById('codigoBarras').value.trim();
         const nombre = document.getElementById('nombreProducto').value.trim();
         const usosClinicos = document.getElementById('usosClinicosProducto').value.trim();
@@ -5171,459 +5179,373 @@
         const estante = document.getElementById('estanteProducto').value.trim();
         const proveedor = normalizarClaveProveedor(document.getElementById('proveedorProducto').value);
         const tipoEmpaque = document.getElementById('tipoEmpaque').value;
-        const unidadesPorCaja = tipoEmpaque === 'Caja' ? Math.max(1, parseInt(document.getElementById('unidadesPorCaja').value) || 1) : 1;
+        const unidPorCaja = tipoEmpaque === 'Caja' ? Math.max(1, parseInt(document.getElementById('unidadesPorCaja').value) || 1) : 1;
         const costoInput = parseFloat(document.getElementById('costoProducto').value) || 0;
         const ventaInput = parseFloat(document.getElementById('ventaProducto').value) || 0;
-        const cantidadInput = parseInt(document.getElementById('cantidadProducto').value) || 0;
+        const cantInput = parseInt(document.getElementById('cantidadProducto').value) || 0;
         const vencimiento = document.getElementById('vencimientoProducto').value;
+        const idEdicion = document.getElementById('editandoId').value;
 
-        if (!nombre) return window.mostrarAvisoFarmApp("El nombre del producto es obligatorio.", "error");
-        if (tipoEmpaque === 'Caja' && unidadesPorCaja <= 1) return window.mostrarAvisoFarmApp("Ingresa cuántas unidades trae la caja (mayor a 1).", "error");
+        if (!nombre) return window.mostrarAvisoFarmApp("El nombre del medicamento es obligatorio.", "error");
+        const esCaja = tipoEmpaque === 'Caja' && unidPorCaja > 1;
+        const cantidadFinal = esCaja && !idEdicion ? cantInput * unidPorCaja : cantInput;
+        const precioCaja = esCaja ? ventaInput : ventaInput * unidPorCaja;
+        const precioUnidad = esCaja ? ventaInput / unidPorCaja : ventaInput;
+        const costoCaja = esCaja ? costoInput : costoInput * unidPorCaja;
+        const costoUnidad = esCaja ? costoInput / unidPorCaja : costoInput;
+
+        const productoData = {
+            codigo, nombre, usosClinicos, lote, estante, proveedor, tipoEmpaque,
+            unidadesPorCaja: unidPorCaja, precioCosto: costoInput, precioVenta: ventaInput,
+            precioUnidad, precioCaja, costoUnitario: costoUnidad, costoCaja,
+            cantidad: cantidadFinal, vencimiento, sucursal: sucursalActual, actualizado: new Date().toISOString()
+        };
 
         const btn = document.getElementById('btnGuardar');
         btn.disabled = true; btn.innerText = "Guardando...";
-        const esCaja = tipoEmpaque === 'Caja';
-        const cantidadFinal = (!idEdicion && esCaja) ? (cantidadInput * unidadesPorCaja) : cantidadInput;
-        const costoUnitario = esCaja ? (costoInput / unidadesPorCaja) : costoInput;
-        const precioUnitario = esCaja ? (ventaInput / unidadesPorCaja) : ventaInput;
-
-        const datos = {
-            codigo, nombre, usosClinicos, lote, estante, proveedor, tipoEmpaque,
-            unidadesPorCaja: esCaja ? unidadesPorCaja : 1,
-            precioCosto: costoInput, precioVenta: ventaInput,
-            costoCaja: esCaja ? costoInput : costoInput * unidadesPorCaja,
-            costoUnitario, precioCaja: esCaja ? ventaInput : ventaInput * unidadesPorCaja,
-            precioUnidad: precioUnitario, cantidad: cantidadFinal, vencimiento,
-            sucursal: sucursalActual, actualizado: new Date().toISOString()
-        };
-
-        const sucNorm = limpiarNombreSucursal(sucursalActual).toLowerCase();
         try {
             if (idEdicion) {
                 const prev = mapaInventario.get(idEdicion) || {};
-                const docActualizado = { ...prev, ...datos, id: idEdicion, _optimista: false, _busqueda: construirTextoBusquedaProducto(datos, sucNorm) };
-                inventarioCompletoNube = inventarioCompletoNube.map(p => p.id === idEdicion ? docActualizado : p);
+                const optimista = { ...prev, ...productoData, id: idEdicion, _optimista: true, _busqueda: construirTextoBusquedaProducto({ ...prev, ...productoData }, sucursalActual) };
+                inventarioCompletoNube = inventarioCompletoNube.map(p => p.id === idEdicion ? optimista : p);
                 aplicarInventarioSucursalActual();
-                await conTimeout(updateDoc(doc(db, "inventario_farmacia", idEdicion), datos), 10000, "Tiempo agotado");
-                window.mostrarAvisoFarmApp("Producto actualizado.", "ok");
+                await conTimeout(updateDoc(doc(db, "inventario_farmacia", idEdicion), productoData), 10000, "Tiempo agotado");
+                window.cerrarModalEditarProducto();
+                limpiarFormulario();
+                window.mostrarAvisoFarmApp("Producto actualizado en la nube.", "ok");
             } else {
-                const refCreado = await conTimeout(addDoc(collection(db, "inventario_farmacia"), { ...datos, vendidos: 0 }), 10000, "Tiempo agotado");
-                const nuevoDoc = { id: refCreado.id, ...datos, vendidos: 0, _optimista: true, _busqueda: construirTextoBusquedaProducto(datos, sucNorm) };
-                inventarioCompletoNube = [nuevoDoc, ...inventarioCompletoNube.filter(p => p.id !== refCreado.id)];
+                const nuevoDoc = { ...productoData, vendidos: 0 };
+                const refCreada = await conTimeout(addDoc(collection(db, "inventario_farmacia"), nuevoDoc), 10000, "Tiempo agotado");
+                const optimista = { ...nuevoDoc, id: refCreada.id, _optimista: true, _busqueda: construirTextoBusquedaProducto(nuevoDoc, sucursalActual) };
+                inventarioCompletoNube = [...inventarioCompletoNube.filter(p => p.id !== refCreada.id), optimista];
                 aplicarInventarioSucursalActual();
+                window.cerrarModalEditarProducto();
+                limpiarFormulario();
                 window.mostrarAvisoFarmApp("Producto guardado en la nube.", "ok");
             }
-            window.cerrarModalEditarProducto();
-            limpiarFormulario();
-        } catch (err) {
-            window.mostrarAvisoFarmApp(`Error al guardar: ${err.message || err}`, "error", 4500);
-        } finally {
-            btn.disabled = false;
-            btn.innerText = document.getElementById('editandoId').value ? "Actualizar Producto" : "Guardar en la Nube";
-        }
+        } catch (err) { window.mostrarAvisoFarmApp(`Error al guardar: ${err.message || err}`, "error"); }
+        finally { btn.disabled = false; btn.innerText = idEdicion ? "Actualizar Producto" : "Guardar en la Nube"; }
     };
 
     window.cargarParaEditar = function(id) {
         const p = mapaInventario.get(id);
         if (!p) return;
-        document.getElementById('editandoId').value = p.id;
         document.getElementById('codigoBarras').value = p.codigo || '';
         document.getElementById('nombreProducto').value = p.nombre || '';
         document.getElementById('usosClinicosProducto').value = p.usosClinicos || '';
         document.getElementById('loteProducto').value = p.lote || '';
         document.getElementById('estanteProducto').value = p.estante || '';
         actualizarSelectorProveedores(p.proveedor || 'General');
-        const info = obtenerPreciosYFactorProducto(p);
-        document.getElementById('tipoEmpaque').value = info.tieneVentaPorCaja ? 'Caja' : 'Unidad';
-        document.getElementById('unidadesPorCaja').value = info.unidPorCaja;
-        document.getElementById('costoProducto').value = info.tieneVentaPorCaja ? info.costoCaja : (p.precioCosto ?? 0);
-        document.getElementById('ventaProducto').value = info.tieneVentaPorCaja ? info.precioCaja : (p.precioVenta ?? 0);
+        document.getElementById('tipoEmpaque').value = p.tipoEmpaque || 'Unidad';
+        document.getElementById('unidadesPorCaja').value = p.unidadesPorCaja || 1;
+        document.getElementById('costoProducto').value = p.precioCosto ?? '';
+        document.getElementById('ventaProducto').value = p.precioVenta ?? '';
         document.getElementById('cantidadProducto').value = p.cantidad ?? 0;
         document.getElementById('vencimientoProducto').value = p.vencimiento || '';
+        document.getElementById('editandoId').value = p.id;
         toggleUnidadesPorCaja();
-        document.getElementById('tituloModalEditarProducto').innerText = `✏️ Modificar Producto (${sucursalActual})`;
+        document.getElementById('tituloModalEditarProducto').innerText = `✏️ Modificar: ${p.nombre || 'Producto'}`;
         document.getElementById('btnGuardar').innerText = "Actualizar Producto";
         window.abrirModalEditarProducto();
     };
 
-    window.cancelarEdicion = function() {
-        limpiarFormulario();
-        window.cerrarModalEditarProducto();
-    };
+    window.cancelarEdicion = () => { limpiarFormulario(); window.cerrarModalEditarProducto(); };
 
     function limpiarFormulario() {
-        ['editandoId', 'codigoBarras', 'nombreProducto', 'usosClinicosProducto', 'loteProducto', 'estanteProducto', 'unidadesPorCaja', 'costoProducto', 'ventaProducto', 'cantidadProducto', 'vencimientoProducto']
+        ['codigoBarras', 'nombreProducto', 'usosClinicosProducto', 'loteProducto', 'estanteProducto', 'unidadesPorCaja', 'costoProducto', 'ventaProducto', 'cantidadProducto', 'vencimientoProducto', 'editandoId']
             .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         document.getElementById('tipoEmpaque').value = 'Unidad';
         actualizarSelectorProveedores('General');
         toggleUnidadesPorCaja();
-        document.getElementById('tituloModalEditarProducto').innerText = `✏️ Modificar Producto (${sucursalActual})`;
+        document.getElementById('tituloModalEditarProducto').innerText = `➕ Registrar Producto (${sucursalActual})`;
         document.getElementById('btnGuardar').innerText = "Guardar en la Nube";
     }
 
-    window.eliminarProducto = function(id) {
+    window.eliminarProductoNube = function(id) {
         const p = mapaInventario.get(id);
-        if (!p) return;
-        document.getElementById('eliminarProductoId').value = id;
-        document.getElementById('eliminarProductoNombre').innerText = p.nombre || "este producto";
-        document.getElementById('inputPinEliminarProducto').value = "";
-        const err = document.getElementById('errorPinEliminarProducto');
-        if (err) { err.style.display = 'none'; err.innerText = ''; }
-        document.getElementById('modalEliminarProductoPin')?.classList.add('abierto');
-        setTimeout(() => document.getElementById('inputPinEliminarProducto')?.focus(), 30);
+        const modal = document.getElementById('modalEliminarProductoPin');
+        const idEl = document.getElementById('eliminarProductoId');
+        const nomEl = document.getElementById('eliminarProductoNombre');
+        const pinEl = document.getElementById('inputPinEliminarProducto');
+        const errEl = document.getElementById('errorPinEliminarProducto');
+        if (!modal || !idEl) return;
+        idEl.value = id;
+        if (nomEl) nomEl.textContent = p?.nombre || 'este producto';
+        if (pinEl) pinEl.value = '';
+        if (errEl) { errEl.style.display = 'none'; errEl.innerText = ''; }
+        modal.classList.add('abierto');
+        setTimeout(() => pinEl?.focus(), 30);
     };
 
     window.confirmarEliminacionProductoConPin = async function() {
-        const id = document.getElementById('eliminarProductoId')?.value;
+        const id = (document.getElementById('eliminarProductoId')?.value || "").trim();
         const pin = (document.getElementById('inputPinEliminarProducto')?.value || "").trim();
-        const err = document.getElementById('errorPinEliminarProducto');
+        const errEl = document.getElementById('errorPinEliminarProducto');
+        const btn = document.getElementById('btnConfirmarEliminarProducto');
         if (!id) return;
         if (pin !== pinActualSistema) {
-            if (err) { err.innerText = "PIN incorrecto."; err.style.display = 'block'; }
+            if (errEl) { errEl.textContent = "PIN incorrecto."; errEl.style.display = 'block'; }
             return;
         }
-        const btn = document.getElementById('btnConfirmarEliminarProducto');
         if (btn) { btn.disabled = true; btn.innerText = "Eliminando..."; }
         try {
             await conTimeout(deleteDoc(doc(db, "inventario_farmacia", id)), 10000, "Tiempo agotado");
             inventarioCompletoNube = inventarioCompletoNube.filter(p => p.id !== id);
             aplicarInventarioSucursalActual();
             window.cerrarModalEliminarProducto();
-            window.mostrarAvisoFarmApp("Producto eliminado.", "ok");
-        } catch (e) {
-            if (err) { err.innerText = `Error: ${e.message || e}`; err.style.display = 'block'; }
+            window.mostrarAvisoFarmApp("Producto eliminado de la nube.", "ok");
+        } catch (err) {
+            if (errEl) { errEl.textContent = `Error: ${err.message || err}`; errEl.style.display = 'block'; }
         } finally {
             if (btn) { btn.disabled = false; btn.innerText = "Eliminar"; }
         }
     };
 
-    function construirBadgeEstadoProducto(p) {
-        const cant = Number(p.cantidad) || 0;
-        let dias = null;
-        if (p.vencimiento) {
-            const [y, m, d] = p.vencimiento.split('-').map(Number);
-            dias = Math.ceil((new Date(y, m - 1, d) - hoyMedianoche()) / 86400000);
-        }
-        let html = cant === 0 ? '<span class="badge-danger">Agotado</span>' : (cant <= 2 ? '<span class="badge-warning">Stock Bajo</span>' : '<span class="badge-ok">Disponible</span>');
-        if (dias !== null) {
-            html += dias < 0 ? '<br><span class="badge-danger">Vencido</span>' : (dias <= 90 ? `<br><span class="badge-warning">Vence ${dias}d</span>` : '');
-        }
-        return html;
-    }
-
-    function renderizarInventario(lista) {
-        const tbody = document.getElementById('listaInventario');
-        if (!tbody) return;
-        const total = lista.length;
-        const slice = lista.slice(0, limiteActualInventario);
-        const frag = document.createDocumentFragment();
-
-        slice.forEach(p => {
-            const info = obtenerPreciosYFactorProducto(p);
-            const precioTxt = info.tieneVentaPorCaja
-                ? `C: Q${info.costoCaja.toFixed(2)} | V: Q${info.precioCaja.toFixed(2)}<br><small style="color:var(--primary-dark);">U: Q${info.precioUnidad.toFixed(2)}</small>`
-                : `C: Q${(Number(p.precioCosto) || 0).toFixed(2)} | V: Q${(Number(p.precioVenta) || 0).toFixed(2)}`;
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>
-                    <strong>${escapeHtml(p.nombre)}</strong><br>
-                    <span class="codigo-linea">${escapeHtml(p.codigo || 'Sin código')}</span>
-                    ${p.proveedor && p.proveedor !== 'General' ? `<br><small style="color:var(--muted);">${escapeHtml(p.proveedor)}</small>` : ''}
-                </td>
-                <td>
-                    <strong>${escapeHtml(formatearStockDetallado(p))}</strong><br>
-                    <span class="ubicacion-badge">📍 ${escapeHtml(p.estante || 'General')}</span>
-                </td>
-                <td>${precioTxt}</td>
-                <td>${construirBadgeEstadoProducto(p)}</td>
-                <td>
-                    <button type="button" class="btn-edit" onclick="cargarParaEditar('${escaparJsString(p.id)}')">Modificar</button>
-                    <button type="button" class="btn-danger" onclick="eliminarProducto('${escaparJsString(p.id)}')">Eliminar</button>
-                </td>`;
-            frag.appendChild(tr);
-        });
-
-        if (total > limiteActualInventario) {
-            const trMas = document.createElement('tr');
-            trMas.innerHTML = `<td colspan="5" style="text-align:center; padding:10px;">
-                <button type="button" class="btn btn-secundario-suave" onclick="ampliarLimiteInventario()">Mostrar más (${total - limiteActualInventario} restantes de ${total})</button>
-            </td>`;
-            frag.appendChild(trMas);
-        }
-
-        tbody.innerHTML = '';
-        tbody.appendChild(frag);
-    }
-
-    window.ampliarLimiteInventario = function() {
-        limiteActualInventario += LIMITE_FILAS_TABLA;
-        const texto = (document.getElementById('buscador')?.value || "").trim().toLowerCase();
-        renderizarInventario(texto ? inventarioGlobal.filter(p => p._busqueda.includes(texto)) : inventarioGlobal);
-    };
-
     function actualizarResumenInventario(lista) {
         let cant = 0, costo = 0, venta = 0;
         lista.forEach(p => {
-            const q = Number(p.cantidad) || 0;
+            const u = Number(p.cantidad) || 0;
             const info = obtenerPreciosYFactorProducto(p);
-            cant += q;
-            costo += q * info.costoUnidad;
-            venta += q * info.precioUnidad;
+            cant += u; costo += u * info.costoUnidad; venta += u * info.precioUnidad;
         });
         if (document.getElementById('resumenCantTotal')) document.getElementById('resumenCantTotal').innerText = cant.toLocaleString();
         if (document.getElementById('resumenCostoTotal')) document.getElementById('resumenCostoTotal').innerText = `Q${costo.toFixed(2)}`;
         if (document.getElementById('resumenVentaTotal')) document.getElementById('resumenVentaTotal').innerText = `Q${venta.toFixed(2)}`;
     }
 
+    function construirBadgeUbicacion(p, claseExtra = "") {
+        const est = String(p.estante || "").trim();
+        if (!est) return "";
+        return `<span class="ubicacion-badge ${claseExtra}">📍 ${escapeHtml(est)}</span>`;
+    }
+
+    function construirCodigoLinea(p) {
+        const cod = String(p.codigo || "").trim();
+        return cod ? `<span class="codigo-linea">#${escapeHtml(cod)}</span>` : "";
+    }
+
+    function renderizarInventario(datos) {
+        const tbody = document.getElementById('listaInventario');
+        if (!tbody) return;
+        const hoy = hoyMedianoche();
+        const frag = document.createDocumentFragment();
+        const visible = datos.slice(0, limiteActualInventario);
+
+        visible.forEach(p => {
+            const cant = Number(p.cantidad) || 0;
+            const info = obtenerPreciosYFactorProducto(p);
+            let estadoBadge = '<span class="badge-ok">OK</span>';
+            if (cant <= 0) estadoBadge = '<span class="badge-danger">Agotado</span>';
+            else if (cant <= 2) estadoBadge = '<span class="badge-warning">Bajo</span>';
+
+            let vencTexto = '';
+            if (p.vencimiento) {
+                const dias = Math.ceil((new Date(`${p.vencimiento}T00:00:00`) - hoy) / 86400000);
+                if (dias < 0) vencTexto = `<br><span class="badge-danger">Vencido</span>`;
+                else if (dias <= 90) vencTexto = `<br><span class="badge-warning">${dias}d</span>`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(p.nombre)}</strong><br>${construirCodigoLinea(p)}</td>
+                <td>${formatearStockDetallado(p)}<br>${construirBadgeUbicacion(p)}</td>
+                <td>Q${info.precioUnidad.toFixed(2)}<br><small style="color:var(--muted);">C: Q${info.costoUnidad.toFixed(2)}</small></td>
+                <td>${estadoBadge}${vencTexto}</td>
+                <td style="min-width:74px;">
+                    <button type="button" class="btn-edit" onclick="cargarParaEditar('${escaparJsString(p.id)}')">Editar</button>
+                    <button type="button" class="btn-danger" onclick="eliminarProductoNube('${escaparJsString(p.id)}')">Borrar</button>
+                </td>`;
+            frag.appendChild(tr);
+        });
+
+        if (datos.length > limiteActualInventario) {
+            const trMas = document.createElement('tr');
+            trMas.innerHTML = `<td colspan="5" style="text-align:center;"><button type="button" class="btn" onclick="mostrarMasInventario()">Mostrar más (${datos.length - limiteActualInventario} restantes)</button></td>`;
+            frag.appendChild(trMas);
+        }
+        tbody.innerHTML = '';
+        tbody.appendChild(frag);
+    }
+
+    window.mostrarMasInventario = () => { limiteActualInventario += LIMITE_FILAS_TABLA; filtrarProductosConDebounce(); };
+    window.mostrarMasVentas = () => { limiteActualVentas += LIMITE_FILAS_TABLA; filtrarProductosVentasConDebounce(); };
+
     window.filtrarProductosConDebounce = function() {
         clearTimeout(timeoutBusquedaInv);
         timeoutBusquedaInv = setTimeout(() => {
-            limiteActualInventario = LIMITE_FILAS_TABLA;
-            const texto = (document.getElementById('buscador')?.value || "").trim().toLowerCase();
-            renderizarInventario(texto ? inventarioGlobal.filter(p => p._busqueda.includes(texto)) : inventarioGlobal);
+            const q = document.getElementById('buscador').value.trim().toLowerCase();
+            renderizarInventario(q ? inventarioGlobal.filter(p => p._busqueda.includes(q)) : inventarioGlobal);
         }, 120);
     };
 
     window.chequearEnterBuscadorInventario = function(e) {
         if (e.key === 'Enter') {
             e.preventDefault();
-            const inp = document.getElementById('buscador');
-            if (inp && inp.value.trim()) { inp.value = ''; renderizarInventario(inventarioGlobal); }
+            const el = document.getElementById('buscador');
+            if (el && el.value.trim() !== '') { el.value = ''; limiteActualInventario = LIMITE_FILAS_TABLA; renderizarInventario(inventarioGlobal); }
         }
     };
 
-    window.exportarInventarioExcel = function() {
-        if (typeof XLSX === "undefined") return window.mostrarAvisoFarmApp("Librería Excel no cargada.", "error");
-        const rows = inventarioGlobal.map((p, i) => {
-            const info = obtenerPreciosYFactorProducto(p);
-            return {
-                "No.": i + 1, "Sucursal": sucursalActual, "Código": p.codigo || "",
-                "Producto": p.nombre || "", "Usos Clínicos": p.usosClinicos || "",
-                "Proveedor": p.proveedor || "General", "Estante": p.estante || "",
-                "Lote": p.lote || "", "Stock (Unidades)": Number(p.cantidad) || 0,
-                "Empaque": info.tipoEmpaque, "Unidades/Caja": info.unidPorCaja,
-                "Costo Unitario (Q)": Number(info.costoUnidad.toFixed(2)),
-                "Precio Venta Unitario (Q)": Number(info.precioUnidad.toFixed(2)),
-                "Vencimiento": p.vencimiento || "", "Vendidos": Number(p.vendidos) || 0
-            };
-        });
-        const hoja = XLSX.utils.json_to_sheet(rows);
-        const libro = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(libro, hoja, "Inventario");
-        XLSX.writeFile(libro, `Inventario_${sucursalActual.replace(/\s+/g, '_')}_${obtenerFechaLocalISO()}.xlsx`);
-    };
+    function actualizarResaltadoFilaVenta() {
+        const filas = document.querySelectorAll('#listaVentas tr[data-prod-id]');
+        filas.forEach((tr, idx) => tr.classList.toggle('fila-venta-seleccionada', idx === indiceSeleccionVenta));
+        if (filas[indiceSeleccionVenta]) filas[indiceSeleccionVenta].scrollIntoView({ block: 'nearest' });
+    }
 
-    function renderizarVentas(lista) {
+    function renderizarVentas(datos) {
         const tbody = document.getElementById('listaVentas');
         if (!tbody) return;
-        listaVentasActualMostrada = lista;
-        if (indiceSeleccionVenta >= lista.length) indiceSeleccionVenta = 0;
+        listaVentasActualMostrada = datos;
+        indiceSeleccionVenta = 0;
+        const contadorEl = document.getElementById('contadorResultadosVenta');
+        if (contadorEl) contadorEl.innerText = `${datos.length} prod.`;
 
-        const cntEl = document.getElementById('contadorResultadosVenta');
-        if (cntEl) cntEl.innerText = `${lista.length} producto(s)`;
-
-        if (lista.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No se encontraron productos.</td></tr>`;
+        if (datos.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No se encontraron medicamentos.</td></tr>`;
             return;
         }
 
-        const slice = lista.slice(0, limiteActualVentas);
         const frag = document.createDocumentFragment();
-        slice.forEach((p, idx) => {
+        const visible = datos.slice(0, limiteActualVentas);
+        visible.forEach((p, idx) => {
             const stock = Number(p.cantidad) || 0;
             const sinStock = stock <= 0;
             const info = obtenerPreciosYFactorProducto(p);
-            const precioTxt = info.tieneVentaPorCaja
-                ? `Q${info.precioUnidad.toFixed(2)} / u. · <small>Caja Q${info.precioCaja.toFixed(2)}</small>`
-                : `Q${info.precioUnidad.toFixed(2)}`;
+            const btnCaja = info.tieneVentaPorCaja
+                ? `<button type="button" class="btn-sell-box" ${sinStock ? 'disabled' : ''} onclick="event.stopPropagation(); agregarAlCarrito('${escaparJsString(p.id)}', 'Caja')">+ Caja (Q${info.precioCaja.toFixed(2)})</button>`
+                : '';
             const tr = document.createElement('tr');
-            tr.dataset.idxVenta = String(idx);
+            tr.setAttribute('data-prod-id', p.id);
             if (sinStock) tr.classList.add('fila-sin-stock');
-            if (idx === indiceSeleccionVenta) tr.classList.add('fila-venta-seleccionada');
+            if (idx === 0) tr.classList.add('fila-venta-seleccionada');
             tr.onclick = () => { indiceSeleccionVenta = idx; actualizarResaltadoFilaVenta(); };
             tr.innerHTML = `
                 <td>
-                    <strong>${escapeHtml(p.nombre)}</strong><br>
-                    <span class="ubicacion-badge">📍 ${escapeHtml(p.estante || 'General')}</span>
-                    <span class="codigo-linea">${escapeHtml(p.codigo || '')}</span>
+                    <strong>${escapeHtml(p.nombre)}</strong>
+                    ${construirBadgeUbicacion(p)}
+                    ${construirCodigoLinea(p)}
                 </td>
                 <td>
-                    <strong>${escapeHtml(formatearStockDetallado(p))}</strong><br>
-                    <span>${precioTxt}</span>
+                    <span class="${sinStock ? 'badge-danger' : (stock <= 2 ? 'badge-warning' : 'badge-ok')}">${stock} u.</span><br>
+                    <strong>Q${info.precioUnidad.toFixed(2)}</strong>
                 </td>
                 <td style="min-width:105px;">
-                    <button type="button" class="btn-sell" ${sinStock ? 'disabled' : ''} onclick="event.stopPropagation(); agregarAlCarrito('${escaparJsString(p.id)}','unidad')">+ Unidad</button>
-                    ${info.tieneVentaPorCaja ? `<button type="button" class="btn-sell-box" ${sinStock ? 'disabled' : ''} onclick="event.stopPropagation(); agregarAlCarrito('${escaparJsString(p.id)}','caja')">+ Caja (${info.unidPorCaja}u)</button>` : ''}
+                    <button type="button" class="btn-sell" ${sinStock ? 'disabled' : ''} onclick="event.stopPropagation(); agregarAlCarrito('${escaparJsString(p.id)}', 'Unidad')">+ ${info.tieneVentaPorCaja ? 'Unidad' : 'Agregar'}</button>
+                    ${btnCaja}
                 </td>`;
             frag.appendChild(tr);
         });
 
-        if (lista.length > limiteActualVentas) {
+        if (datos.length > limiteActualVentas) {
             const trMas = document.createElement('tr');
-            trMas.innerHTML = `<td colspan="3" style="text-align:center; padding:8px;">
-                <button type="button" class="btn btn-secundario-suave" onclick="ampliarLimiteVentas()">Ver más (${lista.length - limiteActualVentas} restantes)</button>
-            </td>`;
+            trMas.innerHTML = `<td colspan="3" style="text-align:center;"><button type="button" class="btn" onclick="mostrarMasVentas()">Mostrar más (${datos.length - limiteActualVentas} restantes)</button></td>`;
             frag.appendChild(trMas);
         }
-
         tbody.innerHTML = '';
         tbody.appendChild(frag);
-    }
-
-    window.ampliarLimiteVentas = function() {
-        limiteActualVentas += LIMITE_FILAS_TABLA;
-        renderizarVentas(obtenerListaFiltradaVentas(ultimoFiltroVentas));
-    };
-
-    function actualizarResaltadoFilaVenta() {
-        const filas = document.querySelectorAll('#listaVentas tr[data-idx-venta]');
-        filas.forEach(tr => tr.classList.toggle('fila-venta-seleccionada', Number(tr.dataset.idxVenta) === indiceSeleccionVenta));
-        const activa = document.querySelector(`#listaVentas tr[data-idx-venta="${indiceSeleccionVenta}"]`);
-        if (activa) activa.scrollIntoView({ block: 'nearest' });
     }
 
     window.filtrarProductosVentasConDebounce = function() {
         clearTimeout(timeoutBusquedaVentas);
         timeoutBusquedaVentas = setTimeout(() => {
-            limiteActualVentas = LIMITE_FILAS_TABLA;
-            indiceSeleccionVenta = 0;
-            ultimoFiltroVentas = (document.getElementById('buscadorVentas')?.value || "").trim().toLowerCase();
-            renderizarVentas(obtenerListaFiltradaVentas(ultimoFiltroVentas));
+            const q = document.getElementById('buscadorVentas').value.trim().toLowerCase();
+            ultimoFiltroVentas = q;
+            renderizarVentas(obtenerListaFiltradaVentas(q));
         }, 90);
     };
 
     window.chequearEnterBuscadorVentas = function(e) {
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            if (listaVentasActualMostrada.length > 0) {
-                indiceSeleccionVenta = Math.min(listaVentasActualMostrada.length - 1, indiceSeleccionVenta + 1);
-                actualizarResaltadoFilaVenta();
-            }
-            return;
-        }
-        if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            if (listaVentasActualMostrada.length > 0) {
-                indiceSeleccionVenta = Math.max(0, indiceSeleccionVenta - 1);
-                actualizarResaltadoFilaVenta();
-            }
-            return;
-        }
         if (e.key === 'Enter') {
             e.preventDefault();
-            const inp = document.getElementById('buscadorVentas');
-            const texto = (inp?.value || "").trim();
-            if (!texto) return;
-
-            const exacto = mapaPorCodigo.get(texto);
+            const el = document.getElementById('buscadorVentas');
+            const q = (el?.value || '').trim();
+            if (!q) return;
+            const exacto = mapaPorCodigo.get(q);
             if (exacto) {
-                if ((Number(exacto.cantidad) || 0) <= 0) {
-                    return window.mostrarAvisoFarmApp(`"${exacto.nombre}" está agotado.`, "error");
-                }
-                agregarAlCarrito(exacto.id, 'unidad');
-                inp.value = ''; ultimoFiltroVentas = '';
-                renderizarVentas(inventarioGlobal);
-                return;
+                agregarAlCarrito(exacto.id, 'Unidad');
+                el.value = ''; ultimoFiltroVentas = ''; renderizarVentas(inventarioGlobal); return;
             }
             const objetivo = listaVentasActualMostrada[indiceSeleccionVenta] || listaVentasActualMostrada[0];
             if (objetivo) {
-                if ((Number(objetivo.cantidad) || 0) <= 0) {
-                    return window.mostrarAvisoFarmApp(`"${objetivo.nombre}" está agotado.`, "error");
-                }
-                agregarAlCarrito(objetivo.id, 'unidad');
-                inp.value = ''; ultimoFiltroVentas = '';
-                renderizarVentas(inventarioGlobal);
+                agregarAlCarrito(objetivo.id, 'Unidad');
+                el.value = ''; ultimoFiltroVentas = ''; renderizarVentas(inventarioGlobal);
             }
         }
     };
 
-    window.agregarAlCarrito = function(id, modoVenta = 'unidad') {
-        const p = mapaInventario.get(id);
-        if (!p) return;
-        const stockDisp = Number(p.cantidad) || 0;
-        if (stockDisp <= 0) return window.mostrarAvisoFarmApp(`"${p.nombre}" está agotado.`, "error");
+    window.agregarAlCarrito = function(id, modoVenta = 'Unidad') {
+        const prod = mapaInventario.get(id);
+        if (!prod) return;
+        const stockDisponible = Number(prod.cantidad) || 0;
+        if (stockDisponible <= 0) return window.mostrarAvisoFarmApp("Producto agotado en esta sucursal.", "error");
 
-        const info = obtenerPreciosYFactorProducto(p);
-        const esCaja = modoVenta === 'caja' && info.tieneVentaPorCaja;
+        const info = obtenerPreciosYFactorProducto(prod);
+        const esCaja = modoVenta === 'Caja' && info.tieneVentaPorCaja;
         const unidadesPorItem = esCaja ? info.unidPorCaja : 1;
-        const precioUnitItem = esCaja ? info.precioCaja : info.precioUnidad;
-        const costoUnitItem = esCaja ? info.costoCaja : info.costoUnidad;
-        const claveCarrito = `${id}__${esCaja ? 'caja' : 'unidad'}`;
+        const precioUnitarioItem = esCaja ? info.precioCaja : info.precioUnidad;
+        const costoUnitarioItem = esCaja ? info.costoCaja : info.costoUnidad;
+        const claveItem = `${id}__${esCaja ? 'Caja' : 'Unidad'}`;
 
-        const unidadesYaEnCarrito = carrito.filter(i => i.id === id).reduce((acc, i) => acc + (i.unidadesDescuento * i.cantidad), 0);
-        if (unidadesYaEnCarrito + unidadesPorItem > stockDisp) {
-            return window.mostrarAvisoFarmApp(`Stock insuficiente de "${p.nombre}" (disponible: ${stockDisp} u.).`, "error");
+        let unidadesEnCarrito = 0;
+        carrito.forEach(c => { if (c.id === id) unidadesEnCarrito += (c.unidadesDescuento || 1) * c.cantidad; });
+        if (unidadesEnCarrito + unidadesPorItem > stockDisponible) {
+            return window.mostrarAvisoFarmApp(`Stock insuficiente. Disponible: ${formatearStockDetallado(prod)}.`, "error");
         }
 
-        const existente = carrito.find(i => i.claveCarrito === claveCarrito);
-        if (existente) {
-            existente.cantidad += 1;
-            indiceCarritoSeleccionado = carrito.indexOf(existente);
-        } else {
-            carrito.push({
-                claveCarrito, id,
-                nombre: esCaja ? `${p.nombre} [Caja x${unidadesPorItem}]` : p.nombre,
-                precio: precioUnitItem, costo: costoUnitItem,
-                cantidad: 1, unidadesDescuento: unidadesPorItem,
-                estante: p.estante || 'General', sucursal: sucursalActual
-            });
-            indiceCarritoSeleccionado = carrito.length - 1;
-        }
+        const existente = carrito.find(c => c.claveItem === claveItem);
+        if (existente) existente.cantidad += 1;
+        else carrito.push({
+            claveItem, id, nombre: prod.nombre, modoVenta: esCaja ? 'Caja' : 'Unidad',
+            unidadesDescuento: unidadesPorItem, precio: precioUnitarioItem, costo: costoUnitarioItem, cantidad: 1
+        });
+
+        indiceCarritoSeleccionado = Math.max(0, carrito.findIndex(c => c.claveItem === claveItem));
         renderizarCarrito();
-        window.mostrarAvisoFarmApp(`Agregado: ${p.nombre}`, "ok", 1400);
+        if (pestanaPermiteTicket()) window.alternarTicketFlotante(true);
     };
 
-    function actualizarContadorTicketRapido() {
-        const totalArt = carrito.reduce((s, i) => s + i.cantidad, 0);
-        const totalQ = carrito.reduce((s, i) => s + (i.precio * i.cantidad), 0);
-        const rap = document.getElementById('contadorTicketRapido');
-        const badge = document.getElementById('badgeContadorCarrito');
-        if (rap) {
-            rap.innerText = totalArt > 0 ? `🧾 ${totalArt} art. · Q${totalQ.toFixed(2)}` : "🧾 Ticket vacío";
-            rap.className = totalArt > 0 ? "badge-warning" : "badge-ok";
-        }
-        if (badge) badge.innerText = `${totalArt} art.`;
+    function actualizarResaltadoFilaCarrito() {
+        const filas = document.querySelectorAll('#listaCarrito tr[data-carrito-idx]');
+        filas.forEach((tr, idx) => tr.classList.toggle('fila-carrito-seleccionada', idx === indiceCarritoSeleccionado));
     }
 
     function renderizarCarrito() {
         const tbody = document.getElementById('listaCarrito');
-        if (!tbody) return;
-        actualizarContadorTicketRapido();
-
+        let total = 0, totalArticulos = 0;
         if (carrito.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">El carrito está vacío</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">El carrito está vacío</td></tr>`;
             document.getElementById('totalCarrito').innerText = "Q0.00";
-            calcularVuelto();
-            return;
+            const badge = document.getElementById('badgeContadorCarrito');
+            if (badge) badge.innerText = "0 art.";
+            const rapido = document.getElementById('contadorTicketRapido');
+            if (rapido) { rapido.innerText = "🧾 Ticket vacío"; rapido.className = "badge-ok"; }
+            calcularVuelto(); return;
         }
-
-        if (indiceCarritoSeleccionado >= carrito.length) indiceCarritoSeleccionado = carrito.length - 1;
-        let total = 0;
         const frag = document.createDocumentFragment();
-
         carrito.forEach((item, idx) => {
             const sub = item.precio * item.cantidad;
-            total += sub;
+            total += sub; totalArticulos += item.cantidad;
             const tr = document.createElement('tr');
+            tr.setAttribute('data-carrito-idx', String(idx));
             if (idx === indiceCarritoSeleccionado) tr.classList.add('fila-carrito-seleccionada');
-            tr.onclick = () => { indiceCarritoSeleccionado = idx; renderizarCarrito(); };
+            tr.onclick = () => { indiceCarritoSeleccionado = idx; actualizarResaltadoFilaCarrito(); };
             tr.innerHTML = `
-                <td><strong>${escapeHtml(item.nombre)}</strong><br><small>Q${item.precio.toFixed(2)} c/u</small></td>
-                <td>
-                    <div style="display:flex; align-items:center; gap:3px;">
-                        <button type="button" class="btn-qty" onclick="event.stopPropagation(); cambiarCantidadCarrito(${idx}, -1)">-</button>
-                        <span style="min-width:18px; text-align:center; font-weight:700;">${item.cantidad}</span>
-                        <button type="button" class="btn-qty" onclick="event.stopPropagation(); cambiarCantidadCarrito(${idx}, 1)">+</button>
-                    </div>
+                <td>${escapeHtml(item.nombre)} ${item.modoVenta === 'Caja' ? '<span class="badge-warning">Caja</span>' : ''}</td>
+                <td style="white-space:nowrap;">
+                    <button type="button" class="btn-qty" onclick="event.stopPropagation(); cambiarCantidadCarrito(${idx}, -1)">-</button>
+                    <strong style="margin:0 4px;">${item.cantidad}</strong>
+                    <button type="button" class="btn-qty" onclick="event.stopPropagation(); cambiarCantidadCarrito(${idx}, 1)">+</button>
                 </td>
-                <td><strong>Q${sub.toFixed(2)}</strong></td>
-                <td><button type="button" class="btn-danger" style="padding:3px 6px;" onclick="event.stopPropagation(); quitarDelCarrito(${idx})">✕</button></td>`;
+                <td>Q${sub.toFixed(2)}</td>
+                <td><button type="button" class="btn-danger" style="padding:2px 6px;" onclick="event.stopPropagation(); eliminarDelCarrito(${idx})">X</button></td>`;
             frag.appendChild(tr);
         });
-
-        tbody.innerHTML = '';
-        tbody.appendChild(frag);
+        tbody.innerHTML = ''; tbody.appendChild(frag);
         document.getElementById('totalCarrito').innerText = `Q${total.toFixed(2)}`;
+        const badge = document.getElementById('badgeContadorCarrito');
+        if (badge) badge.innerText = `${totalArticulos} art.`;
+        const rapido = document.getElementById('contadorTicketRapido');
+        if (rapido) { rapido.innerText = `🧾 ${totalArticulos} art. · Q${total.toFixed(2)}`; rapido.className = "badge-warning"; }
         calcularVuelto();
     }
 
@@ -5631,98 +5553,110 @@
         const item = carrito[idx];
         if (!item) return;
         const nuevaCant = item.cantidad + delta;
-        if (nuevaCant <= 0) { carrito.splice(idx, 1); renderizarCarrito(); return; }
+        if (nuevaCant <= 0) { eliminarDelCarrito(idx); return; }
         const prod = mapaInventario.get(item.id);
-        const stockDisp = prod ? (Number(prod.cantidad) || 0) : 0;
-        const otrasUnidades = carrito.filter((x, i) => i !== idx && x.id === item.id).reduce((s, x) => s + (x.unidadesDescuento * x.cantidad), 0);
-        if (otrasUnidades + (nuevaCant * item.unidadesDescuento) > stockDisp) {
-            return window.mostrarAvisoFarmApp(`Stock insuficiente de "${item.nombre}" (disponible: ${stockDisp} u.).`, "error");
+        if (prod) {
+            const stockDisp = Number(prod.cantidad) || 0;
+            let otrasUnid = 0;
+            carrito.forEach((c, i) => { if (i !== idx && c.id === item.id) otrasUnid += (c.unidadesDescuento || 1) * c.cantidad; });
+            if (otrasUnid + nuevaCant * (item.unidadesDescuento || 1) > stockDisp) {
+                return window.mostrarAvisoFarmApp(`Stock insuficiente. Disponible: ${formatearStockDetallado(prod)}.`, "error");
+            }
         }
-        item.cantidad = nuevaCant;
-        indiceCarritoSeleccionado = idx;
-        renderizarCarrito();
+        item.cantidad = nuevaCant; indiceCarritoSeleccionado = idx; renderizarCarrito();
     };
 
-    window.quitarDelCarrito = function(idx) {
+    window.eliminarDelCarrito = function(idx) {
         carrito.splice(idx, 1);
+        if (indiceCarritoSeleccionado >= carrito.length) indiceCarritoSeleccionado = Math.max(0, carrito.length - 1);
         renderizarCarrito();
     };
 
-    function obtenerTotalCarrito() {
-        return carrito.reduce((s, i) => s + (i.precio * i.cantidad), 0);
-    }
+    function obtenerTotalCarrito() { return carrito.reduce((s, i) => s + i.precio * i.cantidad, 0); }
 
-    window.asignarEfectivoRapido = function(valor) {
+    window.asignarEfectivoRapido = function(monto) {
         const total = obtenerTotalCarrito();
-        if (total <= 0) return window.mostrarAvisoFarmApp("Agrega productos al carrito primero.", "error");
-        const inp = document.getElementById('montoEfectivo');
-        if (!inp) return;
-        inp.value = valor === 'exacto' ? total.toFixed(2) : Number(valor).toFixed(2);
+        const input = document.getElementById('montoEfectivo');
+        if (!input) return;
+        input.value = monto === 'exacto' ? total.toFixed(2) : Number(monto).toFixed(2);
         calcularVuelto();
     };
 
     window.calcularVuelto = function() {
         const total = obtenerTotalCarrito();
-        const ef = parseFloat(document.getElementById('montoEfectivo')?.value) || 0;
+        const efectivo = parseFloat(document.getElementById('montoEfectivo').value) || 0;
         const el = document.getElementById('textoVuelto');
-        if (!el) return;
-        if (ef <= 0 && total === 0) { el.innerText = "Q0.00"; el.style.color = "var(--primary-dark)"; return; }
-        const diff = ef - total;
-        if (diff < 0) { el.innerText = `Falta Q${Math.abs(diff).toFixed(2)}`; el.style.color = "var(--danger)"; }
-        else { el.innerText = `Q${diff.toFixed(2)}`; el.style.color = "var(--primary-dark)"; }
+        if (efectivo <= 0) { el.innerText = "Q0.00"; el.style.color = "var(--primary-dark)"; return; }
+        const diff = efectivo - total;
+        if (diff < 0) { el.innerText = `Faltan Q${Math.abs(diff).toFixed(2)}`; el.style.color = "var(--danger)"; }
+        else { el.innerText = `Q${diff.toFixed(2)}`; el.style.color = "var(--success)"; }
     };
 
-    window.manejarEnterEfectivo = (e) => { if (e.key === 'Enter') { e.preventDefault(); window.cobrarEImprimir('termica'); } };
+    window.manejarEnterEfectivo = (e) => { if (e.key === 'Enter') { e.preventDefault(); cobrarEImprimir('termica'); } };
+
+    function reproducirBeepExito() {
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtxBeep) audioCtxBeep = new Ctx();
+            if (audioCtxBeep.state === 'suspended') audioCtxBeep.resume();
+            const osc = audioCtxBeep.createOscillator(), gain = audioCtxBeep.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(1046.5, audioCtxBeep.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtxBeep.currentTime);
+            osc.connect(gain); gain.connect(audioCtxBeep.destination);
+            osc.start(); osc.stop(audioCtxBeep.currentTime + 0.09);
+        } catch (e) {}
+    }
 
     window.cobrarEImprimir = async function(formato = 'termica') {
         if (procesandoVenta) return;
         if (carrito.length === 0) return window.mostrarAvisoFarmApp("El carrito está vacío.", "error");
-        const total = obtenerTotalCarrito();
-        const efectivo = parseFloat(document.getElementById('montoEfectivo')?.value) || 0;
-        if (efectivo < total) return window.mostrarAvisoFarmApp("El efectivo recibido es menor al total.", "error");
 
+        let total = 0, ganancia = 0, cantidadTotal = 0;
         const descuentosMap = new Map();
         for (const item of carrito) {
             const prod = mapaInventario.get(item.id);
             const stockDisp = prod ? (Number(prod.cantidad) || 0) : 0;
-            const req = item.unidadesDescuento * item.cantidad;
-            if (!prod || stockDisp < req) {
-                return window.mostrarAvisoFarmApp(`Stock insuficiente para "${item.nombre}".`, "error");
-            }
+            const unidReq = (item.unidadesDescuento || 1) * item.cantidad;
+            if (!prod || stockDisp < unidReq) return window.mostrarAvisoFarmApp(`Stock insuficiente para "${item.nombre}".`, "error");
+            total += item.precio * item.cantidad;
+            ganancia += (item.precio - item.costo) * item.cantidad;
+            cantidadTotal += item.cantidad;
             const prev = descuentosMap.get(item.id) || { unidades: 0 };
-            descuentosMap.set(item.id, { unidades: prev.unidades + req });
+            descuentosMap.set(item.id, { unidades: prev.unidades + unidReq });
         }
 
-        procesandoVenta = true;
-        const btnT = document.getElementById('btnCobrarTermica');
-        const btnC = document.getElementById('btnCobrarCarta');
-        if (btnT) btnT.disabled = true;
-        if (btnC) btnC.disabled = true;
+        const efectivo = parseFloat(document.getElementById('montoEfectivo').value) || 0;
+        if (efectivo > 0 && efectivo < total) return window.mostrarAvisoFarmApp(`El efectivo (Q${efectivo.toFixed(2)}) es menor al total (Q${total.toFixed(2)}).`, "error");
 
-        const vuelto = efectivo - total;
+        const efectivoFinal = efectivo > 0 ? efectivo : total;
+        const vuelto = efectivoFinal - total;
         const ahora = new Date();
-        const fechaISO = obtenerFechaLocalISO(ahora);
-        const mesISO = obtenerMesLocalISO(ahora);
-        const horaStr = ahora.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
-        const fechaHoraStr = ahora.toLocaleString('es-GT');
-        window.sincronizarClienteVentaManual();
-
-        let gananciaVenta = 0;
-        const itemsVenta = carrito.map(i => {
-            const sub = i.precio * i.cantidad;
-            gananciaVenta += (i.precio - i.costo) * i.cantidad;
-            return { id: i.id, nombre: i.nombre, cantidad: i.cantidad, precio: i.precio, subtotal: sub, unidadesDescuento: i.unidadesDescuento };
-        });
-
-        const ventaDoc = {
-            sucursal: sucursalActual, fecha: fechaISO, mes: mesISO, hora: horaStr, fechaHora: fechaHoraStr,
-            cliente: { ...clienteSeleccionadoVenta }, items: itemsVenta,
-            total, efectivo, vuelto, ganancia: gananciaVenta, estado: 'completada'
+        const fechaHoy = obtenerFechaLocalISO(ahora), mesActual = obtenerMesLocalISO(ahora);
+        const horaCorta = ahora.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
+        const fechaHoraCompleta = ahora.toLocaleString('es-GT');
+        const itemsCopia = carrito.map(i => ({ ...i }));
+        const clienteVenta = {
+            id: clienteSeleccionadoVenta.id || "",
+            nombre: (document.getElementById('clienteVentaNombre')?.value || "").trim() || clienteSeleccionadoVenta.nombre || "Consumidor Final",
+            nit: ((document.getElementById('clienteVentaNit')?.value || "").trim() || clienteSeleccionadoVenta.nit || "CF").toUpperCase(),
+            direccion: clienteSeleccionadoVenta.direccion || "",
+            correo: clienteSeleccionadoVenta.correo || ""
         };
 
-        const itemsSnapshot = [...carrito];
-        const clienteSnapshot = { ...clienteSeleccionadoVenta };
+        const btnTermica = document.getElementById('btnCobrarTermica');
+        const btnCarta = document.getElementById('btnCobrarCarta');
+        procesandoVenta = true;
+        if (btnTermica) btnTermica.disabled = true;
+        if (btnCarta) btnCarta.disabled = true;
 
+        const ventaDoc = {
+            fecha: fechaHoy, mes: mesActual, hora: horaCorta, fechaHora: ahora.toISOString(),
+            sucursal: sucursalActual, total, ganancia, cantidadTotal,
+            efectivo: efectivoFinal, vuelto, estado: 'activa', cliente: clienteVenta, items: itemsCopia
+        };
+
+        let guardadaOffline = false;
         try {
             if (navigator.onLine && db) {
                 await aplicarVentaEnTransaccion(ventaDoc, descuentosMap);
@@ -5732,117 +5666,145 @@
             }
         } catch (err) {
             if (/Stock insuficiente/i.test(err?.message || "")) {
-                window.mostrarAvisoFarmApp(err.message, "error", 4500);
                 procesandoVenta = false;
-                if (btnT) btnT.disabled = false;
-                if (btnC) btnC.disabled = false;
-                return;
+                if (btnTermica) btnTermica.disabled = false;
+                if (btnCarta) btnCarta.disabled = false;
+                return window.mostrarAvisoFarmApp(err.message, "error");
             }
             const pendientes = leerVentasPendientes();
-            pendientes.push({
-                idLocal: `pend_${Date.now()}`, ...ventaDoc,
-                descuentos: Array.from(descuentosMap.entries()).map(([prodId, info]) => ({ prodId, unidades: info.unidades }))
-            });
+            const descuentosArr = Array.from(descuentosMap.entries()).map(([prodId, info]) => ({ prodId, unidades: info.unidades }));
+            pendientes.push({ ...ventaDoc, idLocal: `pend_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, descuentos: descuentosArr });
             guardarVentasPendientes(pendientes);
+            guardadaOffline = true;
+
             inventarioCompletoNube = inventarioCompletoNube.map(p => {
                 const desc = descuentosMap.get(p.id);
                 if (!desc) return p;
-                return { ...p, cantidad: Math.max(0, (Number(p.cantidad) || 0) - desc.unidades), vendidos: (Number(p.vendidos) || 0) + desc.unidades };
+                const nuevoStock = Math.max(0, (Number(p.cantidad) || 0) - desc.unidades);
+                const actualizado = { ...p, cantidad: nuevoStock, vendidos: (Number(p.vendidos) || 0) + desc.unidades, _optimista: true };
+                actualizado._busqueda = construirTextoBusquedaProducto(actualizado, normalizarSucursalDoc(actualizado));
+                return actualizado;
             });
             aplicarInventarioSucursalActual();
-            aplicarVentasSucursalReporte();
-            window.mostrarAvisoFarmApp("Venta guardada sin conexión. Se subirá automáticamente al reconectar.", "info", 4500);
         }
 
-        prepararComprobanteVenta(formato, fechaHoraStr, clienteSnapshot, itemsSnapshot, total, efectivo, vuelto);
-        carrito = [];
+        reproducirBeepExito();
+        prepararComprobanteImpresion(itemsCopia, total, efectivoFinal, vuelto, fechaHoraCompleta, clienteVenta);
+
+        carrito = []; indiceCarritoSeleccionado = 0;
         document.getElementById('montoEfectivo').value = '';
-        renderizarCarrito();
         seleccionarClienteEnVenta("");
+        renderizarCarrito();
         procesandoVenta = false;
-        if (btnT) btnT.disabled = false;
-        if (btnC) btnC.disabled = false;
+        if (btnTermica) btnTermica.disabled = false;
+        if (btnCarta) btnCarta.disabled = false;
 
         limpiarModoImpresion();
-        if (formato === 'carta') {
-            document.body.classList.add('modo-impresion-carta');
-        } else {
-            document.documentElement.classList.add('imprimiendo-termica');
+        if (formato === 'carta') document.body.classList.add('modo-impresion-carta');
+        else {
+            window.aplicarConfigTicketTermico();
             document.body.classList.add('modo-impresion-termica');
+            document.documentElement.classList.add('imprimiendo-termica');
         }
         window.print();
+        setTimeout(() => {
+            limpiarModoImpresion();
+            if (guardadaOffline) window.mostrarAvisoFarmApp("Venta guardada sin conexión. Se sincronizará al volver el Internet.", "info", 4500);
+        }, 1200);
     };
 
-    function prepararComprobanteVenta(formato, fechaHoraStr, cliente, items, total, efectivo, vuelto) {
-        if (formato === 'carta') {
-            document.getElementById('cartaSucursalNombre').innerHTML = `Sucursal: ${escapeHtml(sucursalActual)}`;
-            document.getElementById('cartaFechaHora').innerText = fechaHoraStr;
-            document.getElementById('cartaClienteNombre').innerText = cliente.nombre || 'Consumidor Final';
-            document.getElementById('cartaClienteNit').innerText = cliente.nit || 'CF';
-            const dirWrap = document.getElementById('cartaClienteDireccionWrap');
-            const corWrap = document.getElementById('cartaClienteCorreoWrap');
-            if (cliente.direccion) { document.getElementById('cartaClienteDireccion').innerText = cliente.direccion; dirWrap.style.display = 'inline'; } else dirWrap.style.display = 'none';
-            if (cliente.correo) { document.getElementById('cartaClienteCorreo').innerText = cliente.correo; corWrap.style.display = 'inline'; } else corWrap.style.display = 'none';
-            document.getElementById('cartaContenidoItems').innerHTML = items.map(i => `
-                <tr>
-                    <td style="padding:4px 6px; border:1px solid #ddd;">${escapeHtml(i.nombre)}</td>
-                    <td style="padding:4px 6px; border:1px solid #ddd; text-align:center;">${i.cantidad}</td>
-                    <td style="padding:4px 6px; border:1px solid #ddd; text-align:right;">Q${i.precio.toFixed(2)}</td>
-                    <td style="padding:4px 6px; border:1px solid #ddd; text-align:right;">Q${(i.precio * i.cantidad).toFixed(2)}</td>
-                </tr>`).join('');
-            document.getElementById('cartaTotalTexto').innerText = `Q${total.toFixed(2)}`;
-            document.getElementById('cartaEfectivoTexto').innerText = `Q${efectivo.toFixed(2)}`;
-            document.getElementById('cartaVueltoTexto').innerText = `Q${vuelto.toFixed(2)}`;
-        } else {
-            document.getElementById('ticketSucursalNombre').innerText = sucursalActual;
-            document.getElementById('ticketFechaHora').innerText = fechaHoraStr;
-            document.getElementById('ticketClienteNombre').innerText = cliente.nombre || 'Consumidor Final';
-            document.getElementById('ticketClienteNit').innerText = cliente.nit || 'CF';
-            document.getElementById('ticketContenidoItems').innerHTML = items.map(i => `
-                <div style="display:flex; justify-content:space-between; gap:4px; margin:2px 0;">
-                    <span>${i.cantidad}x ${escapeHtml(i.nombre)}</span>
-                    <span>Q${(i.precio * i.cantidad).toFixed(2)}</span>
-                </div>`).join('');
-            document.getElementById('ticketTotalTexto').innerText = `TOTAL: Q${total.toFixed(2)}`;
-            document.getElementById('ticketEfectivoTexto').innerText = `Efectivo: Q${efectivo.toFixed(2)}`;
-            document.getElementById('ticketVueltoTexto').innerText = `Vuelto: Q${vuelto.toFixed(2)}`;
-        }
+    function prepararComprobanteImpresion(items, total, efectivo, vuelto, fechaHora, cliente = { nombre: "Consumidor Final", nit: "CF", direccion: "", correo: "" }) {
+        const nombreCli = cliente.nombre || "Consumidor Final";
+        const nitCli = cliente.nit || "CF";
+        document.getElementById('ticketSucursalNombre').innerText = sucursalActual;
+        document.getElementById('ticketFechaHora').innerText = fechaHora;
+        document.getElementById('ticketClienteNombre').innerText = nombreCli;
+        document.getElementById('ticketClienteNit').innerText = nitCli;
+        document.getElementById('ticketContenidoItems').innerHTML = items.map(i => {
+            const etiquetaModo = i.modoVenta === 'Caja' ? ' [Caja]' : '';
+            return `<div style="margin-bottom:4px;"><div>${escapeHtml(i.nombre)}${etiquetaModo}</div><div style="display:flex;justify-content:space-between;"><span>${i.cantidad} x Q${i.precio.toFixed(2)}</span><span>Q${(i.cantidad * i.precio).toFixed(2)}</span></div></div>`;
+        }).join('');
+        document.getElementById('ticketTotalTexto').innerText = `TOTAL: Q${total.toFixed(2)}`;
+        document.getElementById('ticketEfectivoTexto').innerText = `Efectivo: Q${efectivo.toFixed(2)}`;
+        document.getElementById('ticketVueltoTexto').innerText = `Vuelto: Q${vuelto.toFixed(2)}`;
+
+        document.getElementById('cartaSucursalNombre').innerHTML = `Sucursal: <strong>${escapeHtml(sucursalActual)}</strong>`;
+        document.getElementById('cartaFechaHora').innerText = `Fecha: ${fechaHora}`;
+        document.getElementById('cartaClienteNombre').innerText = nombreCli;
+        document.getElementById('cartaClienteNit').innerText = nitCli;
+        const dirWrap = document.getElementById('cartaClienteDireccionWrap');
+        const corWrap = document.getElementById('cartaClienteCorreoWrap');
+        if (cliente.direccion) { document.getElementById('cartaClienteDireccion').innerText = cliente.direccion; dirWrap.style.display = 'inline'; } else dirWrap.style.display = 'none';
+        if (cliente.correo) { document.getElementById('cartaClienteCorreo').innerText = cliente.correo; corWrap.style.display = 'inline'; } else corWrap.style.display = 'none';
+        document.getElementById('cartaContenidoItems').innerHTML = items.map(i => {
+            const etiquetaModo = i.modoVenta === 'Caja' ? ' (Caja)' : '';
+            return `<tr><td style="padding:4px 6px;border:1px solid #ddd;">${escapeHtml(i.nombre)}${etiquetaModo}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:center;">${i.cantidad}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:right;">Q${i.precio.toFixed(2)}</td><td style="padding:4px 6px;border:1px solid #ddd;text-align:right;">Q${(i.cantidad * i.precio).toFixed(2)}</td></tr>`;
+        }).join('');
+        document.getElementById('cartaTotalTexto').innerText = `Q${total.toFixed(2)}`;
+        document.getElementById('cartaEfectivoTexto').innerText = `Q${efectivo.toFixed(2)}`;
+        document.getElementById('cartaVueltoTexto').innerText = `Q${vuelto.toFixed(2)}`;
     }
 
-    function sincronizarCorteHoyDesdeVentas(listaVentas) {
+    function sincronizarCorteHoyDesdeVentas(ventasSucursal) {
         const hoyISO = obtenerFechaLocalISO();
-        historialVentasDia = (listaVentas || []).filter(v => v.fecha === hoyISO);
+        const hoyVentas = (ventasSucursal || []).filter(v => v.fecha === hoyISO);
+        historialVentasDia = hoyVentas.map(v => ({
+            id: v.id || v.idLocal || "", hora: v.hora || "--:--", total: Number(v.total) || 0,
+            ganancia: Number(v.ganancia) || 0, cantidadTotal: Number(v.cantidadTotal) || 0,
+            estado: v.estado || 'activa', items: Array.isArray(v.items) ? v.items : []
+        }));
         let ing = 0, gan = 0, cnt = 0;
-        historialVentasDia.forEach(v => { if (v.estado !== 'anulada') { ing += Number(v.total) || 0; gan += Number(v.ganancia) || 0; cnt += 1; } });
+        hoyVentas.forEach(v => { if (v.estado !== 'anulada') { ing += Number(v.total) || 0; gan += Number(v.ganancia) || 0; cnt += 1; } });
         corteCajaIngresos = ing; corteCajaGanancia = gan; corteCajaCantidad = cnt;
-        renderizarResumenVentasHoy();
         actualizarCuadreCaja();
+        renderizarResumenVentasDia();
     }
 
-    function renderizarResumenVentasHoy() {
+    window.actualizarCuadreCaja = function() {
+        dineroFondoApertura = parseFloat(document.getElementById('dineroApertura')?.value) || 0;
+        const teorico = dineroFondoApertura + corteCajaIngresos;
+        if (document.getElementById('corteTotalVentas')) document.getElementById('corteTotalVentas').innerText = corteCajaCantidad;
+        if (document.getElementById('corteIngresos')) document.getElementById('corteIngresos').innerText = `Q${corteCajaIngresos.toFixed(2)}`;
+        if (document.getElementById('corteTeorico')) document.getElementById('corteTeorico').innerText = `Q${teorico.toFixed(2)}`;
+        if (document.getElementById('corteGanancia')) document.getElementById('corteGanancia').innerText = `Q${corteCajaGanancia.toFixed(2)}`;
+        calcularDiferenciaCaja();
+    };
+
+    window.calcularDiferenciaCaja = function() {
+        const el = document.getElementById('corteDiferencia');
+        if (!el) return;
+        const raw = document.getElementById('efectivoRealCierre')?.value;
+        if (raw === undefined || raw === '') { el.innerText = "Q0.00 (Pendiente)"; el.style.color = "var(--muted)"; return; }
+        const diff = (parseFloat(raw) || 0) - (dineroFondoApertura + corteCajaIngresos);
+        if (Math.abs(diff) < 0.005) { el.innerText = "Q0.00 (Exacto)"; el.style.color = "var(--success)"; }
+        else if (diff > 0) { el.innerText = `+Q${diff.toFixed(2)} (Sobrante)`; el.style.color = "var(--primary-dark)"; }
+        else { el.innerText = `-Q${Math.abs(diff).toFixed(2)} (Faltante)`; el.style.color = "var(--danger)"; }
+    };
+
+    function renderizarResumenVentasDia() {
         const tbody = document.getElementById('listaResumenVentas');
         if (!tbody) return;
-        if (!historialVentasDia.length) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Aún no hay ventas registradas hoy.</td></tr>`;
-            return;
-        }
+        if (historialVentasDia.length === 0) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Aún no hay ventas registradas hoy.</td></tr>`; return; }
         const frag = document.createDocumentFragment();
-        historialVentasDia.forEach((v, idx) => {
+        historialVentasDia.forEach((v, i) => {
             const anulada = v.estado === 'anulada';
-            const prodTxt = (v.items || []).map(i => `${i.cantidad}x ${escapeHtml(i.nombre)}`).join(', ');
+            const prodTxt = (v.items || []).map(it => `${it.cantidad}x ${escapeHtml(it.nombre)}`).join(', ');
             const tr = document.createElement('tr');
+            if (anulada) tr.style.opacity = '0.55';
             tr.innerHTML = `
-                <td><strong>#${historialVentasDia.length - idx}</strong><br><small>${escapeHtml(v.hora || '')}</small></td>
+                <td>#${i + 1}<br><small>${escapeHtml(v.hora)}</small></td>
                 <td>${prodTxt}${anulada ? ' <span class="badge-danger">ANULADA</span>' : ''}</td>
-                <td><strong>Q${(Number(v.total) || 0).toFixed(2)}</strong><br><small style="color:var(--muted);">Gan: Q${(Number(v.ganancia) || 0).toFixed(2)}</small></td>
-                <td>${anulada ? '<span class="badge-danger">Anulada</span>' : `<button type="button" class="btn-danger" onclick="anularVenta('${escaparJsString(v.id)}')">Anular</button>`}</td>`;
+                <td><strong>Q${v.total.toFixed(2)}</strong><br><small style="color:var(--primary-dark);">Gan: Q${v.ganancia.toFixed(2)}</small></td>
+                <td>${anulada ? '<small style="color:var(--muted);">Anulada</small>' : (v.id && !v.id.startsWith('pend_') ? `<button type="button" class="btn-danger" onclick="anularVenta('${escaparJsString(v.id)}')">Anular</button>` : '<small style="color:var(--warning-text);">Pendiente</small>')}</td>`;
             frag.appendChild(tr);
         });
         tbody.innerHTML = ''; tbody.appendChild(frag);
     }
 
     window.anularVenta = async function(ventaId) {
-        if (!ventaId || ventaId.startsWith("pend_")) return window.mostrarAvisoFarmApp("Las ventas pendientes offline aún no se pueden anular.", "error");
+        if (!ventaId || ventaId.startsWith("pend_")) {
+            return window.mostrarAvisoFarmApp("Las ventas pendientes offline aún no se pueden anular.", "error");
+        }
         const res = await abrirDialogoFarmApp({
             titulo: "↩️ Anular Venta",
             mensaje: "Se anulará la venta y se devolverá el stock al inventario. Ingresa el PIN de Administrador:",
@@ -5854,143 +5816,205 @@
             ]
         });
         if (!res || res.valor !== "anular") return;
-        if (res.input !== pinActualSistema) return window.mostrarAvisoFarmApp("PIN incorrecto.", "error");
+        if (res.input !== pinActualSistema) {
+            return window.mostrarAvisoFarmApp("PIN incorrecto.", "error");
+        }
 
         try {
             await conTimeout(runTransaction(db, async (tx) => {
+                // FASE 1: TODAS las lecturas primero
                 const vRef = doc(db, "ventas_farmacia", ventaId);
                 const vSnap = await tx.get(vRef);
                 if (!vSnap.exists()) throw new Error("Venta no encontrada.");
-                const vData = vSnap.data();
+                const vData = vSnap.data() || {};
                 if (vData.estado === 'anulada') throw new Error("La venta ya estaba anulada.");
-                for (const it of (vData.items || [])) {
-                    if (!it.id) continue;
+
+                const items = Array.isArray(vData.items) ? vData.items : [];
+                const lecturas = [];
+
+                for (const it of items) {
+                    if (!it || !it.id) continue;
                     const pRef = doc(db, "inventario_farmacia", it.id);
                     const pSnap = await tx.get(pRef);
-                    if (pSnap.exists()) {
-                        const dev = (Number(it.unidadesDescuento) || 1) * (Number(it.cantidad) || 0);
-                        tx.update(pRef, { cantidad: (Number(pSnap.data().cantidad) || 0) + dev, vendidos: Math.max(0, (Number(pSnap.data().vendidos) || 0) - dev) });
-                    }
+                    lecturas.push({ it, pRef, pSnap });
                 }
-                tx.update(vRef, { estado: 'anulada', anuladaEn: new Date().toISOString() });
+
+                // FASE 2: TODAS las escrituras después
+                for (const { it, pRef, pSnap } of lecturas) {
+                    if (!pSnap.exists()) continue;
+                    const pData = pSnap.data() || {};
+                    const dev = (Number(it.unidadesDescuento) || 1) * (Number(it.cantidad) || 0);
+                    const cantActual = Number(pData.cantidad) || 0;
+                    const vendActual = Number(pData.vendidos) || 0;
+                    tx.update(pRef, {
+                        cantidad: cantActual + dev,
+                        vendidos: Math.max(0, vendActual - dev)
+                    });
+                }
+
+                tx.update(vRef, {
+                    estado: 'anulada',
+                    anuladaEn: new Date().toISOString()
+                });
             }), 10000, "Tiempo agotado");
+
             window.mostrarAvisoFarmApp("Venta anulada y stock devuelto.", "ok");
-        } catch (err) { window.mostrarAvisoFarmApp(`Error: ${err.message || err}`, "error"); }
+        } catch (err) {
+            window.mostrarAvisoFarmApp(`Error: ${err.message || err}`, "error");
+        }
     };
 
-    window.actualizarCuadreCaja = function() {
-        dineroFondoApertura = parseFloat(document.getElementById('dineroApertura')?.value) || 0;
-        if (document.getElementById('corteTotalVentas')) document.getElementById('corteTotalVentas').innerText = corteCajaCantidad;
-        if (document.getElementById('corteIngresos')) document.getElementById('corteIngresos').innerText = `Q${corteCajaIngresos.toFixed(2)}`;
-        if (document.getElementById('corteTeorico')) document.getElementById('corteTeorico').innerText = `Q${(dineroFondoApertura + corteCajaIngresos).toFixed(2)}`;
-        if (document.getElementById('corteGanancia')) document.getElementById('corteGanancia').innerText = `Q${corteCajaGanancia.toFixed(2)}`;
-        calcularDiferenciaCaja();
-    };
-
-    window.calcularDiferenciaCaja = function() {
-        const real = parseFloat(document.getElementById('efectivoRealCierre')?.value);
-        const el = document.getElementById('corteDiferencia');
-        if (!el) return;
-        if (isNaN(real)) { el.innerText = "Q0.00 (Pendiente)"; el.style.color = "var(--muted)"; return; }
-        const dif = real - (dineroFondoApertura + corteCajaIngresos);
-        if (Math.abs(dif) < 0.005) { el.innerText = "Q0.00 (Exacto)"; el.style.color = "var(--primary-dark)"; }
-        else if (dif > 0) { el.innerText = `+Q${dif.toFixed(2)} (Sobrante)`; el.style.color = "#15803D"; }
-        else { el.innerText = `-Q${Math.abs(dif).toFixed(2)} (Faltante)`; el.style.color = "var(--danger)"; }
-    };
-
-    function renderizarReportesDiariosYMensuales(ventasLista) {
-        const porDia = new Map(), porMes = new Map();
-        const filtradas = obtenerVentasRangoActivo(ventasLista);
-        filtradas.forEach(v => {
+    function renderizarReportesDiariosYMensuales(ventas) {
+        const tbodyDia = document.getElementById('listaVentasPorDia'), tbodyMes = document.getElementById('listaVentasPorMes');
+        if (!tbodyDia || !tbodyMes) return;
+        const mapaDia = new Map(), mapaMes = new Map();
+        (ventas || []).forEach(v => {
             if (v.estado === 'anulada') return;
             const fecha = v.fecha || (v.fechaHora ? v.fechaHora.slice(0, 10) : '');
-            const mes = v.mes || (fecha ? fecha.slice(0, 7) : '');
-            const cant = (v.items || []).reduce((s, i) => s + (Number(i.cantidad) || 0), 0);
-            if (fecha) { const d = porDia.get(fecha) || { cant: 0, total: 0, gan: 0 }; d.cant += cant; d.total += Number(v.total) || 0; d.gan += Number(v.ganancia) || 0; porDia.set(fecha, d); }
-            if (mes) { const m = porMes.get(mes) || { cant: 0, total: 0, gan: 0 }; m.cant += cant; m.total += Number(v.total) || 0; m.gan += Number(v.ganancia) || 0; porMes.set(mes, m); }
+            if (!fecha) return;
+            const mes = v.mes || fecha.slice(0, 7);
+            const d = mapaDia.get(fecha) || { productos: 0, total: 0, ganancia: 0 };
+            d.productos += Number(v.cantidadTotal) || 0; d.total += Number(v.total) || 0; d.ganancia += Number(v.ganancia) || 0;
+            mapaDia.set(fecha, d);
+            const m = mapaMes.get(mes) || { productos: 0, total: 0, ganancia: 0 };
+            m.productos += Number(v.cantidadTotal) || 0; m.total += Number(v.total) || 0; m.ganancia += Number(v.ganancia) || 0;
+            mapaMes.set(mes, m);
         });
-
-        const tbodyDia = document.getElementById('listaVentasPorDia');
-        const diasOrd = Array.from(porDia.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-        tbodyDia.innerHTML = diasOrd.length
-            ? diasOrd.map(([f, d]) => `<tr><td><strong>${escapeHtml(f)}</strong></td><td>${d.cant}</td><td><strong>Q${d.total.toFixed(2)}</strong><br><small style="color:var(--muted);">Gan: Q${d.gan.toFixed(2)}</small></td></tr>`).join('')
-            : `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros.</td></tr>`;
-
-        const tbodyMes = document.getElementById('listaVentasPorMes');
-        const mesesOrd = Array.from(porMes.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-        tbodyMes.innerHTML = mesesOrd.length
-            ? mesesOrd.map(([m, d]) => `<tr><td><strong>${escapeHtml(m)}</strong></td><td>${d.cant}</td><td><strong>Q${d.total.toFixed(2)}</strong><br><small style="color:var(--muted);">Gan: Q${d.gan.toFixed(2)}</small></td></tr>`).join('')
-            : `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay registros.</td></tr>`;
+        const diasOrdenados = Array.from(mapaDia.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+        if (diasOrdenados.length === 0) tbodyDia.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No hay registros históricos de días anteriores.</td></tr>`;
+        else {
+            const frag = document.createDocumentFragment();
+            diasOrdenados.forEach(([fecha, d]) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td><strong>${escapeHtml(fecha)}</strong></td><td>${d.productos} u.</td><td><strong>Q${d.total.toFixed(2)}</strong><br><small style="color:var(--primary-dark);">Gan: Q${d.ganancia.toFixed(2)}</small></td>`;
+                frag.appendChild(tr);
+            });
+            tbodyDia.innerHTML = ''; tbodyDia.appendChild(frag);
+        }
+        const mesesOrdenados = Array.from(mapaMes.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+        if (mesesOrdenados.length === 0) tbodyMes.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No hay registros históricos mensuales.</td></tr>`;
+        else {
+            const frag = document.createDocumentFragment();
+            mesesOrdenados.forEach(([mes, m]) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td><strong>${escapeHtml(mes)}</strong></td><td>${m.productos} u.</td><td><strong>Q${m.total.toFixed(2)}</strong><br><small style="color:var(--primary-dark);">Gan: Q${m.ganancia.toFixed(2)}</small></td>`;
+                frag.appendChild(tr);
+            });
+            tbodyMes.innerHTML = ''; tbodyMes.appendChild(frag);
+        }
     }
 
+    window.aplicarFiltroFechas = function() {
+        const desde = document.getElementById('filtroFechaDesde').value, hasta = document.getElementById('filtroFechaHasta').value;
+        if (!desde || !hasta) return window.mostrarAvisoFarmApp("Selecciona ambas fechas (Desde y Hasta).", "error");
+        if (desde > hasta) return window.mostrarAvisoFarmApp("La fecha 'Desde' no puede ser mayor que 'Hasta'.", "error");
+        let totalV = 0, totalG = 0;
+        const filtradas = obtenerVentasRangoActivo(ventasHistoricasGlobal);
+        filtradas.forEach(v => { totalV += Number(v.total) || 0; totalG += Number(v.ganancia) || 0; });
+        document.getElementById('filtroTotalVenta').innerText = `Q${totalV.toFixed(2)}`;
+        document.getElementById('filtroTotalGanancia').innerText = `Q${totalG.toFixed(2)}`;
+        document.getElementById('resultadoFiltroContainer').style.display = 'block';
+        renderizarReportesDiariosYMensuales(filtradas);
+        renderizarMasVendidos(inventarioReporteFiltrado, filtradas);
+    };
+
+    window.limpiarFiltroFechas = function() {
+        document.getElementById('filtroFechaDesde').value = '';
+        document.getElementById('filtroFechaHasta').value = '';
+        document.getElementById('resultadoFiltroContainer').style.display = 'none';
+        renderizarReportesDiariosYMensuales(ventasHistoricasGlobal);
+        renderizarMasVendidos(inventarioReporteFiltrado, ventasHistoricasGlobal);
+    };
+
+    window.exportarPdfAgrupado = function(modo = 'dia') {
+        const desde = document.getElementById('filtroFechaDesde').value, hasta = document.getElementById('filtroFechaHasta').value;
+        const baseVentas = (desde && hasta) ? ventasHistoricasGlobal.filter(v => v.estado !== 'anulada' && v.fecha >= desde && v.fecha <= hasta) : ventasHistoricasGlobal.filter(v => v.estado !== 'anulada');
+        if (baseVentas.length === 0) return window.mostrarAvisoFarmApp("No hay ventas activas para generar el PDF.", "error");
+        const grupos = new Map();
+        let granTotal = 0, granGanancia = 0, granUnidades = 0;
+        baseVentas.forEach(v => {
+            const fecha = v.fecha || (v.fechaHora ? v.fechaHora.slice(0, 10) : '');
+            if (!fecha) return;
+            const clave = modo === 'mes' ? (v.mes || fecha.slice(0, 7)) : fecha;
+            const g = grupos.get(clave) || { ventas: 0, unidades: 0, total: 0, ganancia: 0 };
+            g.ventas += 1; g.unidades += Number(v.cantidadTotal) || 0; g.total += Number(v.total) || 0; g.ganancia += Number(v.ganancia) || 0;
+            grupos.set(clave, g);
+            granTotal += Number(v.total) || 0; granGanancia += Number(v.ganancia) || 0; granUnidades += Number(v.cantidadTotal) || 0;
+        });
+        const filasHtml = Array.from(grupos.entries()).sort((a, b) => b[0].localeCompare(a[0])).map(([clave, g]) =>
+            `<tr><td style="padding:6px;border:1px solid #ccc;">${escapeHtml(clave)}</td><td style="padding:6px;border:1px solid #ccc;text-align:center;">${g.ventas}</td><td style="padding:6px;border:1px solid #ccc;text-align:center;">${g.unidades}</td><td style="padding:6px;border:1px solid #ccc;text-align:right;">Q${g.total.toFixed(2)}</td><td style="padding:6px;border:1px solid #ccc;text-align:right;">Q${g.ganancia.toFixed(2)}</td></tr>`
+        ).join('');
+        document.getElementById('pdfTituloReporte').innerText = modo === 'mes' ? `REPORTE MENSUAL DE VENTAS — ${sucursalReporteFiltro}` : `REPORTE DIARIO DE VENTAS — ${sucursalReporteFiltro}`;
+        document.getElementById('pdfSubtituloFecha').innerText = (desde && hasta) ? `Rango: ${desde} al ${hasta} | Generado: ${new Date().toLocaleString('es-GT')}` : `Histórico disponible | Generado: ${new Date().toLocaleString('es-GT')}`;
+        document.getElementById('pdfContenidoCuerpo').innerHTML = `
+            <table style="width:100%;border-collapse:collapse;margin-bottom:12px;"><thead><tr style="background:#0F2942;color:#fff;"><th style="padding:6px;border:1px solid #ccc;text-align:left;">${modo === 'mes' ? 'Mes' : 'Fecha'}</th><th style="padding:6px;border:1px solid #ccc;text-align:center;">Tickets</th><th style="padding:6px;border:1px solid #ccc;text-align:center;">Unidades</th><th style="padding:6px;border:1px solid #ccc;text-align:right;">Total Ventas</th><th style="padding:6px;border:1px solid #ccc;text-align:right;">Ganancia Neta</th></tr></thead><tbody>${filasHtml}</tbody></table>
+            <div style="text-align:right;font-size:13px;"><strong>Total Unidades:</strong> ${granUnidades} &nbsp;|&nbsp; <strong>Total Ventas:</strong> Q${granTotal.toFixed(2)} &nbsp;|&nbsp; <strong>Ganancia Neta:</strong> Q${granGanancia.toFixed(2)}</div>`;
+        limpiarModoImpresion(); document.body.classList.add('modo-impresion-pdf'); window.print(); setTimeout(limpiarModoImpresion, 1200);
+    };
+
     function actualizarReportesInventario(lista) {
-        const hoy = hoyMedianoche();
-        const prox = lista.filter(p => {
-            if (!p.vencimiento) return false;
-            const [y, m, d] = p.vencimiento.split('-').map(Number);
-            const dias = Math.ceil((new Date(y, m - 1, d) - hoy) / 86400000);
-            return dias <= 90;
-        }).sort((a, b) => String(a.vencimiento).localeCompare(String(b.vencimiento)));
-
-        document.getElementById('listaProximosVencer').innerHTML = prox.length
-            ? prox.map(p => {
-                const [y, m, d] = p.vencimiento.split('-').map(Number);
-                const dias = Math.ceil((new Date(y, m - 1, d) - hoy) / 86400000);
-                return `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td>Lote: ${escapeHtml(p.lote || '-')} · ${escapeHtml(p.vencimiento)}</td><td>${dias < 0 ? `<span class="badge-danger">Vencido (${Math.abs(dias)}d)</span>` : `<span class="badge-warning">${dias} días</span>`}</td></tr>`;
-            }).join('')
-            : `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No hay productos próximos a vencer. 🎉</td></tr>`;
-
-        const agot = lista.filter(p => (Number(p.cantidad) || 0) <= 2);
-        document.getElementById('listaAgotados').innerHTML = agot.length
-            ? agot.map(p => `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td><strong>${Number(p.cantidad) || 0}</strong> · <span class="ubicacion-badge">📍 ${escapeHtml(p.estante || 'General')}</span></td><td><button type="button" class="btn-edit" onclick="cambiarPestaña('inventario'); cargarParaEditar('${escaparJsString(p.id)}')">+</button></td></tr>`).join('')
-            : `<tr><td colspan="3" style="text-align:center; color:var(--muted);">Sin agotados ni stock bajo.</td></tr>`;
-
+        renderizarProximosVencer(lista);
+        renderizarAgotados(lista);
         renderizarMasVendidos(lista, obtenerVentasRangoActivo(ventasHistoricasGlobal));
         renderizarGananciaProductos(lista);
     }
 
-    function renderizarMasVendidos(listaInventario, ventasLista) {
+    function renderizarProximosVencer(lista) {
+        const tbody = document.getElementById('listaProximosVencer');
+        if (!tbody) return;
+        const hoy = hoyMedianoche();
+        const proximos = lista.filter(p => p.vencimiento).map(p => ({ ...p, dias: Math.ceil((new Date(`${p.vencimiento}T00:00:00`) - hoy) / 86400000) })).filter(p => p.dias <= 90).sort((a, b) => a.dias - b.dias);
+        if (proximos.length === 0) { tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted);">No hay productos próximos a vencer. 🎉</td></tr>`; return; }
+        const frag = document.createDocumentFragment();
+        proximos.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><strong>${escapeHtml(p.nombre)}</strong><br>${construirBadgeUbicacion(p)}</td><td>Lote: ${escapeHtml(p.lote || 'N/A')}<br><small>${escapeHtml(p.vencimiento)}</small></td><td><span class="${p.dias < 0 ? 'badge-danger' : 'badge-warning'}">${p.dias < 0 ? `Vencido (${Math.abs(p.dias)}d)` : `${p.dias} días`}</span></td>`;
+            frag.appendChild(tr);
+        });
+        tbody.innerHTML = ''; tbody.appendChild(frag);
+    }
+
+    function renderizarAgotados(lista) {
+        const tbody = document.getElementById('listaAgotados');
+        if (!tbody) return;
+        const agotados = lista.filter(p => (Number(p.cantidad) || 0) <= 2).sort((a, b) => (Number(a.cantidad) || 0) - (Number(b.cantidad) || 0));
+        if (agotados.length === 0) { tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Todo el inventario tiene buen stock.</td></tr>`; return; }
+        const frag = document.createDocumentFragment();
+        agotados.forEach(p => {
+            const cant = Number(p.cantidad) || 0;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><strong>${escapeHtml(p.nombre)}</strong></td><td><span class="${cant === 0 ? 'badge-danger' : 'badge-warning'}">${cant} u.</span><br>${construirBadgeUbicacion(p)}</td><td><button type="button" class="btn-edit" onclick="cambiarPestaña('inventario');cargarParaEditar('${escaparJsString(p.id)}')">+</button></td>`;
+            frag.appendChild(tr);
+        });
+        tbody.innerHTML = ''; tbody.appendChild(frag);
+    }
+
+    function renderizarMasVendidos(lista, ventasRef = ventasHistoricasGlobal) {
         const tbody = document.getElementById('listaMasVendidos');
         if (!tbody) return;
-        const conteo = new Map();
-        (ventasLista || []).forEach(v => {
+        const conteoVentas = new Map();
+        (ventasRef || []).forEach(v => {
             if (v.estado === 'anulada') return;
             (v.items || []).forEach(it => {
-                const prodId = it.id || it.nombre;
-                if (!prodId) return;
-                const prev = conteo.get(prodId) || { nombre: it.nombre, vendidos: 0, estante: 'General' };
-                prev.vendidos += (Number(it.unidadesDescuento) || 1) * (Number(it.cantidad) || 0);
-                conteo.set(prodId, prev);
+                const unid = (Number(it.unidadesDescuento) || 1) * (Number(it.cantidad) || 0);
+                if (it.id) conteoVentas.set(`id:${it.id}`, (conteoVentas.get(`id:${it.id}`) || 0) + unid);
+                if (it.nombre) conteoVentas.set(`nom:${String(it.nombre).trim().toLowerCase()}`, (conteoVentas.get(`nom:${String(it.nombre).trim().toLowerCase()}`) || 0) + unid);
             });
         });
-        const top = Array.from(conteo.entries()).map(([id, info]) => {
-            const inv = (listaInventario || []).find(p => p.id === id);
-            return { nombre: inv?.nombre || info.nombre, vendidos: info.vendidos, estante: inv?.estante || info.estante };
-        }).filter(x => x.vendidos > 0).sort((a, b) => b.vendidos - a.vendidos).slice(0, 10);
-
-        tbody.innerHTML = top.length
-            ? top.map(p => `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td><strong>${p.vendidos}</strong></td><td><span class="ubicacion-badge">📍 ${escapeHtml(p.estante || 'General')}</span></td></tr>`).join('')
-            : `<tr><td colspan="3" style="text-align:center; color:var(--muted);">Sin ventas registradas en este rango.</td></tr>`;
+        const tieneRango = Boolean((document.getElementById('filtroFechaDesde')?.value || '').trim() && (document.getElementById('filtroFechaHasta')?.value || '').trim());
+        const top = lista.map(p => {
+            const cantRango = (conteoVentas.get(`id:${p.id}`) || 0) || (conteoVentas.get(`nom:${String(p.nombre || '').trim().toLowerCase()}`) || 0);
+            return { ...p, vendidosMostrar: tieneRango ? cantRango : (Number(p.vendidos) || 0) };
+        }).filter(p => p.vendidosMostrar > 0).sort((a, b) => b.vendidosMostrar - a.vendidosMostrar).slice(0, 10);
+        if (top.length === 0) { tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Aún no hay ventas registradas.</td></tr>`; return; }
+        const frag = document.createDocumentFragment();
+        top.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><strong>${escapeHtml(p.nombre)}</strong></td><td><span class="badge-ok">${p.vendidosMostrar} u.</span></td><td>${construirBadgeUbicacion(p) || '<span style="color:var(--muted);">—</span>'}</td>`;
+            frag.appendChild(tr);
+        });
+        tbody.innerHTML = ''; tbody.appendChild(frag);
     }
-
-    function renderizarGananciaProductos(lista) {
-        const q = (document.getElementById('buscadorGananciaProducto')?.value || '').trim().toLowerCase();
-        const filtrados = q ? lista.filter(p => `${p.nombre || ''} ${p.codigo || ''}`.toLowerCase().includes(q)) : lista;
-        document.getElementById('listaGananciaProductos').innerHTML = filtrados.slice(0, 100).map(p => {
-            const info = obtenerPreciosYFactorProducto(p);
-            const gan = info.precioUnidad - info.costoUnidad;
-            return `<tr><td><strong>${escapeHtml(p.nombre)}</strong></td><td>C: Q${info.costoUnidad.toFixed(2)} | V: Q${info.precioUnidad.toFixed(2)}</td><td><strong style="color:${gan >= 0 ? '#15803D' : 'var(--danger)'};">Q${gan.toFixed(2)}</strong></td></tr>`;
-        }).join('') || `<tr><td colspan="3" style="text-align:center; color:var(--muted);">Sin productos.</td></tr>`;
-    }
-
-    window.filtrarGananciaPorProducto = () => renderizarGananciaProductos(inventarioReporteFiltrado);
-
-    window.toggleSeccionGananciaUnitaria = function() {
-        const c = document.getElementById('cuerpoGananciaUnitaria'), f = document.getElementById('iconoFlechaGananciaUnit');
-        const abrir = c.style.display === 'none';
-        c.style.display = abrir ? 'block' : 'none'; f.innerText = abrir ? '▲' : '▼';
-        if (abrir) renderizarGananciaProductos(inventarioReporteFiltrado);
-    };
 
     window.toggleSeccionOfertas = function() {
         const c = document.getElementById('cuerpoOfertasRetractil'), f = document.getElementById('iconoFlechaOfertas');
@@ -6000,106 +6024,139 @@
 
     window.generarOfertasRecuperacion = function() {
         const hoy = hoyMedianoche();
-        const candidatos = inventarioReporteFiltrado.filter(p => {
-            if (!p.vencimiento || (Number(p.cantidad) || 0) <= 0) return false;
-            const [y, m, d] = p.vencimiento.split('-').map(Number);
-            const dias = Math.ceil((new Date(y, m - 1, d) - hoy) / 86400000);
-            return dias >= 0 && dias <= 60;
-        });
+        const candidatos = inventarioReporteFiltrado.filter(p => p.vencimiento && (Number(p.cantidad) || 0) > 0).map(p => ({ ...p, dias: Math.ceil((new Date(`${p.vencimiento}T00:00:00`) - hoy) / 86400000) })).filter(p => p.dias >= 0 && p.dias <= 60).sort((a, b) => a.dias - b.dias);
         const cont = document.getElementById('resultadoOfertasContainer'), txt = document.getElementById('contenidoOfertasTexto');
         document.getElementById('cuerpoOfertasRetractil').style.display = 'block';
         document.getElementById('iconoFlechaOfertas').innerText = '▲';
-        if (!candidatos.length) {
-            txt.innerHTML = "No hay productos con stock que venzan en menos de o igual a 60 días.";
-            cont.style.display = 'block'; textoUltimasOfertasGeneradas = ""; return;
-        }
+        if (candidatos.length === 0) { txt.innerHTML = "No hay productos entre 0 y 60 días de vencer."; textoUltimasOfertasGeneradas = ""; cont.style.display = 'block'; return; }
         const lineas = candidatos.map(p => {
-            const info = obtenerPreciosYFactorProducto(p);
-            const desc = (info.precioUnidad * 0.85).toFixed(2);
-            return `• ${p.nombre} — Antes Q${info.precioUnidad.toFixed(2)} → *Oferta Q${desc}* (${p.cantidad} u.)`;
+            const info = obtenerPreciosYFactorProducto(p), desc = p.dias <= 15 ? 0.30 : (p.dias <= 30 ? 0.20 : 0.15);
+            const oferta = Math.max(info.costoUnidad * 1.05, info.precioUnidad * (1 - desc));
+            return `• ${p.nombre} — Antes: Q${info.precioUnidad.toFixed(2)} -> *Oferta: Q${oferta.toFixed(2)}* (${p.dias}d)`;
         });
-        textoUltimasOfertasGeneradas = `🏷️ *OFERTAS FLASH — ${sucursalReporteFiltro}*\n` + lineas.join('\n');
-        txt.innerHTML = lineas.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+        textoUltimasOfertasGeneradas = `🏷️ *OFERTAS FLASH — ${sucursalReporteFiltro}*\n\n${lineas.join('\n')}`;
+        txt.innerHTML = `<strong>Ofertas sugeridas (${candidatos.length}):</strong><br><br>${lineas.map(escapeHtml).join('<br>')}`;
         cont.style.display = 'block';
     };
 
-    window.enviarOfertasWhatsApp = () => {
-        if (!textoUltimasOfertasGeneradas) return window.mostrarAvisoFarmApp("Genera las ofertas primero.", "error");
-        window.open(`https://wa.me/?text=${encodeURIComponent(textoUltimasOfertasGeneradas)}`, '_blank');
+    window.enviarOfertasWhatsApp = () => { if (!textoUltimasOfertasGeneradas) return window.mostrarAvisoFarmApp("Genera las ofertas primero.", "error"); window.open(`https://wa.me/?text=${encodeURIComponent(textoUltimasOfertasGeneradas)}`, '_blank'); };
+
+    window.toggleSeccionGananciaUnitaria = function() {
+        const c = document.getElementById('cuerpoGananciaUnitaria'), f = document.getElementById('iconoFlechaGananciaUnit');
+        const abrir = c.style.display === 'none';
+        c.style.display = abrir ? 'block' : 'none'; f.innerText = abrir ? '▲' : '▼';
+        if (abrir) renderizarGananciaProductos(inventarioReporteFiltrado);
     };
+
+    window.filtrarGananciaPorProducto = function() {
+        const q = (document.getElementById('buscadorGananciaProducto')?.value || "").trim().toLowerCase();
+        renderizarGananciaProductos(q ? inventarioReporteFiltrado.filter(p => p._busqueda.includes(q)) : inventarioReporteFiltrado);
+    };
+
+    function renderizarGananciaProductos(lista) {
+        const tbody = document.getElementById('listaGananciaProductos');
+        if (!tbody) return;
+        const frag = document.createDocumentFragment();
+        lista.slice(0, 150).forEach(p => {
+            const info = obtenerPreciosYFactorProducto(p), gan = info.precioUnidad - info.costoUnidad;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><strong>${escapeHtml(p.nombre)}</strong></td><td>C: Q${info.costoUnidad.toFixed(2)} / V: Q${info.precioUnidad.toFixed(2)}</td><td><span class="${gan >= 0 ? 'badge-ok' : 'badge-danger'}">Q${gan.toFixed(2)}</span></td>`;
+            frag.appendChild(tr);
+        });
+        tbody.innerHTML = ''; tbody.appendChild(frag);
+    }
 
     window.enviarAgotadosWhatsApp = function() {
-        const agot = inventarioReporteFiltrado.filter(p => (Number(p.cantidad) || 0) <= 2);
-        if (!agot.length) return window.mostrarAvisoFarmApp("No hay agotados ni stock bajo.", "info");
-        const msg = `⚠️ *AGOTADOS / STOCK BAJO — ${sucursalReporteFiltro}*\n` + agot.map(p => `• ${p.nombre} (Stock: ${p.cantidad || 0} | Estante: ${p.estante || 'General'})`).join('\n');
-        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        const agotados = inventarioReporteFiltrado.filter(p => (Number(p.cantidad) || 0) <= 2);
+        if (agotados.length === 0) return window.mostrarAvisoFarmApp("No hay productos agotados o con stock bajo.", "error");
+        const texto = `⚠️ *REPORTE AGOTADOS / STOCK BAJO — ${sucursalReporteFiltro}*\n\n` + agotados.map(p => `• ${p.nombre} (${p.cantidad || 0} u.)`).join('\n');
+        window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
     };
 
-    window.aplicarFiltroFechas = function() {
-        const desde = document.getElementById('filtroFechaDesde').value, hasta = document.getElementById('filtroFechaHasta').value;
-        if (!desde || !hasta) return window.mostrarAvisoFarmApp("Selecciona ambas fechas.", "error");
-        const filtradas = obtenerVentasRangoActivo(ventasHistoricasGlobal);
-        let tv = 0, tg = 0;
-        filtradas.forEach(v => { tv += Number(v.total) || 0; tg += Number(v.ganancia) || 0; });
-        document.getElementById('filtroTotalVenta').innerText = `Q${tv.toFixed(2)}`;
-        document.getElementById('filtroTotalGanancia').innerText = `Q${tg.toFixed(2)}`;
-        document.getElementById('resultadoFiltroContainer').style.display = 'block';
-        renderizarReportesDiariosYMensuales(ventasHistoricasGlobal);
-        renderizarMasVendidos(inventarioReporteFiltrado, filtradas);
+    const DICCIONARIO_SINTOMAS = {
+        "fiebre": ["acetaminofen", "paracetamol", "ibuprofeno"],
+        "temperatura": ["acetaminofen", "paracetamol", "ibuprofeno"],
+        "calentura": ["acetaminofen", "paracetamol", "ibuprofeno"],
+        "dolor de cabeza": ["acetaminofen", "paracetamol", "ibuprofeno", "aspirina"],
+        "cefalea": ["acetaminofen", "paracetamol", "ibuprofeno"],
+        "migraña": ["ibuprofeno", "diclofenaco", "ketorolaco"],
+        "dolor": ["ibuprofeno", "diclofenaco", "ketorolaco", "meloxicam", "piroxicam", "acetaminofen", "fenodol"],
+        "inflamacion": ["ibuprofeno", "diclofenaco", "meloxicam", "piroxicam", "ketorolaco"],
+        "dolor muscular": ["ibuprofeno", "diclofenaco", "meloxicam", "piroxicam"],
+        "dolor articular": ["ibuprofeno", "diclofenaco", "meloxicam", "piroxicam"],
+        "artritis": ["meloxicam", "piroxicam", "diclofenaco", "ibuprofeno"],
+        "dolor de muela": ["ketorolaco", "ibuprofeno", "diclofenaco"],
+        "colico": ["sertal", "butilhioscina", "hioscina"],
+        "espasmos": ["sertal", "butilhioscina"],
+        "gastritis": ["omeprazol", "esomeprazol", "lansoprazol", "ranitidina", "famotidina", "anticido"],
+        "acidez": ["omeprazol", "esomeprazol", "lansoprazol", "anticido"],
+        "reflujo": ["omeprazol", "esomeprazol", "lansoprazol"],
+        "ulcera": ["omeprazol", "esomeprazol", "lansoprazol"],
+        "diarrea": ["loperamida", "subsalicilato", "bismuto", "suero", "rehidratacion", "nifuroxazida"],
+        "infeccion estomacal": ["nifuroxazida", "ciprofloxacino", "trimetoprim", "sulfametoxazol"],
+        "parasitos": ["albendazol", "mebendazol", "secnidazol", "metronidazol"],
+        "lombrices": ["albendazol", "mebendazol"],
+        "tos": ["ambroxol", "bromhexina", "guaifenesina", "dextrometorfano", "jarabe"],
+        "flema": ["ambroxol", "bromhexina", "guaifenesina", "acetilcisteina"],
+        "gripe": ["loratadina", "cetirizina", "clorfeniramina", "acetaminofen"],
+        "alergia": ["loratadina", "cetirizina", "fexofenadina", "clorfeniramina", "desloratadina"],
+        "ronchas": ["loratadina", "cetirizina", "clorfeniramina", "hidrocortisona"],
+        "asma": ["salbutamol", "budesonida", "beclometasona", "montelukast"],
+        "bronquitis": ["salbutamol", "ambroxol", "azitromicina", "amoxicilina"],
+        "infeccion": ["amoxicilina", "clavulanico", "azitromicina", "cefixima", "cefadroxil", "ciprofloxacino", "ceftriaxona"],
+        "garganta": ["amoxicilina", "azitromicina", "ibuprofeno"],
+        "oido": ["amoxicilina", "clavulanico", "ciprofloxacino"],
+        "urinaria": ["ciprofloxacino", "nitrofurantoina", "trimetoprim", "cefixima"],
+        "cistitis": ["ciprofloxacino", "nitrofurantoina", "trimetoprim"],
+        "piel": ["clotrimazol", "ketoconazol", "miconazol", "gentamicina", "mupirocina", "betametasona", "hidrocortisona"],
+        "hongos": ["clotrimazol", "ketoconazol", "fluconazol", "itraconazol", "terbinafina"],
+        "pie de atleta": ["clotrimazol", "terbinafina", "miconazol"],
+        "ojo": ["tobramicina", "ciprofloxacino", "hipromelosa", "lagrimas"],
+        "conjuntivitis": ["tobramicina", "ciprofloxacino", "cloranfenicol"],
+        "presion alta": ["losartan", "valsartan", "enalapril", "amlodipino", "irbesartan", "telmisartan", "hidroclorotiazida"],
+        "hipertension": ["losartan", "valsartan", "enalapril", "amlodipino", "irbesartan", "telmisartan"],
+        "colesterol": ["atorvastatina", "rosuvastatina", "simvastatina"],
+        "trigliceridos": ["gemfibrozilo", "fenofibrato", "omega"],
+        "diabetes": ["metformina", "glibenclamida", "glimepirida", "sitagliptina"],
+        "azucar": ["metformina", "glibenclamida", "glimepirida"],
+        "nervios": ["pregabalina", "gabapentina", "complejo b", "vitamina b12", "neurobion"],
+        "neuropatia": ["pregabalina", "gabapentina", "complejo b", "neurobion"],
+        "hormigueo": ["complejo b", "vitamina b12", "pregabalina", "neurobion"],
+        "anemia": ["hierro", "sulfato ferroso", "acido folico", "vitamina b12"],
+        "vitaminas": ["multivitaminico", "complejo b", "vitamina c", "vitamina d", "calcio"]
     };
 
-    window.limpiarFiltroFechas = function() {
-        document.getElementById('filtroFechaDesde').value = ''; document.getElementById('filtroFechaHasta').value = '';
-        document.getElementById('resultadoFiltroContainer').style.display = 'none';
-        renderizarReportesDiariosYMensuales(ventasHistoricasGlobal);
-        renderizarMasVendidos(inventarioReporteFiltrado, ventasHistoricasGlobal);
-    };
-
-    window.exportarPdfAgrupado = function(tipo) {
-        const agrupado = new Map();
-        obtenerVentasRangoActivo(ventasHistoricasGlobal).forEach(v => {
-            if (v.estado === 'anulada') return;
-            const clave = tipo === 'mes' ? (v.mes || (v.fecha || '').slice(0, 7)) : (v.fecha || '');
-            if (!clave) return;
-            const a = agrupado.get(clave) || { cant: 0, total: 0, gan: 0 };
-            a.cant += (v.items || []).reduce((s, i) => s + (Number(i.cantidad) || 0), 0);
-            a.total += Number(v.total) || 0; a.gan += Number(v.ganancia) || 0;
-            agrupado.set(clave, a);
+    function normalizarTextoClinico(texto) { return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim(); }
+    function expandirTerminosClinicos(consultaNorm) {
+        const terminos = new Set(consultaNorm.split(" ").filter(t => t.length >= 2));
+        Object.entries(DICCIONARIO_SINTOMAS).forEach(([clave, meds]) => {
+            const cNorm = normalizarTextoClinico(clave);
+            if (consultaNorm.includes(cNorm) || Array.from(terminos).some(t => cNorm.includes(t))) {
+                terminos.add(cNorm); meds.forEach(m => terminos.add(normalizarTextoClinico(m)));
+            }
         });
-        document.getElementById('pdfTituloReporte').innerText = tipo === 'mes' ? `REPORTE MENSUAL — ${sucursalReporteFiltro}` : `REPORTE DIARIO — ${sucursalReporteFiltro}`;
-        document.getElementById('pdfSubtituloFecha').innerText = `Generado: ${new Date().toLocaleString('es-GT')}`;
-        const filas = Array.from(agrupado.entries()).sort((a, b) => b[0].localeCompare(a[0])).map(([k, d]) =>
-            `<tr><td style="padding:6px; border:1px solid #ccc;">${escapeHtml(k)}</td><td style="padding:6px; border:1px solid #ccc; text-align:center;">${d.cant}</td><td style="padding:6px; border:1px solid #ccc; text-align:right;">Q${d.total.toFixed(2)}</td><td style="padding:6px; border:1px solid #ccc; text-align:right;">Q${d.gan.toFixed(2)}</td></tr>`
-        ).join('');
-        document.getElementById('pdfContenidoCuerpo').innerHTML = `<table style="width:100%; border-collapse:collapse;"><thead><tr style="background:#0F2942; color:#fff;"><th style="padding:6px;">Periodo</th><th style="padding:6px;">Productos</th><th style="padding:6px;">Venta</th><th style="padding:6px;">Ganancia</th></tr></thead><tbody>${filas || '<tr><td colspan="4" style="text-align:center; padding:8px;">Sin datos</td></tr>'}</tbody></table>`;
-        limpiarModoImpresion();
-        document.body.classList.add('modo-impresion-pdf');
-        window.print();
+        return Array.from(terminos);
+    }
+
+    let resultadosAsistenteOcultos = false;
+    window.toggleResultadosAsistente = function() {
+        const div = document.getElementById('resultadosAsistenteSintomas'), btn = document.getElementById('btnToggleResultadosSintomas');
+        if (!div || !btn) return;
+        resultadosAsistenteOcultos = !resultadosAsistenteOcultos;
+        div.style.display = resultadosAsistenteOcultos ? 'none' : 'block';
+        btn.innerText = resultadosAsistenteOcultos ? '▼ Mostrar' : '▲ Ocultar';
     };
 
-    const DICCIONARIO_SINTOMAS = [
-        { palabras: ["neuropatia", "diabetica", "hormigueo", "ardor", "calambre", "nervio"], medicamentos: ["pregabalina", "gabapentina", "complejo b", "tiamina", "piridoxina", "cianocobalamina", "vitamina b12", "acido alfa lipoico"] },
-        { palabras: ["infeccion urinaria", "orina", "cistitis", "ardor al orinar"], medicamentos: ["nitrofurantoina", "ciprofloxacino", "trimetoprim", "fenazopiridina", "cranberry", "arandano"] },
-        { palabras: ["presion", "hipertension", "hipertenso"], medicamentos: ["losartan", "amlodipino", "enalapril", "valsartan", "hidroclorotiazida", "atenolol"] },
-        { palabras: ["gastritis", "acidez", "reflujo", "agrura", "ulcera"], medicamentos: ["omeprazol", "esomeprazol", "pantoprazol", "famotidina", "sucralfato", "hidroxido de aluminio", "magnesio"] },
-        { palabras: ["dolor", "inflamacion", "fiebre", "articular", "cabeza", "migraña", "golpe"], medicamentos: ["ibuprofeno", "paracetamol", "acetaminofen", "diclofenaco", "naproxeno", "ketorolaco", "meloxicam", "celecoxib"] },
-        { palabras: ["tos", "gripe", "resfriado", "congestion", "flema", "garganta"], medicamentos: ["ambroxol", "bromhexina", "loratadina", "cetirizina", "desloratadina", "montelukast", "guaifenesina", "dextrometorfano"] },
-        { palabras: ["diarrea", "colico", "estomago", "vomito", "nausea"], medicamentos: ["loperamida", "bismuto", "suero", "sales de rehidratacion", "ondansetron", "butilhioscina", "hioscina", "trimebutina"] },
-        { palabras: ["hongo", "candidiasis", "pie de atleta"], medicamentos: ["fluconazol", " clotrimazol", "ketoconazol", "terbinafina", "miconazol"] },
-        { palabras: ["ansiedad", "insomnio", "estres", "dormir"], medicamentos: ["melatonina", "valeriana", "passiflora", "clonazepam", "alprazolam"] },
-        { palabras: ["anemia", "cansancio", "debilidad", "fatiga"], medicamentos: ["hierro", "sulfato ferroso", "acido folico", "multivitaminico", "complejo b"] }
-    ];
-
-    function normalizarTextoClinico(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
-
-    function evaluarAlertaPoblacionSensible(consulta) {
-        const t = normalizarTextoClinico(consulta);
-        const alertas = [];
-        if (/\b(embarazo|embarazada|gestacion|lactancia)\b/.test(t)) alertas.push("⚠️ Embarazo/Lactancia: requiere validación médica estricta.");
-        if (/\b(nino|nina|bebe|lactante|pediatrico|infantil)\b/.test(t)) alertas.push("⚠️ Población pediátrica: verificar dosis por peso y edad con médico.");
-        if (/\b(renal|rinon|hepatico|higado|anciano|adulto mayor)\b/.test(t)) alertas.push("⚠️ Condición renal/hepática o adulto mayor: ajustar dosis bajo supervisión médica.");
-        return alertas.join(" ");
-    }
+    window.limpiarResultadosAsistente = function() {
+        const div = document.getElementById('resultadosAsistenteSintomas'), alerta = document.getElementById('alertaPoblacionSensible'),
+            estado = document.getElementById('estadoAsistenteSintomas'), barra = document.getElementById('barraControlesAsistente'), inp = document.getElementById('inputSintomaAsistente');
+        if (div) { div.innerHTML = ''; div.style.display = 'block'; }
+        if (alerta) { alerta.style.display = 'none'; alerta.innerText = ''; }
+        if (estado) estado.innerText = '';
+        if (barra) barra.style.display = 'none';
+        if (inp) inp.value = '';
+        resultadosAsistenteOcultos = false;
+    };
 
     async function obtenerApiKeyGemini() {
         if (apiKeyGeminiCache) return apiKeyGeminiCache;
@@ -6110,273 +6167,215 @@
     async function consultarGeminiSintomas(consulta, candidatos) {
         const apiKey = await obtenerApiKeyGemini();
         if (!apiKey || !candidatos.length) return null;
-        const prompt = `Eres asistente farmacéutico de apoyo en Guatemala. Consulta: "${consulta}". Candidatos en stock (JSON): ${JSON.stringify(candidatos.slice(0, 25).map(p => ({ id: p.id, nombre: p.nombre, usos: p.usosClinicos || "", stock: p.cantidad, precio: p.precioVenta })))}. Responde SOLO JSON válido: {"ids":["id1"],"resumen":"breve"}`;
-        try {
-            const resp = await conTimeout(fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } })
-            }), 9000, "Timeout Gemini");
-            if (!resp.ok) return null;
-            const data = await resp.json();
-            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-            const parsed = JSON.parse(txt.replace(/```json|```/g, "").trim());
-            return Array.isArray(parsed?.ids) ? parsed : null;
-        } catch (e) { return null; }
+        const catalogoTexto = candidatos.slice(0, 45).map(p => `- ID:${p.id} | ${p.nombre} | usos:${p.usosClinicos || 'general'} | stock:${p.cantidad || 0} | Q${obtenerPreciosYFactorProducto(p).precioUnidad.toFixed(2)} | venc:${p.vencimiento || 'N/A'}`).join('\n');
+        const prompt = `Eres un asistente farmacéutico de apoyo en Guatemala para la sucursal "${sucursalActual}". Consulta: "${consulta}". Selecciona solo medicamentos del catálogo JSON (máximo 6). Responde SOLO JSON válido: {"alertaPoblacion":"","sugerencias":[{"id":"","motivo":"","precaucion":""}]}\nCatálogo:\n${catalogoTexto}`;
+        const resp = await conTimeout(fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } })
+        }), 9000, "Tiempo agotado Gemini");
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const match = rawText.match(/\{[\s\S]*\}/);
+        return match ? JSON.parse(match[0]) : null;
     }
 
-    window.buscarSugerenciasSintomas = async function(esEnter = false) {
-        const inp = document.getElementById('inputSintomaAsistente'), estado = document.getElementById('estadoAsistenteSintomas'), alerta = document.getElementById('alertaPoblacionSensible'), resDiv = document.getElementById('resultadosAsistenteSintomas'), controles = document.getElementById('barraControlesAsistente');
-        const consulta = (inp?.value || "").trim();
-        if (!consulta) return;
-        const textoAlerta = evaluarAlertaPoblacionSensible(consulta);
-        if (alerta) { alerta.innerText = textoAlerta; alerta.style.display = textoAlerta ? 'block' : 'none'; }
-
-        const qNorm = normalizarTextoClinico(consulta);
-        const tokens = qNorm.split(/[^a-z0-9]+/).filter(w => w.length >= 3);
-        const medsDic = new Set();
-        DICCIONARIO_SINTOMAS.forEach(entry => {
-            if (entry.palabras.some(p => qNorm.includes(normalizarTextoClinico(p)) || tokens.some(t => normalizarTextoClinico(p).includes(t)))) {
-                entry.medicamentos.forEach(m => medsDic.add(normalizarTextoClinico(m).trim()));
-            }
-        });
-
-        const disponibles = inventarioGlobal.filter(p => (Number(p.cantidad) || 0) > 0);
-        const puntuados = disponibles.map(p => {
-            const nombreNorm = normalizarTextoClinico(p.nombre), usosNorm = normalizarTextoClinico(p.usosClinicos || "");
-            let score = 0;
-            if (nombreNorm.includes(qNorm) || usosNorm.includes(qNorm)) score += 10;
-            tokens.forEach(t => { if (usosNorm.includes(t)) score += 5; if (nombreNorm.includes(t)) score += 3; });
-            medsDic.forEach(m => { if (nombreNorm.includes(m) || usosNorm.includes(m)) score += 6; });
-            return { producto: p, score };
-        }).filter(x => x.score > 0).sort((a, b) => b.score - a.score || String(a.producto.vencimiento || "9999-12-31").localeCompare(String(b.producto.vencimiento || "9999-12-31")));
-
-        let sugeridos = puntuados.slice(0, 8).map(x => x.producto), resumenIA = "";
-        if (estado) estado.innerText = "Consultando catálogo FEFO...";
-        const iaRes = await consultarGeminiSintomas(consulta, disponibles);
-        if (iaRes?.ids?.length) {
-            const porId = new Map(disponibles.map(p => [p.id, p]));
-            const iaProds = iaRes.ids.map(id => porId.get(id)).filter(Boolean);
-            if (iaProds.length) sugeridos = iaProds;
-            resumenIA = iaRes.resumen || "";
-        }
-
-        if (controles) controles.style.display = 'flex';
-        if (resDiv) resDiv.style.display = 'block';
-        if (document.getElementById('btnToggleResultadosSintomas')) document.getElementById('btnToggleResultadosSintomas').innerText = '▲ Ocultar';
-        if (estado) estado.innerText = resumenIA ? `💡 ${resumenIA}` : (sugeridos.length ? `Mostrando ${sugeridos.length} opción(es) en ${sucursalActual} (orden FEFO).` : `Sin coincidencias claras en ${sucursalActual}.`);
-
-        if (!sugeridos.length) {
-            if (resDiv) resDiv.innerHTML = `<div style="font-size:0.78rem; color:var(--muted);">No se encontraron medicamentos coincidentes con stock.</div>`;
-            return;
-        }
-        resDiv.innerHTML = sugeridos.map(p => {
-            const info = obtenerPreciosYFactorProducto(p);
-            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--border-color); border-radius:6px; background:#F7FAFD; margin-bottom:5px;">
-                <div><strong>${escapeHtml(p.nombre)}</strong> <span class="ubicacion-badge">📍 ${escapeHtml(p.estante || 'General')}</span><br><small style="color:var(--muted);">Stock: ${p.cantidad} u. · Vence: ${escapeHtml(p.vencimiento || 'N/D')} · Q${info.precioUnidad.toFixed(2)}</small></div>
-                <button type="button" class="btn" style="padding:5px 10px; font-size:0.74rem;" onclick="agregarAlCarrito('${escaparJsString(p.id)}','unidad')">+ Agregar</button>
-            </div>`;
-        }).join('');
-        if (esEnter && sugeridos[0]) agregarAlCarrito(sugeridos[0].id, 'unidad');
-    };
-
-    window.toggleResultadosAsistente = function() {
-        const div = document.getElementById('resultadosAsistenteSintomas'), btn = document.getElementById('btnToggleResultadosSintomas');
-        if (!div || !btn) return;
-        const ocultar = div.style.display !== 'none';
-        div.style.display = ocultar ? 'none' : 'block'; btn.innerText = ocultar ? '▼ Mostrar' : '▲ Ocultar';
-    };
-
-    window.limpiarResultadosAsistente = function() {
-        if (document.getElementById('inputSintomaAsistente')) document.getElementById('inputSintomaAsistente').value = '';
-        if (document.getElementById('resultadosAsistenteSintomas')) { document.getElementById('resultadosAsistenteSintomas').innerHTML = ''; document.getElementById('resultadosAsistenteSintomas').style.display = 'block'; }
-        if (document.getElementById('estadoAsistenteSintomas')) document.getElementById('estadoAsistenteSintomas').innerText = '';
-        if (document.getElementById('alertaPoblacionSensible')) { document.getElementById('alertaPoblacionSensible').innerText = ''; document.getElementById('alertaPoblacionSensible').style.display = 'none'; }
-        if (document.getElementById('barraControlesAsistente')) document.getElementById('barraControlesAsistente').style.display = 'none';
-    };
-
-    function reproducirBeepEscaneo() {
-        try {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
-            if (!audioCtxBeep) audioCtxBeep = new Ctx();
-            if (audioCtxBeep.state === 'suspended') audioCtxBeep.resume();
-            const osc = audioCtxBeep.createOscillator(), gain = audioCtxBeep.createGain();
-            osc.type = 'sine'; osc.frequency.value = 1046; gain.gain.value = 0.08;
-            osc.connect(gain); gain.connect(audioCtxBeep.destination);
-            osc.start(); osc.stop(audioCtxBeep.currentTime + 0.09);
-        } catch (e) {}
+    function puntuarCandidatosLocales(consultaNorm, terminos) {
+        const hoy = hoyMedianoche();
+        return inventarioGlobal.filter(p => (Number(p.cantidad) || 0) > 0).map(p => {
+            const texto = normalizarTextoClinico(`${p.nombre || ''} ${p.usosClinicos || ''} ${p.codigo || ''}`);
+            let score = 0; const coincidencias = [];
+            if (consultaNorm.length >= 3 && texto.includes(consultaNorm)) { score += 12; coincidencias.push(consultaNorm); }
+            terminos.forEach(t => { if (t.length >= 2 && texto.includes(t)) { score += t.length >= 5 ? 5 : 3; coincidencias.push(t); } });
+            const diasVenc = p.vencimiento ? Math.ceil((new Date(`${p.vencimiento}T00:00:00`) - hoy) / 86400000) : 9999;
+            return { producto: p, score, coincidencias: Array.from(new Set(coincidencias)).slice(0, 3), diasVenc };
+        }).filter(x => x.score > 0).sort((a, b) => (b.score - a.score) || (a.diasVenc - b.diasVenc));
     }
 
-    function procesarCodigoDetectado(codigoRaw) {
-        const codigo = String(codigoRaw || "").trim();
-        if (!codigo || enfriamientoEscaneo) return;
-        enfriamientoEscaneo = true; clearTimeout(timeoutEnfriamiento);
-        timeoutEnfriamiento = setTimeout(() => { enfriamientoEscaneo = false; }, 1400);
-        reproducirBeepEscaneo();
+    window.buscarSugerenciasSintomas = async function(soloLocal = false) {
+        const consulta = (document.getElementById('inputSintomaAsistente')?.value || '').trim();
+        const divRes = document.getElementById('resultadosAsistenteSintomas'), divEstado = document.getElementById('estadoAsistenteSintomas'),
+            divAlerta = document.getElementById('alertaPoblacionSensible'), barra = document.getElementById('barraControlesAsistente'), btnToggle = document.getElementById('btnToggleResultadosSintomas');
+        if (!consulta) return window.mostrarAvisoFarmApp("Escribe una enfermedad, síntoma o medicamento.", "error");
+        resultadosAsistenteOcultos = false; if (divRes) divRes.style.display = 'block'; if (barra) barra.style.display = 'flex'; if (btnToggle) btnToggle.innerText = '▲ Ocultar';
+        const consultaNorm = normalizarTextoClinico(consulta), terminos = expandirTerminosClinicos(consultaNorm);
+        const alertas = [];
+        if (/(embaraz|gestant|lactanci)/.test(consultaNorm)) alertas.push("Embarazo/Lactancia: validar estrictamente con médico.");
+        if (/(nino|niño|bebe|bebé|pediatr|lactante)/.test(consultaNorm)) alertas.push("Población pediátrica: verificar dosis por peso.");
+        if (/(ancian|adulto mayor|renal|higado|hígado|hepátic)/.test(consultaNorm)) alertas.push("Adulto mayor / función renal o hepática: ajustar dosis.");
+        if (alertas.length > 0) { divAlerta.innerText = `⚠️ ${alertas.join(" | ")}`; divAlerta.style.display = 'block'; } else { divAlerta.style.display = 'none'; divAlerta.innerText = ''; }
 
-        if (modoEscanerActual === 'ventas') {
-            const prod = mapaPorCodigo.get(codigo);
-            if (prod) {
-                if ((Number(prod.cantidad) || 0) <= 0) return window.mostrarAvisoFarmApp(`"${prod.nombre}" está agotado.`, "error");
-                agregarAlCarrito(prod.id, 'unidad');
-                window.detenerEscaneo();
-            } else {
-                const inp = document.getElementById('buscadorVentas');
-                if (inp) { inp.value = codigo; window.filtrarProductosVentasConDebounce(); }
-                window.mostrarAvisoFarmApp(`Código ${codigo} no encontrado en ${sucursalActual}.`, "error");
-            }
-        } else {
-            const inpCod = document.getElementById('codigoBarras');
-            if (inpCod) inpCod.value = codigo;
-            const prod = mapaPorCodigo.get(codigo);
-            if (prod) {
-                window.cargarParaEditar(prod.id);
-                window.mostrarAvisoFarmApp(`Producto encontrado: ${prod.nombre}`, "ok");
-            } else {
-                window.abrirNuevoProductoModal();
-                document.getElementById('codigoBarras').value = codigo;
-                window.mostrarAvisoFarmApp(`Código ${codigo} listo para registrar.`, "info");
-            }
-            window.detenerEscaneo();
-        }
-    }
+        const locales = puntuarCandidatosLocales(consultaNorm, terminos);
+        let sugerenciasFinales = locales.slice(0, 8).map(x => ({ producto: x.producto, motivo: x.coincidencias.length ? `Coincide con: ${x.coincidencias.join(", ")}` : "Coincidencia clínica", precaucion: x.diasVenc <= 90 ? `Vence en ${x.diasVenc}d (FEFO)` : "Verificar posología", origen: "Inventario" }));
 
-    window.iniciarEscanerCamera = async function(modo = 'inventario') {
-        modoEscanerActual = modo;
-        const esVentas = modo === 'ventas';
-        const viewport = document.getElementById(esVentas ? 'interactiveVentas' : 'interactive');
-        const btnDetener = document.getElementById(esVentas ? 'btnDetenerVentas' : 'btnDetener');
-        if (!viewport) return;
-        window.detenerEscaneo();
-        viewport.style.display = 'block';
-        if (btnDetener) btnDetener.style.display = 'inline-flex';
-
-        if ('BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia) {
+        if (!soloLocal && navigator.onLine && locales.length > 0) {
+            divEstado.innerText = "🤖 Consultando Gemini 2.5 Flash...";
             try {
-                const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-                streamEscanerActivo = stream;
-                const video = document.createElement('video');
-                video.setAttribute('playsinline', ''); video.muted = true; video.srcObject = stream;
-                viewport.innerHTML = ''; viewport.appendChild(video);
-                await video.play();
-                intervaloDetectorNativo = setInterval(async () => {
-                    if (enfriamientoEscaneo || video.readyState < 2) return;
-                    try { const cods = await detector.detect(video); if (cods?.length && cods[0].rawValue) procesarCodigoDetectado(cods[0].rawValue); } catch (e) {}
-                }, 260);
-                return;
+                const iaRes = await consultarGeminiSintomas(consulta, locales.slice(0, 35).map(x => x.producto));
+                if (iaRes && Array.isArray(iaRes.sugerencias) && iaRes.sugerencias.length > 0) {
+                    const mapeadas = iaRes.sugerencias.map(s => { const prod = mapaInventario.get(s.id); return prod && (Number(prod.cantidad) || 0) > 0 ? { producto: prod, motivo: s.motivo || "Sugerido por IA", precaucion: s.precaucion || "Verificar indicación", origen: "Gemini IA" } : null; }).filter(Boolean);
+                    if (mapeadas.length > 0) { sugerenciasFinales = mapeadas; if (iaRes.alertaPoblacion) { divAlerta.innerText = `⚠️ ${iaRes.alertaPoblacion}`; divAlerta.style.display = 'block'; } }
+                }
             } catch (e) {}
         }
+        divEstado.innerText = sugerenciasFinales.length > 0 ? `Mostrando ${sugerenciasFinales.length} opción(es) en ${sucursalActual} (orden FEFO):` : `Sin coincidencias con stock en ${sucursalActual}.`;
+        if (sugerenciasFinales.length === 0) { divRes.innerHTML = `<div style="padding:8px;background:var(--subtle-bg);border-radius:6px;font-size:0.8rem;color:var(--muted);">No se encontraron productos disponibles para "${escapeHtml(consulta)}".</div>`; return; }
 
-        if (typeof Quagga !== 'undefined') {
-            Quagga.init({
-                inputStream: { type: 'LiveStream', target: viewport, constraints: { facingMode: 'environment' } },
-                decoder: { readers: ['ean_reader', 'ean_8_reader', 'code_128_reader', 'code_39_reader', 'upc_reader', 'upc_e_reader'] },
-                locate: true
-            }, (err) => {
-                if (err) { window.mostrarAvisoFarmApp("No se pudo iniciar la cámara.", "error"); window.detenerEscaneo(); return; }
-                Quagga.start();
-                Quagga.onDetected((res) => { const code = res?.codeResult?.code; if (code) procesarCodigoDetectado(code); });
-            });
+        divRes.innerHTML = sugerenciasFinales.map(item => {
+            const p = item.producto, info = obtenerPreciosYFactorProducto(p);
+            const vencBadge = p.vencimiento ? `<span class="badge-warning">Vence: ${escapeHtml(p.vencimiento)}</span>` : '';
+            return `<div style="border:1px solid var(--border-color);border-radius:6px;padding:8px 10px;margin-bottom:6px;background:var(--subtle-bg);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;"><div style="flex:1;min-width:190px;"><strong>${escapeHtml(p.nombre)}</strong> ${construirBadgeUbicacion(p)} <span class="badge-ok">${p.cantidad} u.</span> ${vencBadge}<br><small style="color:var(--muted);">${escapeHtml(item.motivo)} · <em>${escapeHtml(item.precaucion)}</em></small></div><div style="text-align:right;min-width:105px;"><div style="font-weight:700;color:var(--primary-dark);margin-bottom:4px;">Q${info.precioUnidad.toFixed(2)}</div><button type="button" class="btn-sell" onclick="agregarAlCarrito('${escaparJsString(p.id)}','Unidad')">+ Agregar</button></div></div>`;
+        }).join('');
+    };
+
+    function detenerStreamsCamara() {
+        clearInterval(intervaloDetectorNativo); intervaloDetectorNativo = null;
+        if (streamEscanerActivo) { streamEscanerActivo.getTracks().forEach(t => t.stop()); streamEscanerActivo = null; }
+        ['interactive', 'interactiveVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.querySelectorAll('video,canvas').forEach(n => n.remove()); });
+    }
+
+    function procesarCodigoEscaneado(code) {
+        if (!code || enfriamientoEscaneo) return;
+        enfriamientoEscaneo = true; clearTimeout(timeoutEnfriamiento);
+        timeoutEnfriamiento = setTimeout(() => { enfriamientoEscaneo = false; }, 1400);
+        if (modoEscanerActual === 'inventario') {
+            document.getElementById('codigoBarras').value = code;
+            const existente = mapaPorCodigo.get(code);
+            if (existente) cargarParaEditar(existente.id);
+            else { window.abrirModalEditarProducto(); document.getElementById('codigoBarras').value = code; document.getElementById('nombreProducto')?.focus(); }
+            detenerEscaneo();
         } else {
-            window.mostrarAvisoFarmApp("Escáner no compatible en este navegador.", "error");
-            window.detenerEscaneo();
+            const prod = mapaPorCodigo.get(code);
+            if (prod) { agregarAlCarrito(prod.id, 'Unidad'); detenerEscaneo(); }
+            else {
+                const inp = document.getElementById('buscadorVentas');
+                if (inp) { inp.value = code; filtrarProductosVentasConDebounce(); }
+                window.mostrarAvisoFarmApp(`Código ${code} no encontrado en ${sucursalActual}.`, "error");
+            }
         }
+    }
+
+    window.iniciarEscanerCamera = async function(modo) {
+        modoEscanerActual = modo; detenerEscaneo();
+        const esVentas = modo === 'ventas', vp = document.getElementById(esVentas ? 'interactiveVentas' : 'interactive'), btnDet = document.getElementById(esVentas ? 'btnDetenerVentas' : 'btnDetener');
+        vp.style.display = 'block'; btnDet.style.display = 'inline-flex';
+        try {
+            if (navigator.mediaDevices?.getUserMedia && 'BarcodeDetector' in window) {
+                const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e'] });
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+                streamEscanerActivo = stream;
+                const video = document.createElement('video'); video.srcObject = stream; video.setAttribute('playsinline', 'true'); video.muted = true;
+                vp.innerHTML = ''; vp.appendChild(video); await video.play();
+                intervaloDetectorNativo = setInterval(async () => {
+                    if (video.readyState < 2 || enfriamientoEscaneo) return;
+                    try { const codigos = await detector.detect(video); if (codigos?.length > 0) procesarCodigoEscaneado(String(codigos[0].rawValue || '').trim()); } catch (e) {}
+                }, 260);
+                return;
+            }
+        } catch (e) { detenerStreamsCamara(); }
+        if (typeof Quagga === 'undefined') return window.mostrarAvisoFarmApp("Cámara no disponible en este navegador.", "error");
+        Quagga.init({ inputStream: { name: "Live", type: "LiveStream", target: vp, constraints: { facingMode: "environment" } }, decoder: { readers: ["ean_reader", "ean_8_reader", "code_128_reader", "code_39_reader", "upc_reader", "upc_e_reader"] }, locate: true }, (err) => {
+            if (err) { detenerEscaneo(); return window.mostrarAvisoFarmApp("No se pudo iniciar la cámara.", "error"); }
+            Quagga.start();
+        });
+        Quagga.offDetected();
+        Quagga.onDetected((res) => { const code = res?.codeResult?.code; if (code) procesarCodigoEscaneado(String(code).trim()); });
     };
 
     window.detenerEscaneo = function() {
-        clearInterval(intervaloDetectorNativo); intervaloDetectorNativo = null;
-        if (streamEscanerActivo) { streamEscanerActivo.getTracks().forEach(t => t.stop()); streamEscanerActivo = null; }
-        try { if (typeof Quagga !== 'undefined') { Quagga.offDetected(); Quagga.stop(); } } catch (e) {}
-        ['interactive', 'interactiveVentas'].forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.innerHTML = ''; } });
+        detenerStreamsCamara();
+        try { if (typeof Quagga !== 'undefined') Quagga.stop(); } catch (e) {}
+        ['interactive', 'interactiveVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
         ['btnDetener', 'btnDetenerVentas'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     };
 
-    document.addEventListener('keydown', (e) => {
-        if (document.getElementById('modalDialogoFarmApp')?.classList.contains('abierto')) {
-            if (e.key === 'Escape') { e.preventDefault(); window.cerrarDialogoFarmApp(null); }
-            return;
-        }
-        if (document.getElementById('modalPinHistorialAnual')?.classList.contains('abierto')) {
-            if (e.key === 'Escape') { e.preventDefault(); window.cerrarModalHistorialAnual(null); }
-            return;
-        }
-        if (document.getElementById('modalEliminarProductoPin')?.classList.contains('abierto')) {
-            if (e.key === 'Escape') { e.preventDefault(); window.cerrarModalEliminarProducto(); }
-            return;
-        }
-        if (document.getElementById('modalProveedor')?.classList.contains('abierto')) {
-            if (e.key === 'Escape') { e.preventDefault(); window.cerrarModalProveedor(); }
-            return;
-        }
-        if (document.getElementById('modalEditarProducto')?.classList.contains('abierto')) {
-            if (e.key === 'Escape') { e.preventDefault(); window.cerrarModalEditarProducto(); }
-            return;
-        }
-        if (document.getElementById('modalPin')?.style.display !== 'none') return;
-        const tag = (document.activeElement?.tagName || '').toLowerCase();
-        const escribiendo = tag === 'input' || tag === 'textarea' || tag === 'select';
+    window.cambiarPestaña = function(pestaña) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.drawer-nav-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(`tab-${pestaña}`)?.classList.add('active');
+        const mapBtn = { ventas: 'btnTabVentas', inventario: 'btnTabInv', clientes: 'btnTabClientes', proveedores: 'btnTabProveedores', reportes: 'btnTabRep', configuracion: 'btnTabConf' };
+        document.getElementById(mapBtn[pestaña])?.classList.add('active');
+        actualizarIndicadorModulo(pestaña);
+        window.alternarTicketFlotante(pestañaPermiteTicket(pestaña) ? ticketPreferenciaVisible : false);
 
-        if (e.key === 'F2') { e.preventDefault(); window.cambiarPestaña('ventas'); const b = document.getElementById('buscadorVentas'); b?.focus(); b?.select(); return; }
-        if (e.key === 'F9') { e.preventDefault(); window.cobrarEImprimir('termica'); return; }
-        if (e.key === 'F10') { e.preventDefault(); window.cobrarEImprimir('carta'); return; }
+        if (pestaña === 'inventario') {
+            renderizarInventario(inventarioGlobal); actualizarResumenInventario(inventarioGlobal);
+            setTimeout(() => document.getElementById('buscador')?.focus(), 60);
+        } else if (pestaña === 'ventas') {
+            const q = (document.getElementById('buscadorVentas')?.value || "").trim().toLowerCase();
+            renderizarVentas(obtenerListaFiltradaVentas(q));
+            setTimeout(() => document.getElementById('buscadorVentas')?.focus(), 60);
+        } else if (pestaña === 'clientes') renderizarDirectorioClientes();
+        else if (pestaña === 'proveedores') renderizarProveedores();
+        else if (pestaña === 'reportes') {
+            renderizarSelectoresSucursales(document.getElementById('buscadorSucursalReporte')?.value || "");
+            if (inventarioCompletoNube.length > 0) inventarioReporteFiltrado = filtrarInventarioPorSucursalDesdeCompleta(sucursalReporteFiltro);
+            else if (sucursalReporteFiltro.toLowerCase() === sucursalActual.toLowerCase()) inventarioReporteFiltrado = inventarioGlobal;
+            suscribirVentasCompletas(sucursalReporteFiltro);
+            aplicarVentasSucursalReporte();
+            actualizarReportesInventario(inventarioReporteFiltrado);
+        } else if (pestaña === 'configuracion') {
+            renderizarSelectoresSucursales();
+            sincronizarControlesTicketUI();
+            inicializarControlesLimpiezaAnual();
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        ajustarAlturaTopbar();
+    };
+
+    document.addEventListener('keydown', (e) => {
+        if (document.getElementById('modalPin')?.style.display !== 'none') return;
+        const enVentas = document.getElementById('tab-ventas')?.classList.contains('active');
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        const enInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+        if (e.key === 'F2') { e.preventDefault(); cambiarPestaña('ventas'); const b = document.getElementById('buscadorVentas'); b?.focus(); b?.select(); return; }
+        if (e.key === 'F9') { e.preventDefault(); cobrarEImprimir('termica'); return; }
+        if (e.key === 'F10') { e.preventDefault(); cobrarEImprimir('carta'); return; }
         if (e.key === 'Escape') {
-            if (document.getElementById('drawerMenu')?.classList.contains('abierto-mobile')) { window.cerrarMenuHamburguesa(); return; }
-            if (document.getElementById('tab-ventas')?.classList.contains('active')) { const b = document.getElementById('buscadorVentas'); if (b) { b.value = ''; ultimoFiltroVentas = ''; renderizarVentas(inventarioGlobal); b.focus(); } }
+            window.cerrarDialogoFarmApp(null);
+            window.cerrarModalEliminarProducto();
+            window.cerrarModalHistorialAnual(null);
+            window.cerrarModalProveedor();
+            window.cerrarModalEditarProducto();
+            window.cerrarMenuHamburguesa();
             return;
         }
-        if (!escribiendo && document.getElementById('tab-ventas')?.classList.contains('active') && carrito.length > 0) {
-            if (e.key === '+' || e.key === '=') { e.preventDefault(); window.cambiarCantidadCarrito(indiceCarritoSeleccionado, 1); }
-            else if (e.key === '-') { e.preventDefault(); window.cambiarCantidadCarrito(indiceCarritoSeleccionado, -1); }
+        if (!enVentas) return;
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && listaVentasActualMostrada.length > 0 && (!enInput || document.activeElement?.id === 'buscadorVentas')) {
+            e.preventDefault();
+            indiceSeleccionVenta = e.key === 'ArrowDown' ? Math.min(listaVentasActualMostrada.length - 1, indiceSeleccionVenta + 1) : Math.max(0, indiceSeleccionVenta - 1);
+            actualizarResaltadoFilaVenta(); return;
+        }
+        if (!enInput && carrito.length > 0) {
+            if (e.key === '+' || e.key === '=') { e.preventDefault(); cambiarCantidadCarrito(indiceCarritoSeleccionado, 1); }
+            else if (e.key === '-') { e.preventDefault(); cambiarCantidadCarrito(indiceCarritoSeleccionado, -1); }
         }
     });
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
+            let swEsperando = null, recargandoPorControlador = false;
+            const banner = document.getElementById('bannerActualizacionSW'), btnAct = document.getElementById('btnAplicarActualizacionSW'), btnOcultar = document.getElementById('btnOcultarActualizacionSW');
+            const mostrarBanner = (worker) => { swEsperando = worker || swEsperando; if (banner) banner.classList.add('visible'); };
+            btnAct?.addEventListener('click', () => {
+                if (swEsperando) { btnAct.disabled = true; btnAct.innerText = "Actualizando..."; swEsperando.postMessage({ type: 'SKIP_WAITING' }); }
+                else window.location.reload();
+            });
+            btnOcultar?.addEventListener('click', () => banner?.classList.remove('visible'));
+            navigator.serviceWorker.addEventListener('controllerchange', () => { if (recargandoPorControlador) return; recargandoPorControlador = true; window.location.reload(); });
             navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
-                const banner = document.getElementById('bannerActualizacionSW');
-                const btnAct = document.getElementById('btnAplicarActualizacionSW');
-                const btnOcultar = document.getElementById('btnOcultarActualizacionSW');
-                let workerEnEspera = reg.waiting || null;
-
-                function mostrarBannerSiHayActualizacion() {
-                    if (workerEnEspera && banner) banner.classList.add('visible');
-                }
-
-                if (reg.waiting) mostrarBannerSiHayActualizacion();
-
+                if (reg.waiting) mostrarBanner(reg.waiting);
                 reg.addEventListener('updatefound', () => {
-                    const nuevoWorker = reg.installing;
-                    if (!nuevoWorker) return;
-                    nuevoWorker.addEventListener('statechange', () => {
-                        if (nuevoWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                            workerEnEspera = nuevoWorker;
-                            mostrarBannerSiHayActualizacion();
-                        }
-                    });
+                    const nw = reg.installing;
+                    if (!nw) return;
+                    nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) mostrarBanner(nw); });
                 });
-
-                btnAct?.addEventListener('click', () => {
-                    if (workerEnEspera) {
-                        workerEnEspera.postMessage({ type: 'SKIP_WAITING' });
-                    } else {
-                        window.location.reload();
-                    }
-                });
-
-                btnOcultar?.addEventListener('click', () => {
-                    banner?.classList.remove('visible');
-                });
-
-                let recargandoPorSW = false;
-                navigator.serviceWorker.addEventListener('controllerchange', () => {
-                    if (recargandoPorSW) return;
-                    recargandoPorSW = true;
-                    window.location.reload();
-                });
-            }).catch(() => {});
+            }).catch((err) => console.warn('Service Worker no registrado:', err));
         });
     }
+
+    actualizarIndicadorModulo('ventas');
+    ajustarAlturaTopbar();
 </script>
 </body>
 </html>
